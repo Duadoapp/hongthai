@@ -1,5 +1,125 @@
 [
   {
+    "airport": "RCKH",
+    "from": "2026-12-03T00:00:00Z",
+    "to": "2026-12-03T06:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 36,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 30,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCKH",
+    "from": "2026-12-03T06:00:00Z",
+    "to": "2026-12-03T12:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 35,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 33,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCKH",
+    "from": "2026-12-03T12:00:00Z",
+    "to": "2026-12-03T18:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 1,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 21,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2026-12-03T00:00:00Z",
+    "to": "2026-12-03T06:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 25,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 24,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2026-12-03T06:00:00Z",
+    "to": "2026-12-03T12:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 25,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 26,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2026-12-03T12:00:00Z",
+    "to": "2026-12-03T18:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 1,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 10,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
     "airport": "RCTP",
     "from": "2026-12-03T00:00:00Z",
     "to": "2026-12-03T06:00:00Z",
@@ -53,6 +173,126 @@
     },
     "arr": {
       "total": 79,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VHHH",
+    "from": "2026-12-03T00:00:00Z",
+    "to": "2026-12-03T06:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 177,
+      "cancelled": 0,
+      "delayed": 3,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 111,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VHHH",
+    "from": "2026-12-03T06:00:00Z",
+    "to": "2026-12-03T12:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 132,
+      "cancelled": 1,
+      "delayed": 2,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 153,
+      "cancelled": 1,
+      "delayed": 1,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VHHH",
+    "from": "2026-12-03T12:00:00Z",
+    "to": "2026-12-03T18:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 67,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 95,
+      "cancelled": 0,
+      "delayed": 2,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VMMC",
+    "from": "2026-12-03T00:00:00Z",
+    "to": "2026-12-03T06:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 25,
+      "cancelled": 3,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 24,
+      "cancelled": 3,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VMMC",
+    "from": "2026-12-03T06:00:00Z",
+    "to": "2026-12-03T12:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 28,
+      "cancelled": 2,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 32,
+      "cancelled": 2,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "VMMC",
+    "from": "2026-12-03T12:00:00Z",
+    "to": "2026-12-03T18:00:00Z",
+    "asOf": "2026-12-02T20:27:00Z",
+    "dep": {
+      "total": 10,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 7,
       "cancelled": 1,
       "delayed": 0,
       "diverted": 0,
