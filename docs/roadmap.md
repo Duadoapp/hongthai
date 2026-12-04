@@ -14,7 +14,7 @@
 
 ## 下一個
 
-0. **冬季北方機場接續**（Shawn 12/4）：HD53 中國北方 9 個（63 → 72，新地區 `north-china`；HD52 合併後開）、Duado HW28 網頁新地區（HD52 合併後開）
+0. **冬季北方機場接續**（Shawn 12/4）：HD53 中國北方 10 個（含長白山，63 → 73，新地區 `north-china`；HD52 合併後開）、Duado HW28 網頁新地區（HD52 合併後開）
 1. `longrange.yml` 比照 HD45 拆（優先度低；HD51 11/14 已合併）
 2. **改名 HongTai＋搬到 `hongtai.app`**（Duado spec 第 16 節「改名與獨立網域」）：**Shawn 11/11 決定先不買網域，往後排**。順序：
    HW25（前置）→ Duado 總指揮加建置目標與轉送 → 改名、副標題（HW，編號到時再排）、canonical、sitemap、隱私頁 → HD48 分享圖上的名稱與網址 →
