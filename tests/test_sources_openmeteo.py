@@ -290,6 +290,7 @@ def test_wrong_units_rejected():
 
 def test_failure_returns_none_in_build(monkeypatch, airports):
     """請求失敗（逾時、HTTP 錯誤）→ `_call` 回 None、`sources.openmeteo.ok` 是 false＋`error`。"""
+    monkeypatch.setattr(openmeteo, "RETRY_429_WAIT_S", 0)  # 429 會等一次再試，測試不真的等
 
     def down(url, **kw):
         if "meta.json" in url:
@@ -422,12 +423,13 @@ def test_fetch_http_400_retries_without_observers(monkeypatch, airports):
 
 
 def test_fetch_other_errors_not_retried(monkeypatch, airports):
-    """400 以外（逾時、429）照 HD16：整個來源失敗、不多請求。"""
+    """400、429 以外（逾時等）照 HD16：整個來源失敗、不多請求（429 會等一次再試，見
+    `test_fetch_retries_once_on_429`）。"""
     asked = []
 
     def fake_get(url, **kw):
         asked.append(url)
-        raise openmeteo.OpenMeteoError(f"{url}: HTTP 429", "http_429")
+        raise openmeteo.OpenMeteoError(f"{url}: timeout", "timeout")
 
     monkeypatch.setattr(openmeteo, "http_get", fake_get)
     with pytest.raises(openmeteo.OpenMeteoError):
@@ -538,3 +540,37 @@ def test_fetch_throttles_ensemble(monkeypatch, airports):
     ]
     assert data.waited_s == 122.0
     assert "skipped" not in data.meta_errors.values()  # 等的時間不算進期限
+
+
+@pytest.mark.parametrize(("fails", "ok"), [(1, True), (2, False)])
+def test_fetch_retries_once_on_429(monkeypatch, airports, fails, ok):
+    """資料請求回 429：等一下再試一次（整個 fetch 只重試一次），再 429 照丟。"""
+    docs = {
+        openmeteo.FORECAST_URL: load_json("openmeteo_forecast_3.json"),
+        openmeteo.ENSEMBLE_URL: load_json("openmeteo_ensemble_3x8.json"),
+    }
+    left = {"n": fails}
+    asked, slept = [], []
+
+    def fake_get(url, **kw):
+        asked.append(url)
+        if url in docs:
+            if left["n"] > 0:
+                left["n"] -= 1
+                raise openmeteo.OpenMeteoError(f"{url}: HTTP 429", "http_429")
+            return _Resp(docs[url], 1000)
+        return _Resp({"last_run_initialisation_time": 1792476000})
+
+    monkeypatch.setattr(openmeteo, "http_get", fake_get)
+    monkeypatch.setattr(openmeteo, "RETRY_429_WAIT_S", 7)
+    throttle = openmeteo.Throttle(sleep=slept.append)
+    if ok:
+        data = openmeteo.fetch(_airports(airports), throttle)
+        assert asked[:2] == [openmeteo.FORECAST_URL, openmeteo.FORECAST_URL]
+        assert slept[0] == 7 and data.waited_s >= 7
+        assert set(data.hourly["icon"]) == set(ICAOS)
+    else:
+        with pytest.raises(openmeteo.OpenMeteoError) as e:
+            openmeteo.fetch(_airports(airports), throttle)
+        assert e.value.code == "http_429"
+        assert asked == [openmeteo.FORECAST_URL, openmeteo.FORECAST_URL] and slept == [7]
