@@ -27,19 +27,31 @@ on:
         options: [manual, cloudflare]
         default: manual
 
+# HD54（比照 build.yml 的 HD45、events.yml 的 HD51，S1 L25）：頂層只給讀；兩個 job 各自宣告。
+# - collect：裝套件、跑 python -m hongthai.longrange，token 只能讀——相依套件被動手腳時拿不到可寫 repo 的 token
+#   （這支 workflow 本來就沒有任何 secret）
+# - publish：拿可寫 repo 的 token，不裝套件、不跑這個 repo 的 Python
+# 兩個 job 之間只靠一個 artifact 傳 data 分支的變更（patch）。公開 repo 的 artifact 登入就能下載，所以裡面只能有
+# 本來就要推上 data 的檔（longrange.json、history/longrange/<基準日>.json；longrange 不讀 WeatherNext 3，下載的
+# GRIB 暫存目錄在系統的 /tmp、跑完就刪，不在 artifact 的路徑裡）。不要在 collect job 加別的 upload-artifact
 permissions:
-  contents: write # 推 data 分支
+  contents: read
 
+# 整個 run（兩個 job）同一組：collect 與 publish 之間不會被另一次 longrange 插隊
 concurrency:
   group: longrange
   cancel-in-progress: false
 
 jobs:
-  longrange:
+  collect:
     runs-on: ubuntu-24.04 # 同 build.yml：eccodes 與 Python 套件在 26.04 確認過再換
+    permissions:
+      contents: read
     env:
       PYTHONPATH: src # S1 M5：不 pip install 專案本身
-    timeout-minutes: 30 # 三套的預算合計 1,320 秒（longrange.BUDGET_S）＋裝套件；2026-10-27 開發機實跑 90 秒
+    outputs:
+      packed: ${{ steps.pack.outputs.packed }}
+    timeout-minutes: 30 # 三套的預算合計 1,320 秒（longrange.BUDGET_S）＋裝套件；2026-10-27 開發機實跑 90 秒；HD54 起推 data 在 publish（另外 10 分鐘）
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -73,14 +85,94 @@ jobs:
             python -m hongthai.longrange --archive data --skip-done
           fi
 
-      - name: 推 data 分支
+      # HD54：data 分支的變更包成 patch 給 publish 推（這個 job 的 token 只能讀）。和 build.yml、events.yml 的
+      # 「包 data 分支的變更」同一種包法：`git add -A` 後整份 diff（--binary、不偵測改名）、base 是取出時的 commit、
+      # tree 是加完之後的樹。if: always() 照原本「推 data 分支」：python 失敗時寫回的 stale 那份照樣推。
+      # 沒有變更（--skip-done 跳過、或失敗又沒有上一份）印一行就結束：不上傳、publish 不起來
+      # （原本是 push_data.sh 印「沒有新檔案」不推）
+      - name: 包 data 分支的變更
+        id: pack
         if: always()
-        working-directory: data
-        # build.yml、events.yml 也會推 data 分支：先 rebase 到遠端最新的、失敗重試（tools/push_data.sh）
-        run: ../tools/push_data.sh longrange
+        env:
+          OUT: ${{ runner.temp }}/data-changes
+        run: |
+          set -eu
+          cd data
+          git add -A
+          if git diff --cached --quiet; then
+            echo "沒有新檔案"
+            echo "packed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p "$OUT"
+          git rev-parse --verify HEAD > "$OUT/base"
+          git write-tree > "$OUT/tree"
+          git -c core.quotePath=false diff --cached --binary --full-index --no-renames --no-color \
+            --no-ext-diff --no-textconv > "$OUT/data.patch"
+          git diff --cached --shortstat
+          ls -l "$OUT"
+          echo "packed=true" >> "$GITHUB_OUTPUT"
 
+      - name: 上傳 data 變更（artifact，留 1 天）
+        if: always() && steps.pack.outputs.packed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: data-changes
+          path: ${{ runner.temp }}/data-changes
+          if-no-files-found: error
+          retention-days: 1
+
+      # 標紅放在打包、上傳之後：collect 紅了 publish 照樣起來推 stale 那份（publish 的 always()）
       - name: 流程失敗時標紅
         if: steps.longrange.outcome != 'success'
         run: |
           echo "::error::python -m hongthai.longrange 失敗（三套都失敗或程式出錯；已改用上一份並標 stale，或沒有上一份）"
           exit 1
+
+  # HD54：只做發布。沒有任何 secret、不裝 Python 套件、不執行這個 repo 的 Python 程式；
+  # artifact 的內容當資料處理（base、tree 先檢查格式，patch 只用 git apply 套在 data 的 worktree 裡）。
+  # collect 標紅（python 失敗、改用上一份 stale）時照樣推（原本「推 data 分支」的 if: always()）；沒有變更就不起來
+  publish:
+    needs: collect
+    if: always() && needs.collect.outputs.packed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10 # 平常約 15–20 秒；推 data 最多重試 4 次（各隔 20 秒）
+    permissions:
+      contents: write # 推 data 分支
+    steps:
+      # 只用裡面的 tools/push_data.sh 與 git 的設定（推 data 用的 token）；Python 程式取出來但不執行
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 下載 data 變更
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data-changes
+          path: ${{ runner.temp }}/data-changes
+
+      # 在 collect 取出時的那個 commit 上還原 collect 的 worktree（同一棵樹，patch 一定套得上），之後照舊交給
+      # push_data.sh：commit、rebase 到遠端最新的 data（collect 期間 build.yml／events.yml 先推的）、重試
+      - name: 還原 data 分支的變更
+        env:
+          IN: ${{ runner.temp }}/data-changes
+        run: |
+          set -eu
+          base=$(cat "$IN/base")
+          tree=$(cat "$IN/tree")
+          if ! [[ "$tree" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::artifact 的 base／tree 格式不對"
+            exit 1
+          fi
+          git fetch --depth=1 origin "$base"
+          git worktree add -B data data "$base"
+          cd data
+          git apply --index --binary --whitespace=nowarn "$IN/data.patch"
+          if [ "$(git write-tree)" != "$tree" ]; then
+            echo "::error::套用 patch 之後的樹和 collect 的不一樣"
+            exit 1
+          fi
+          git diff --cached --shortstat
+
+      - name: 推 data 分支
+        working-directory: data
+        # build.yml、events.yml（都在 publish job）也會推 data 分支：先 rebase 到遠端最新的、失敗重試 3 次（tools/push_data.sh）
+        run: ../tools/push_data.sh longrange
