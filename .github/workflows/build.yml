@@ -153,6 +153,13 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      # HD57：Pages 要發布的目錄只能有清單上的檔（tools/check_pages.py：latest.json、typhoons.json、longrange.json、
+      # airports/、history/、og/），symlink 與清單外的檔案類型都拒絕；不合就不上傳、job 標紅。這一步和產生 public/ 的
+      # 程式在同一個 job，只擋得住意外；publish 在發布前會把打包好的 artifact 再驗一次
+      - name: 檢查 Pages 目錄
+        if: hashFiles('public/latest.json') != ''
+        run: python3 -I tools/check_pages.py dir public
+
       # 名稱 github-pages（deploy-pages 預設找這個）；這一步不需要 pages 權限，只是一般的 artifact
       - name: 上傳 Pages artifact（留 1 天）
         if: hashFiles('public/latest.json') != ''
@@ -167,14 +174,16 @@ jobs:
           echo "::error::python -m hongthai.build 失敗（已改發布上一份 latest.json，或沒有可發布的）"
           exit 1
 
-  # HD45：只做發布。沒有來源與 AI 的 secrets、不裝 Python 套件、不執行這個 repo 的 Python 程式；
-  # artifact 的內容當資料處理（base、tree 先檢查格式，patch 只用 git apply 套在 data 的 worktree 裡）
+  # HD45：只做發布。沒有來源與 AI 的 secrets、不裝 Python 套件、不執行 src/ 的程式；
+  # artifact 的內容當資料處理（base、tree 先檢查格式，patch 只用 git apply 套在 data 的 worktree 裡）。
+  # HD57：tools/ 的兩支檢查腳本（check_data_changes.py、check_pages.py）只用標準函式庫，用 runner 內建的
+  # python3 -I 跑
   publish:
     needs: build
     # build 失敗（改發布上一份）或被砍時照樣推已寫的 data（原本「推 data 分支」的 if: always()）
     if: always() && needs.build.outputs.packed == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15 # 平常約 1–2 分鐘；推 data 最多重試 4 次（各隔 20 秒）、deploy-pages 自己最多等 10 分鐘
+    timeout-minutes: 15 # 平常約 1–2 分鐘；推 data 最多重試 4 次（各隔 20 秒）、deploy-pages 自己最多等 10 分鐘；HD57 多下載一次 Pages artifact（約 60 MB）
     permissions:
       contents: write # 把歷史紀錄推到 data 分支
       pages: write
@@ -183,7 +192,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      # 只用裡面的 tools/push_data.sh 與 git 的設定（推 data 用的 token）；Python 程式取出來但不執行
+      # 只用裡面的 tools/（restore_data.sh、push_data.sh 與兩支檢查腳本）與 git 的設定（推 data 用的 token）；
+      # src/ 的 Python 程式取出來但不執行
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 下載 data 變更
@@ -192,38 +202,35 @@ jobs:
           name: data-changes
           path: ${{ runner.temp }}/data-changes
 
-      # 在 build 取出時的那個 commit 上還原 build 的 worktree（同一棵樹，patch 一定套得上），之後照舊交給
-      # push_data.sh：commit、rebase 到遠端最新的 data（build 期間 events.yml／longrange.yml 先推的）、重試
+      # 在 build 取出時的那個 commit 上還原 build 的 worktree（同一棵樹，patch 一定套得上），之後交給
+      # push_data.sh：commit、rebase 到遠端最新的 data（build 期間 events.yml／longrange.yml 先推的）、重試。
+      # HD57：artifact 不照單全收——base 要在遠端 data 的歷史上（tools/restore_data.sh）；路徑、狀態、檔案模式的
+      # 允許清單在 push_data.sh 裡 commit 之前核對（tools/check_data_changes.py）
       - name: 還原 data 分支的變更
         env:
           IN: ${{ runner.temp }}/data-changes
-        run: |
-          set -eu
-          base=$(cat "$IN/base")
-          tree=$(cat "$IN/tree")
-          if ! [[ "$tree" =~ ^[0-9a-f]{40}$ && "$base" =~ ^([0-9a-f]{40})?$ ]]; then
-            echo "::error::artifact 的 base／tree 格式不對"
-            exit 1
-          fi
-          if [ -n "$base" ]; then
-            git fetch --depth=1 origin "$base"
-            git worktree add -B data data "$base"
-          else
-            git worktree add --orphan -b data data
-          fi
-          cd data
-          if [ -s "$IN/data.patch" ]; then
-            git apply --index --binary --whitespace=nowarn "$IN/data.patch"
-          fi
-          if [ "$(git write-tree)" != "$tree" ]; then
-            echo "::error::套用 patch 之後的樹和 build 的不一樣"
-            exit 1
-          fi
-          git diff --cached --shortstat
+        run: tools/restore_data.sh data "$IN"
+
+      # HD57：發布前把打包好的 Pages artifact（artifact.tar）抓下來驗一次：只能有清單上的路徑、只能是一般檔案、
+      # .json／.png 的內容格式要對（tools/check_pages.py）。排在推 data 之前：不合就不推、不發布。
+      # deploy-pages 用同一個名稱在這個 run 裡找 artifact（同名只能有一個），部署的就是驗過的這一份
+      - name: 下載 Pages artifact（發布前檢查用）
+        if: needs.build.outputs.pages == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages-artifact
+
+      - name: 檢查 Pages artifact
+        if: needs.build.outputs.pages == 'true'
+        env:
+          IN: ${{ runner.temp }}/pages-artifact
+        run: python3 -I tools/check_pages.py tar "$IN/artifact.tar"
 
       - name: 推 data 分支
         working-directory: data
-        # events.yml（HD20，每小時）也會推 data 分支：先 rebase 到遠端最新的、失敗重試 3 次
+        # events.yml（HD20，每小時）也會推 data 分支：先 rebase 到遠端最新的、失敗重試 3 次。
+        # HD57：commit 之前核對允許清單；同一份 artifact 已經推過（重跑）就直接成功
         run: ../tools/push_data.sh data
 
       - name: 發布到 GitHub Pages

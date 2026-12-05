@@ -3,8 +3,12 @@
 - build：拿來源與 AI 的 secrets，token 只能讀（沒有 `contents: write`、`pages`、`id-token`）
 - publish：拿可寫的 token 與 Pages 的 OIDC token，不引用任何 `secrets.`、不裝套件、不跑 Python
 - 每個 action 都釘完整 commit SHA（M6）
-- 兩個 job 之間傳 `data` 分支變更的那兩段 shell，拿本機的 git repo 實際跑一遍：刪檔、二進位檔、
-  檔名有空白與中文、build 期間 `events` 先推了同一個 `.jsonl`（`merge=union`）都要對
+- 兩個 job 之間傳 `data` 分支變更的那兩段（build 的打包、publish 的 `tools/restore_data.sh` 與
+  `tools/push_data.sh`），拿本機的 git repo 實際跑一遍：結尾沒換行、CRLF、非 ASCII 的內容、
+  build 期間 `events` 先推了同一個 `.jsonl`（`merge=union`）都要對
+- HD57：publish 不照單全收 artifact——允許清單、`base` 的祖先檢查、Pages artifact 發布前檢查的
+  接線在這裡，攻擊的前後對照在 `tests/test_publish_validation.py`、清單本身在
+  `tests/test_check_data_changes.py`
 """
 
 from __future__ import annotations
@@ -55,12 +59,74 @@ def test_publish_job_has_no_secrets_and_runs_no_python():
     assert "vars." not in text
     assert "env" not in job
     for step in job["steps"]:
-        run = step.get("run", "")
-        assert not re.search(r"\b(python3?|pip3?|pytest)\b", run), step.get("name")
-        assert "setup-python" not in step.get("uses", "")
-        assert "PYTHONPATH" not in step.get("env", {})
+        assert_no_repo_python(step)
     uses = [s["uses"].split("@")[0] for s in job["steps"] if "uses" in s]
-    assert uses == ["actions/checkout", "actions/download-artifact", "actions/deploy-pages"]
+    assert uses == [
+        "actions/checkout",
+        "actions/download-artifact",  # data-changes
+        "actions/download-artifact",  # github-pages（HD57：發布前檢查）
+        "actions/deploy-pages",
+    ]
+
+
+# HD57：publish 可以跑的 Python 只有 tools/ 的兩支檢查腳本（只用標準函式庫，
+# `test_check_data_changes.test_check_scripts_use_only_the_standard_library`），而且一定帶 -I
+ALLOWED_PYTHON = re.compile(r'python3 -I (?:"\$tools"|tools)/check_(?:data_changes|pages)\.py\b')
+
+
+def assert_no_repo_python(step: dict) -> None:
+    """publish 的步驟：不裝套件、不跑 `src/` 的程式（`events`、`longrange` 的測試也用）。"""
+    run = step.get("run", "")
+    rest = ALLOWED_PYTHON.sub("", run)
+    assert not re.search(r"\b(python3?|pip3?|pytest)\b", rest), step.get("name")
+    assert "setup-python" not in step.get("uses", "")
+    assert "PYTHONPATH" not in step.get("env", {})
+    assert "src/" not in run and "hongthai" not in run
+
+
+@pytest.mark.parametrize("name", ["push_data.sh", "restore_data.sh"])
+def test_publish_scripts_run_only_the_check_scripts(name: str):
+    text = (ROOT / "tools" / name).read_text(encoding="utf-8")
+    code = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+    rest = ALLOWED_PYTHON.sub(
+        "", code.replace('"$tools/check_data_changes.py"', '"$tools"/check_data_changes.py')
+    )
+    assert not re.search(r"\b(python3?|pip3?|pytest|curl|wget|eval|source)\b", rest)
+    assert "src/" not in code and "PYTHONPATH" not in code
+
+
+def test_publish_validates_before_it_pushes_or_deploys():
+    # HD57：還原（祖先檢查）→ Pages artifact 檢查 → 推 data（允許清單在 push_data.sh 裡）→ 發布
+    job = JOBS["publish"]
+    names = [s.get("name", s.get("uses")) for s in job["steps"]]
+    order = [
+        "還原 data 分支的變更",
+        "下載 Pages artifact（發布前檢查用）",
+        "檢查 Pages artifact",
+        "推 data 分支",
+        "發布到 GitHub Pages",
+    ]
+    assert [n for n in names if n in order] == order
+    restore = _step("publish", "還原 data 分支的變更")
+    assert restore["run"].strip() == 'tools/restore_data.sh data "$IN"'
+    assert restore["env"] == {"IN": "${{ runner.temp }}/data-changes"}
+    pages = "needs.build.outputs.pages == 'true'"
+    dl = _step("publish", "下載 Pages artifact")
+    assert dl["if"] == pages
+    assert dl["with"] == {"name": "github-pages", "path": "${{ runner.temp }}/pages-artifact"}
+    chk = _step("publish", "檢查 Pages artifact")
+    assert chk["if"] == pages and "continue-on-error" not in chk
+    assert chk["run"].strip() == 'python3 -I tools/check_pages.py tar "$IN/artifact.tar"'
+    assert chk["env"] == {"IN": "${{ runner.temp }}/pages-artifact"}
+    # deploy-pages 沒有另外指定 artifact：用預設的名稱 github-pages，就是上面驗過的那一份
+    assert "with" not in _step("publish", "發布到 GitHub Pages")
+    # build 端：上傳之前先擋（同一個條件），失敗就不上傳
+    b = [s.get("name", s.get("uses")) for s in JOBS["build"]["steps"]]
+    assert b.index("檢查 Pages 目錄") + 1 == b.index("上傳 Pages artifact（留 1 天）")
+    pre = _step("build", "檢查 Pages 目錄")
+    assert pre["if"] == _step("build", "上傳 Pages artifact")["if"]
+    assert pre["run"].strip() == "python3 -I tools/check_pages.py dir public"
+    assert "continue-on-error" not in pre
 
 
 def test_publish_keeps_old_conditions():
@@ -104,6 +170,16 @@ def test_actions_are_pinned_to_full_sha(path: Path):
 
 # ---- 兩段 shell 實際跑一遍 ----
 
+# publish 的 checkout 會用到的 tools/（測試的假遠端 main 上也放一份）
+PUBLISH_TOOLS = ("push_data.sh", "restore_data.sh", "check_data_changes.py", "check_pages.py")
+# 測試用的 data 分支：路徑都是允許清單上的（`tools/check_data_changes.py`）
+KEEP = "history/20261110T0105Z.json"
+TIMING = "history/timing/2026-11.jsonl"  # 只有 build 寫，沒有 union
+CALLS = "history/tdx/calls-2026-11.jsonl"  # build 與 events 都寫，union
+NEW_SNAPSHOT = "history/20261110T0705Z.json"
+NEW_RAW = "history/raw/2026-11-10/0705Z-taf.json"
+NEW_STATS = "history/cancellations/2026-11-10.json"
+
 GIT = shutil.which("git")
 BOT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
 ENV = {
@@ -138,19 +214,22 @@ def _remote(tmp: Path, *, with_data: bool) -> Path:
     seed = tmp / "seed"
     _git(tmp, "init", "-q", "-b", "main", str(seed))
     (seed / "tools").mkdir()
-    shutil.copy2(ROOT / "tools" / "push_data.sh", seed / "tools" / "push_data.sh")
+    for name in PUBLISH_TOOLS:
+        shutil.copy2(ROOT / "tools" / name, seed / "tools" / name)
     _commit_all(seed, "main")
     _git(seed, "push", "-q", str(bare), "main")
     if with_data:
         _git(seed, "checkout", "-q", "--orphan", "data")
         _git(seed, "rm", "-rfq", ".")
         (seed / "history" / "timing").mkdir(parents=True)
+        (seed / "history" / "tdx").mkdir()
         (seed / "latest.json").write_text('{"generatedAt":"old","x":"' + "a" * 5000 + '"}\n')
-        (seed / "history" / "old.json").write_text('{"old":true}\n')
-        (seed / "history" / "keep.json").write_text('{"keep":true}\n')
-        (seed / "history" / "timing" / ".gitattributes").write_text("*.jsonl merge=union\n")
-        (seed / "history" / "timing" / "m.jsonl").write_text('{"n":1}\n')
-        (seed / "og.png").write_bytes(bytes(range(256)) * 8)
+        (seed / KEEP).write_text('{"keep":true}\n')
+        (seed / TIMING).write_text('{"n":1}\n')
+        # 真的 data 分支只有這個目錄有 union 合併（`sources/tdx.py`：build 與 events
+        # 都往同一個檔追加）
+        (seed / "history" / "tdx" / ".gitattributes").write_text("*.jsonl merge=union\n")
+        (seed / CALLS).write_text('{"n":1}\n')
         _commit_all(seed, "data 0")
         _git(seed, "push", "-q", str(bare), "data")
     return bare
@@ -171,17 +250,19 @@ def _build_side(tmp: Path, bare: Path, with_data: bool) -> Path:
     else:
         _git(repo, "worktree", "add", "-q", "--orphan", "-b", "data", "data")
     data = repo / "data"
-    (data / "history" / "timing").mkdir(parents=True, exist_ok=True)
+    for sub in ("timing", "tdx", "raw/2026-11-10", "cancellations"):
+        (data / "history" / sub).mkdir(parents=True, exist_ok=True)
     (data / "latest.json").write_text(
         '{"generatedAt":"new","x":"' + "b" * 5000 + '"}'
     )  # 結尾沒換行
-    (data / "history" / "new.json").write_text('{"new":true}\n')
-    (data / "history" / "有 空白.json").write_text('{"名":"值"}\r\n')
-    with (data / "history" / "timing" / "m.jsonl").open("a") as f:
-        f.write('{"n":"build"}\n')
-    (data / "og.png").write_bytes(bytes(reversed(range(256))) * 9)
-    if with_data:
-        (data / "history" / "old.json").unlink()
+    (data / NEW_SNAPSHOT).write_text('{"new":true}\n')
+    (data / NEW_RAW).write_bytes('{"名":"值"}\r\n'.encode())  # CRLF、非 ASCII
+    (data / NEW_STATS).write_bytes(b"[\n  " + bytes(range(32, 127)) * 40 + b"\n]")
+    if not with_data:  # `sources/tdx.py` 第一次寫呼叫紀錄時建
+        (data / "history" / "tdx" / ".gitattributes").write_text("*.jsonl merge=union\n")
+    for name in (TIMING, CALLS):
+        with (data / name).open("a") as f:
+            f.write('{"n":"build"}\n')
     out = tmp / "artifact"
     r = _bash(
         repo,
@@ -202,7 +283,17 @@ def _publish_side(tmp: Path, bare: Path, artifact: Path) -> subprocess.Completed
     r = _bash(repo, _step("publish", "還原 data 分支的變更")["run"], IN=str(artifact))
     if r.returncode != 0:
         return r
-    return _bash(repo / "data", "../tools/push_data.sh data")
+    return _bash(repo / "data", _step("publish", "推 data 分支")["run"], PATH=_fast_path(tmp))
+
+
+def _fast_path(tmp: Path) -> str:
+    """`push_data.sh` 重試之間的 `sleep 20` 換成不等的（測失敗的情況時不用真的等一分鐘）。"""
+    bin_ = tmp / "fastbin"
+    if not bin_.exists():
+        bin_.mkdir()
+        (bin_ / "sleep").write_text("#!/bin/sh\nexit 0\n")
+        (bin_ / "sleep").chmod(0o755)
+    return f"{bin_}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
 def _files(bare: Path) -> dict[str, bytes]:
@@ -214,6 +305,21 @@ def _files(bare: Path) -> dict[str, bytes]:
     return out
 
 
+OTHER_FILE = "history/events/29W/metar/2026-11-10.jsonl"
+
+
+def _other_push(tmp: Path, bare: Path, who: str) -> None:
+    """另一支流程在收集之後、發布之前先推了 `data`：tdx 的呼叫紀錄多一行、另外一個新檔。"""
+    other = tmp / f"other-{who}"
+    _git(tmp, "clone", "-q", "-b", "data", bare.as_uri(), str(other))
+    with (other / CALLS).open("a") as f:
+        f.write(f'{{"n":"{who}"}}\n')
+    (other / OTHER_FILE).parent.mkdir(parents=True, exist_ok=True)
+    (other / OTHER_FILE).write_text('{"icao":"RCTP"}\n')
+    _commit_all(other, f"{who}: x")
+    _git(other, "push", "-q", "origin", "data")
+
+
 needs_git = pytest.mark.skipif(GIT is None or shutil.which("bash") is None, reason="要 git 與 bash")
 
 
@@ -222,27 +328,27 @@ def test_data_changes_roundtrip_while_events_pushed(tmp_path: Path):
     bare = _remote(tmp_path, with_data=True)
     artifact = _build_side(tmp_path, bare, with_data=True)
     # build 之後、publish 之前，events 推了 data：同一個 .jsonl 多一行、另外一個新檔
-    ev = tmp_path / "events"
-    _git(tmp_path, "clone", "-q", "-b", "data", bare.as_uri(), str(ev))
-    with (ev / "history" / "timing" / "m.jsonl").open("a") as f:
-        f.write('{"n":"events"}\n')
-    (ev / "history" / "metar.json").write_text("{}\n")
-    _commit_all(ev, "events")
-    _git(ev, "push", "-q", "origin", "data")
+    _other_push(tmp_path, bare, "events")
 
     r = _publish_side(tmp_path, bare, artifact)
     assert r.returncode == 0, r.stdout + r.stderr
+    assert "允許清單（data）：6 個變更都符合" in r.stdout
     files = _files(bare)
-    assert "history/old.json" not in files  # 刪檔有帶過去
-    assert files["history/keep.json"] == b'{"keep":true}\n'
-    assert files["history/new.json"] == b'{"new":true}\n'
-    assert files["history/有 空白.json"] == '{"名":"值"}\r\n'.encode()
-    assert files["history/metar.json"] == b"{}\n"  # events 推的還在
+    assert files[KEEP] == b'{"keep":true}\n'
+    assert files[NEW_SNAPSHOT] == b'{"new":true}\n'
+    assert files[NEW_RAW] == '{"名":"值"}\r\n'.encode()
+    assert files[NEW_STATS] == b"[\n  " + bytes(range(32, 127)) * 40 + b"\n]"
+    assert files[OTHER_FILE] == b'{"icao":"RCTP"}\n'  # events 推的還在
     assert files["latest.json"] == b'{"generatedAt":"new","x":"' + b"b" * 5000 + b'"}'
-    assert files["og.png"] == bytes(reversed(range(256))) * 9
-    lines = files["history/timing/m.jsonl"].decode().splitlines()
-    assert sorted(lines) == sorted(['{"n":1}', '{"n":"build"}', '{"n":"events"}'])
+    assert files[TIMING] == b'{"n":1}\n{"n":"build"}\n'
+    # union：遠端（events）的行在前、這次的在後，都只有一份
+    assert files[CALLS] == b'{"n":1}\n{"n":"events"}\n{"n":"build"}\n'
     assert _git(bare, "rev-list", "--count", "data") == "3"  # data 0、events、build（線性）
+    # 訊息的第一行和以前一樣；HD57 多一個同一份 artifact 重跑時不變的識別
+    base, tree = (artifact / "base").read_text().strip(), (artifact / "tree").read_text().strip()
+    body = _git(bare, "log", "-1", "--format=%B", "data").splitlines()
+    assert re.fullmatch(r"data: \d{4}-\d\d-\d\dT\d\d:\d\dZ", body[0])
+    assert body[-1] == f"Artifact: {tree}@{base}"
 
 
 @needs_git
@@ -255,11 +361,17 @@ def test_data_changes_roundtrip_first_run_without_data_branch(tmp_path: Path):
     files = _files(bare)
     assert set(files) == {
         "latest.json",
-        "history/new.json",
-        "history/有 空白.json",
-        "history/timing/m.jsonl",
-        "og.png",
+        NEW_SNAPSHOT,
+        NEW_RAW,
+        NEW_STATS,
+        TIMING,
+        CALLS,
+        "history/tdx/.gitattributes",  # 內容和清單釘的一樣才收
     }
+    tree = (artifact / "tree").read_text().strip()
+    assert _git(bare, "log", "-1", "--format=%B", "data").splitlines()[-1] == (
+        f"Artifact: {tree}@none"
+    )
 
 
 @needs_git
@@ -307,6 +419,7 @@ def test_publish_rejects_patch_that_does_not_match_tree(tmp_path: Path):
     bare = _remote(tmp_path, with_data=True)
     artifact = _build_side(tmp_path, bare, with_data=True)
     patch = (artifact / "data.patch").read_bytes()
+    assert b'{"new":true}' in patch
     (artifact / "data.patch").write_bytes(patch.replace(b'{"new":true}', b'{"new":fals}'))
     before = _git(bare, "rev-parse", "data")
     r = _publish_side(tmp_path, bare, artifact)

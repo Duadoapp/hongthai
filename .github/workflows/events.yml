@@ -65,10 +65,14 @@ on:
 permissions:
   contents: read
 
-# 整個 run（兩個 job）同一組：collect 與 publish 之間不會被另一次 events 插隊
+# 整個 run（兩個 job）同一組：collect 與 publish 之間不會被另一次 events 插隊。
+# HD57：queue: max——排隊中的 run 不再被後到的取代（預設 single：同一組最多一個在等，再來一個就把等的那個取消；
+# 手動補抓最長 90 分鐘，期間整點的 run 會一個蓋一個）。max 最多排 100 個、照先來後到跑，不能和
+# cancel-in-progress: true 併用（GitHub 文件「Control the concurrency of workflows and jobs」）
 concurrency:
   group: events
   cancel-in-progress: false
+  queue: max
 
 jobs:
   collect:
@@ -202,7 +206,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # HD51：只做發布。沒有來源的 secrets、不裝 Python 套件、不執行這個 repo 的 Python 程式；
+  # HD51：只做發布。沒有來源的 secrets、不裝 Python 套件、不執行 src/ 的程式（HD57：tools/check_data_changes.py
+  # 只用標準函式庫，用 runner 內建的 python3 -I 跑）；
   # artifact 的內容當資料處理（base、tree 先檢查格式，patch 只用 git apply 套在 data 的 worktree 裡）。
   # collect 失敗（needs 沒過）或沒有變更（packed 不是 true）就不起來
   publish:
@@ -213,7 +218,8 @@ jobs:
     permissions:
       contents: write # 推 data 分支
     steps:
-      # 只用裡面的 tools/push_data.sh 與 git 的設定（推 data 用的 token）；Python 程式取出來但不執行
+      # 只用裡面的 tools/（restore_data.sh、push_data.sh、check_data_changes.py）與 git 的設定（推 data 用的 token）；
+      # src/ 的 Python 程式取出來但不執行
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 下載 data 變更
@@ -222,28 +228,14 @@ jobs:
           name: data-changes
           path: ${{ runner.temp }}/data-changes
 
-      # 在 collect 取出時的那個 commit 上還原 collect 的 worktree（同一棵樹，patch 一定套得上），之後照舊交給
-      # push_data.sh：commit、rebase 到遠端最新的 data（collect 期間 build.yml／longrange.yml 先推的）、重試
+      # 在 collect 取出時的那個 commit 上還原 collect 的 worktree（同一棵樹，patch 一定套得上），之後交給
+      # push_data.sh：commit、rebase 到遠端最新的 data（collect 期間 build.yml／longrange.yml 先推的）、重試。
+      # HD57：artifact 不照單全收——base 要在遠端 data 的歷史上（tools/restore_data.sh）；路徑、狀態、檔案模式的
+      # 允許清單在 push_data.sh 裡 commit 之前核對（tools/check_data_changes.py）
       - name: 還原 data 分支的變更
         env:
           IN: ${{ runner.temp }}/data-changes
-        run: |
-          set -eu
-          base=$(cat "$IN/base")
-          tree=$(cat "$IN/tree")
-          if ! [[ "$tree" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::artifact 的 base／tree 格式不對"
-            exit 1
-          fi
-          git fetch --depth=1 origin "$base"
-          git worktree add -B data data "$base"
-          cd data
-          git apply --index --binary --whitespace=nowarn "$IN/data.patch"
-          if [ "$(git write-tree)" != "$tree" ]; then
-            echo "::error::套用 patch 之後的樹和 collect 的不一樣"
-            exit 1
-          fi
-          git diff --cached --shortstat
+        run: tools/restore_data.sh events "$IN"
 
       - name: 推 data 分支
         working-directory: data
