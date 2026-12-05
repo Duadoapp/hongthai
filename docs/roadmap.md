@@ -9,15 +9,13 @@
 
 | 代號 | 做什麼 | 模型 | 只動 |
 | --- | --- | --- | --- |
-| HD52 | 冬季北方機場第一批：北海道・東北・北陸 10 個、韓國 2 個（51 → 63），新地區 `japan-north`；AI 每日上限 | Opus 高 | `airports.json`、`config.py`、`ai/`、README、測試 |
-| HD54 | `longrange.yml` 比照 HD51 拆 collect／publish（和 HD52 平行） | Opus 高 | `.github/workflows/longrange.yml`、`tests/test_workflow_longrange.py` |
-| HD55 | 雪的回測報告（新千歲、仙台、韓國四個；和 HD52 平行） | Opus 高 | `tools/snow_report.py`、`report/`、測試 |
 | R1／R2 | 唯讀（Codex／Antigravity）：22 個機場的資料獨立查核、workflow 第二意見審查 | — | 不改檔 |
+| HD53 | 北方機場第二批：中國北方 10 個（63 → 73，`north-china`） | Opus 高 | `airports.json`、`config.py`、README、測試 |
 | （擬稿） | 颱風薔琵驗證頁與 FB 貼文：Shawn 逐句看稿中；定稿後開 HW27（`duado.app/hongthai/report/29w`） | — | — |
 
 ## 下一個
 
-0. **冬季北方機場接續**（Shawn 12/4）：HD53 中國北方 10 個（含長白山，63 → 73，新地區 `north-china`；HD52 合併後開）、Duado HW28 網頁新地區（HD52 合併後開）
+0. **冬季北方機場接續**（Shawn 12/4）：Duado HW28 網頁新地區（HD53 合併後開；含颱風地圖範圍北界 50.5）；北方機場「下雪的低能見度算成霧」怎麼處理（pending）
 2. **改名 HongTai＋搬到 `hongtai.app`**（Duado spec 第 16 節「改名與獨立網域」）：**Shawn 11/11 決定先不買網域，往後排**。順序：
    HW25（前置）→ Duado 總指揮加建置目標與轉送 → 改名、副標題（HW，編號到時再排）、canonical、sitemap、隱私頁 → HD48 分享圖上的名稱與網址 →
    `duado.app/hongthai/...` 301 → Search Console、送 sitemap
