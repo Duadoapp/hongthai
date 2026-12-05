@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from datetime import timedelta
 from itertools import takewhile
@@ -224,7 +225,7 @@ def _scripted(*responses):
 
 
 def _leak_once():
-    """假的 AI 模型（build 裡多個機場平行評）：每段精簡文字第一次回 `LEAK_NUMBER`、之後
+    """假的 AI 模型（build 裡多個機場平行評）：每段精簡文字第一次回 `LEAK_NAME`、之後
     `GOOD_MULTI`。"""
     texts: list[str] = []
     lock = threading.Lock()
@@ -233,7 +234,7 @@ def _leak_once():
         with lock:
             first = text not in texts
             texts.append(text)
-        return _parsed(LEAK_NUMBER if first else GOOD_MULTI)
+        return _parsed(LEAK_NAME if first else GOOD_MULTI)
 
     return SimpleNamespace(make_client=object, evaluate=evaluate), texts
 
@@ -249,7 +250,8 @@ def _resp(sentences: dict) -> str:
     return json.dumps({"level": "high", "sentences": sentences}, ensure_ascii=False)
 
 
-LEAK_NUMBER = _resp(
+# HD56 前會被 `wn3/number` 擋的回應：那段不再有數字，現在照一般的流程（格式、用字都對就過）
+OLD_NUMBER = _resp(
     _sentences(
         "多模式綜合估算陣風 61 節，停飛風險高。",
         "多模式综合估算阵风 61 节，停飞风险高。",
@@ -347,10 +349,11 @@ def test_vote_build_hides_values_everywhere(workspace, monkeypatch, airports, ca
     hnd = json.loads((ws / "public" / "airports" / "hnd.json").read_text("utf-8"))
     assert _wn3_entries(hnd, "slots3h") == [] and _wn3_entries(hnd, "slots6h") == []
 
-    # AI：桃園的精簡文字有多模式綜合那段（內部輸入，有數字）；違規一次 → 同一段文字重生
+    # AI：桃園的精簡文字有多模式綜合那段（HD56 起只有等級）；違規一次 → 同一段文字重生
     tpe = [t for t in texts if "（Taoyuan，RCTP" in t]
     assert len(tpe) == 2 and tpe[0] == tpe[1]
-    assert "[multi] 多模式綜合" in tpe[0] and "估算陣風 61.2 節" in tpe[0]
+    assert "[multi] 多模式綜合" in tpe[0] and "：等級 high（wind high" in tpe[0]
+    assert not any(x in tpe[0] for x in SECRETS)  # 給 AI 的文字也沒有 WN3 的數值
     for name in ("WeatherNext", "WN3", "新一代"):
         assert name not in tpe[0]
     assert by["RCTP"]["ai"]["claude"]["status"] == "ok"
@@ -373,7 +376,7 @@ def test_vote_build_hides_values_everywhere(workspace, monkeypatch, airports, ca
     assert (line["ok"], line["mode"], line["stored"]) == (True, "vote", "written")
     logs = "\n".join(r.getMessage() for r in caplog.records)
     assert "WeatherNext 3 投票" in logs and not any(x in logs for x in SECRETS)
-    assert "wn3/number" in logs and "61 節" not in logs  # 違規只記標記，不記內容
+    assert "wn3/name" in logs and "Weather Next" not in logs  # 違規只記標記，不記內容
 
     # 第二次（同一報）：從 points/ 讀、不查 BigQuery，照樣投票
     asked.clear()
@@ -408,8 +411,9 @@ def test_airport_text_blend_only_outside_japan_korea(blended):
     plain = prompt.airport_text(by["RCTP"], gen, wn3=False)
     lines = text.splitlines()
     i = lines.index(next(x for x in lines if x.startswith("[multi]")))
-    assert "不能引用這段的任何數字" in lines[i] and "不能說是哪個模式說的" in lines[i]
-    assert lines[i + 1].startswith("- 1. ") and "平均風 43.7 節、估算陣風 61.2 節" in lines[i + 1]
+    assert "逐格等級" in lines[i] and "不能說是哪個模式說的" in lines[i]
+    assert lines[i + 1].startswith("- 1. ")
+    assert lines[i + 1].endswith("：等級 high（wind high、rain low、snow —、fog —）")
     assert len(list(takewhile(lambda x: x.startswith("- "), lines[i + 1 :]))) == 20
     assert lines[i + 21].startswith("提醒：")  # HD47：規則燈說明移到最前面（共用前綴）
     assert text.startswith("[rule] 規則燈怎麼算") and text.shared.startswith("[rule] 規則燈怎麼算")
@@ -425,37 +429,69 @@ def test_airport_text_blend_only_outside_japan_korea(blended):
     assert not prompt.has_blend(by["RJAA"]) and prompt.has_blend(by["RCTP"])
 
 
-def test_wn3_numbers_exclude_values_seen_elsewhere(blended):
-    a = _by(blended)["RCTP"]
-    nums = prompt.wn3_numbers(a, blended["generatedAt"])
-    assert {44, 61} <= nums  # 43.7、61.2 四捨五入
-    assert 3 not in nums  # 6 小時雨量 3 毫米：格的編號也有 3
-    # 和其他來源同值的數字（例如門檻 48）不算 WN3 獨有
-    for s in a["slots"]:
-        for e in s["model"]["models"]:
-            if e["id"] == "wn3":
-                e["gustKt"] = 48.0
-    assert 48 not in prompt.wn3_numbers(a, blended["generatedAt"])
+def _blend_section(text: str) -> list[str]:
+    """精簡文字裡多模式綜合那段（`[multi]` 那行到「提醒：」之前）。"""
+    lines = text.splitlines()
+    starts = [i for i, x in enumerate(lines) if x.startswith("[multi]")]
+    if not starts:
+        return []
+    return list(takewhile(lambda x: not x.startswith("提醒："), lines[starts[0] :]))
 
 
-def test_check_wn3_names_numbers_and_multi_code():
+# 「- 第幾格. 當地時段：」（格的編號與時間不是 WN3 的值）
+_SLOT_HEAD = re.compile(r"^- \d+\. [^：]+：")
+_BLEND_BODY = re.compile(r"等級 (high|medium|low)（wind \S+、rain \S+、snow \S+、fog \S+）")
+
+
+@pytest.mark.parametrize("rain", [False, True])
+def test_blend_section_has_levels_only(airports, rain):
+    """HD56：多模式綜合那段只有等級——拿掉每行開頭的格編號與當地時段之後，沒有任何數字；WN3 的
+    數值（風、陣風、側風、雨量）一個都不在給 AI 的文字裡。日韓的機場（沒有 WN3）沒有那段。"""
+    aps = [a for a in airports if a.icao in ("RCTP", "RJAA")]
+    data = _rain_data(aps) if rain else _data(aps)
+    doc = _assemble(aps, data)
+    by = _by(doc)
+    text = prompt.airport_text(by["RCTP"], doc["generatedAt"])
+    sec = _blend_section(text)
+    assert len(sec) == 21  # 說明一行＋20 格
+    assert not re.search(r"\d", sec[0])
+    for line in sec[1:]:
+        assert _SLOT_HEAD.match(line), line
+        body = _SLOT_HEAD.sub("", line)
+        assert not re.search(r"[\d０-９]", body), line
+        assert _BLEND_BODY.fullmatch(body), line
+    assert not any(x in text for x in SECRETS + RAIN_SECRETS)
+    assert "61" not in "\n".join(sec) and "44" not in "\n".join(sec)
+    if rain:
+        assert any("rain high" in x for x in sec[1:])
+    # 沒有 WN3 的機場（日韓）：沒有那段
+    nrt = prompt.airport_text(by["RJAA"], doc["generatedAt"])
+    assert _blend_section(nrt) == [] and not prompt.has_blend(by["RJAA"])
+
+
+def test_blend_level_word_never_leaks_values():
+    """等級欄位有不認得的值（例如被誤放成數字）也不會照印。"""
+    assert [prompt._level_word(v) for v in ("high", "medium", "low", None, 61.2, "61")] == [
+        "high",
+        "medium",
+        "low",
+        "—",
+        "—",
+        "—",
+    ]
+
+
+def test_check_wn3_multi_code_only():
+    """HD56：數字比對拿掉了（那段沒有數字）；沒給那段時 `src` 用 `multi` 照舊是格式錯。"""
+
     def sents(text: str, src=("vote",)) -> dict:
         return {lang: [{"text": text, "src": list(src)}] for lang in ai_config.LANGS}
 
-    nums = frozenset({44, 61})
-    parse.check_wn3(sents("模式投票認為高，陣風門檻 48 節。"), nums)  # 不是獨有的數字
-    with pytest.raises(parse.Wn3Leak) as e:
-        parse.check_wn3(sents("估算陣風 61 節。"), nums)
-    assert (e.value.code, e.value.tag) == ("bad_wording", "wn3/number")
-    assert "61" not in str(e.value)
-    with pytest.raises(parse.Wn3Leak):
-        parse.check_wn3(sents("估算陣風 60.6 節。"), nums)  # 四捨五入後 61
-    with pytest.raises(parse.Wn3Leak):
-        parse.check_wn3(sents("估算陣風 ６１ 節。"), nums)  # 全形數字
-    # 這次沒有那段：src 不能用 multi
-    parse.check_wn3(sents("估算陣風 61 節。"), None)
+    assert not hasattr(prompt, "wn3_numbers") and not hasattr(parse, "integers")
+    parse.check_wn3(sents("估算陣風 61 節。", ("vote", "multi")), True)  # 有那段：照一般流程
+    parse.check_wn3(sents("估算陣風 61 節。"), False)
     with pytest.raises(parse.AiError) as e:
-        parse.check_wn3(sents("模式投票認為高。", ("vote", "multi")), None)
+        parse.check_wn3(sents("模式投票認為高。", ("vote", "multi")), False)
     assert (e.value.code, e.value.tag) == ("bad_format", "zh-TW_src_unknown")
 
 
@@ -482,7 +518,8 @@ def test_wn3_names_rejected_before_other_wording(en):
 def test_prompt_rules_mention_multi():
     assert "multi" in ai_config.SOURCES and "multi" in prompt.SOURCE_TEXT
     assert "- multi：多模式綜合" in prompt.SYSTEM
-    assert "不能寫出那段的任何數字" in prompt.SYSTEM and "11. 只回一個 JSON 物件" in prompt.SYSTEM
+    assert "逐格等級" in prompt.SYSTEM and "11. 只回一個 JSON 物件" in prompt.SYSTEM
+    assert "不能寫出那段的任何數字" not in prompt.SYSTEM  # HD56：那段沒有數字了
     for name in ("WeatherNext 3", "新一代"):
         assert name not in prompt.SOURCE_TEXT["multi"]
     assert ai_config.SOURCE_NAMES["multi"]["en"] == "Multi-model blend"
@@ -498,7 +535,7 @@ def _duel(doc, tmp_path, *claude_responses):
 def test_leak_twice_then_drops_blend(blended, tmp_path):
     """違規 → 同一段文字重生 → 又違規 → 拿掉那段重生（`multi` 不能再用）→ 過了。"""
     doc = {**blended, "airports": [_by(blended)["RCTP"]]}
-    res, texts = _duel(doc, tmp_path, LEAK_NUMBER, LEAK_NAME, GOOD_PLAIN)
+    res, texts = _duel(doc, tmp_path, LEAK_NAME, LEAK_NAME, GOOD_PLAIN)
     assert len(texts) == 3 and texts[0] == texts[1]
     assert "[multi]" in texts[0] and "[multi]" not in texts[2]
     light = res["airports"]["RCTP"]["claude"]
@@ -527,11 +564,20 @@ def test_leak_three_times_is_bad_wording(blended, tmp_path):
 
 def test_leak_once_then_ok_keeps_blend(blended, tmp_path):
     doc = {**blended, "airports": [_by(blended)["RCTP"]]}
-    res, texts = _duel(doc, tmp_path, LEAK_NUMBER, GOOD_MULTI)
+    res, texts = _duel(doc, tmp_path, LEAK_NAME, GOOD_MULTI)
     assert len(texts) == 2 and texts[0] == texts[1]
     assert res["airports"]["RCTP"]["claude"]["sentences"]["en"][0]["src"] == ["vote", "multi"]
     assert res["source"]["wn3Retries"] == {"claude": 1, "gemini": 0}
     assert res["source"]["wn3Dropped"] == {"claude": 0, "gemini": 0}
+
+
+def test_numbers_no_longer_regenerate(blended, tmp_path):
+    """HD56：那段沒有數字，HD43 會被 `wn3/number` 擋下重生的回應現在一次就過（不重生、不計次）。"""
+    doc = {**blended, "airports": [_by(blended)["RCTP"]]}
+    res, texts = _duel(doc, tmp_path, OLD_NUMBER)
+    assert len(texts) == 1
+    assert res["airports"]["RCTP"]["claude"]["status"] == "ok"
+    assert res["source"]["wn3Retries"] == {"claude": 0, "gemini": 0}
 
 
 def test_no_blend_airport_cannot_use_multi_and_does_not_regenerate(airports, tmp_path):
@@ -656,24 +702,15 @@ def test_sources_wn3_rain_fields(airports):
     assert (queried["rain"], queried["rainError"]) == (False, "rain_timeout")
 
 
-def test_check_wn3_blocks_rain_numbers(airports):
-    """AI：多模式綜合那段多了雨量數字，`wn3_numbers` 算進去，含那個數字的句子被擋。"""
+def test_blend_section_has_no_rain_numbers(airports):
+    """AI：HD49 的雨量也只給等級（`rain high`），`6 小時雨量 74.2 毫米` 不在給 AI 的文字裡；HD43 的
+    `wn3/number` 拿掉之後，寫出這種數字的回應照一般流程（那段本來就沒給）。"""
     aps = [a for a in airports if a.icao == "RCTP"]
     doc = _assemble(aps, _rain_data(aps))
     a = _by(doc)["RCTP"]
     text = prompt.airport_text(a, doc["generatedAt"])
-    assert "6 小時雨量 74.2 毫米" in text
-    nums = prompt.wn3_numbers(a, doc["generatedAt"])
-    assert 74 in nums
-    sents = {
-        lang: [{"text": "預估 6 小時雨量 74 毫米。", "src": ["multi"]}] for lang in ai_config.LANGS
-    }
-    with pytest.raises(parse.Wn3Leak) as e:
-        parse.check_wn3(sents, nums)
-    assert e.value.tag == "wn3/number"
-    sents = {lang: [{"text": "雨量約 74.2 毫米。", "src": ["multi"]}] for lang in ai_config.LANGS}
-    with pytest.raises(parse.Wn3Leak):
-        parse.check_wn3(sents, nums)
+    assert "rain high" in text and "毫米" not in "\n".join(_blend_section(text))
+    assert not any(x in text for x in RAIN_SECRETS)
 
 
 def test_archived_rain_doc_still_reads(tmp_path, airports):

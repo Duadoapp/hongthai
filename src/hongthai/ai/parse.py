@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import json
-import math
 import re
-import unicodedata
-from collections.abc import Collection
 
 from .config import (
     BLEND_SOURCE,
@@ -57,13 +54,13 @@ class AiError(Exception):
 
 
 class Wn3Leak(AiError):
-    """短評寫出 WeatherNext 3 的名字或它獨有的數字（HD43）。`code` 照樣是 `bad_wording`（最後還是
-    違規時就是一般的用字錯誤），`tag` 是 `wn3/name` 或 `wn3/number`；訊息與標記都**不放違規的內容**
-    （哪個數字、哪句話）。`run.py` 看到這個會重生：第一次照原文、第二次拿掉多模式綜合那段。"""
+    """短評寫出 WeatherNext 3 的名字（HD43）。`code` 照樣是 `bad_wording`（最後還是違規時就是一般的
+    用字錯誤），`tag` 是 `wn3/name`；訊息與標記都**不放違規的內容**（哪句話）。`run.py` 看到這個會
+    重生：第一次照原文、第二次拿掉多模式綜合那段。HD56：多模式綜合那段不再有數值，HD43 的
+    `wn3/number`（寫出那段獨有的數字）沒有東西可擋，拿掉了。"""
 
-    def __init__(self, what: str):
-        text = "寫出 WN3 的名字" if what == "name" else "寫出 WN3 獨有的數字"
-        super().__init__("bad_wording", text, tag=f"wn3/{what}")
+    def __init__(self, what: str = "name"):
+        super().__init__("bad_wording", "寫出 WN3 的名字", tag=f"wn3/{what}")
 
 
 def with_response(
@@ -307,16 +304,6 @@ def check_wording(comment: dict[str, str]) -> None:
 # ---- WeatherNext 3（HD43）----
 
 _WN3_NAMES = [re.compile(p, re.IGNORECASE) for p in WN3_NAME_PATTERNS]
-_NUMBER = re.compile(r"(?<![\d.])\d+(?:\.\d+)?")
-
-
-def round_half_up(v: float) -> int:
-    return math.floor(v + 0.5)
-
-
-def integers(text: str) -> set[int]:
-    """文字裡的每個數字四捨五入到整數（全形數字先轉半形）；`10/23 14–20 時` → {10, 23, 14, 20}。"""
-    return {round_half_up(float(m)) for m in _NUMBER.findall(unicodedata.normalize("NFKC", text))}
 
 
 def check_wn3_names(comment: dict[str, str]) -> None:
@@ -327,19 +314,16 @@ def check_wn3_names(comment: dict[str, str]) -> None:
             raise Wn3Leak("name")
 
 
-def check_wn3(sentences: dict[str, list[dict]], numbers: Collection[int] | None) -> None:
-    """格式與用字都過了之後的 WN3 檢查（HD43，`run.py` 在拿到回應後呼叫）。
-
-    - `numbers` 是 None：這次的精簡文字**沒有**多模式綜合那段（日本、南韓的機場、拿掉那段重生的
-      那次、或這一報沒有 WN3）→ `src` 不能有 `multi`（`bad_format`，同未知代號）
-    - 有：WN3 獨有的整數（`prompt.wn3_numbers`：那段的數值四捨五入，扣掉其他段落也出現過的整數）；
-      任一語任一句的數字四捨五入後在裡面 → `Wn3Leak("number")`。和其他來源同值的數字不算"""
+def check_wn3(sentences: dict[str, list[dict]], blend: bool) -> None:
+    """格式與用字都過了之後的 WN3 檢查（HD43，`run.py` 在拿到回應後呼叫）：`blend` 是 False——這次的
+    精簡文字**沒有**多模式綜合那段（日本、南韓的機場、拿掉那段重生的那次、或這一報沒有 WN3）——時
+    `src` 不能有 `multi`（`bad_format`，同未知代號）。WN3 的名字在用字檢查（`check_wn3_names`）。
+    HD56：那段只給等級，HD43 的數字比對（`numbers`）拿掉了。"""
+    if blend:
+        return
     for lang in LANGS:
         for x in sentences.get(lang) or []:
-            if numbers is None:
-                if BLEND_SOURCE in (x.get("src") or []):
-                    raise AiError(
-                        "bad_format", f"{lang} 用了沒給的代號 multi", tag=f"{lang}_src_unknown"
-                    )
-            elif integers(str(x.get("text") or "")) & set(numbers):
-                raise Wn3Leak("number")
+            if BLEND_SOURCE in (x.get("src") or []):
+                raise AiError(
+                    "bad_format", f"{lang} 用了沒給的代號 multi", tag=f"{lang}_src_unknown"
+                )

@@ -1,7 +1,7 @@
 """WeatherNext 3 的事件檔、補報與隱形旁觀（HD15、HD15b）：
 `history/events/<id>/wn3/<起報 YYYYMMDDTHHMM>Z.json`，給颱風過後的報告（HD22）比對陣風、等級與路徑。
 
-四個模式（`config.WN3_MODE`，README「資料來源與授權」）：
+三個模式（`config.WN3_MODE`，README「資料來源與授權」）：
 
 - `vote`（預設，HD43）：同 `private` 抓最新的主報、整份寫進私人 bucket（`observe_vote`），另外把
   逐時數字存 `points/<起報>.json`；這一報的資料交給 build 投票（日本、南韓以外），公開的檔只有
@@ -15,7 +15,7 @@
   `report_run(now)`＝`floor_6h(現在 − 121 小時)`，提前 1–120 小時全部在 1 小時以前，資料是
   **CC BY 4.0**（不是即時資料的實驗條款），所以可以放進公開的 `data` 分支。只有那一報的起報時間
   落在事件期間（台灣日期）才抓；同一報寫過就跳過。`latest.json` 沒有 WN3（`sources.wn3` 除外）
-- `observe`：build 每報抓最新一報進 `models[]`（`build.py`），事件期間也寫這個檔與路徑
+- `observe`（數值公開）HD56 拿掉了：`WN3_MODE=observe` 退回 `vote`（`config.wn3_mode`）
 
 檔案格式（不縮排，51 個機場約 100 KB）：
 
@@ -59,7 +59,7 @@ REPORT_LAG = wn3private.PUBLIC_LAG
 # 有效時間要過了這麼久才算 CC BY 4.0（條款「less than 1 hour ago and the future」是即時資料）
 CLIP_LAG = timedelta(hours=1)
 SLOTS = wn3.SPAN_H // wn3.STEP_H
-# 即時資料（observe）的固定標註（GDM 即時資料條款 Section 4(b) 原文）
+# 即時資料（`vote`／`private`，私人 bucket 裡的檔）的固定標註（GDM 即時資料條款 Section 4(b) 原文）
 ATTRIBUTION_RT = (
     "Google WeatherNext 3 via Google BigQuery / Google Cloud Storage. © 2024-6 Google LLC, whose "
     "machine learning models were used to create the experimental data made available under the "
@@ -164,7 +164,7 @@ def report_doc(
                 }
             )
         out[a.icao] = rows
-    realtime = mode in ("observe", "private", "vote")
+    realtime = mode in ("private", "vote")
     doc = {
         "model": "wn3",
         "run": iso(run),
@@ -207,7 +207,7 @@ def write_event_files(
     with_tracks: bool = True,
 ) -> Wn3Result:
     """每個事件寫 `wn3/<起報>.json`（已經有就跳過）；`with_tracks`：也抽路徑
-    （`tracks/<起報>-wn3.json`；`observe` 的 build 交給來源 `tracks` 抽，這裡不抽）。"""
+    （`tracks/<起報>-wn3.json`；build 一律抽，`False` 只給測試）。"""
     res = Wn3Result()
     doc = report_doc(data, airports, factors, mode)
     fields = grid_fields(data) if with_tracks and data.mslp else {}
@@ -480,10 +480,8 @@ def observe_vote(
     return PrivateResult(data.run, "written", data, queried=True)
 
 
-def targets(mode: str, now: datetime, events: Sequence[Event]) -> tuple[datetime, list[Event]]:
-    """build 這一報要抓哪一報、寫進哪些事件：`observe` 是最新一報與現在期間內的事件；
-    `report-only` 是 `report_run(now)` 與那一報起報時間在期間內的事件。"""
-    if mode == "observe":
-        return wn3.latest_run(now), active(events, now)
+def targets(now: datetime, events: Sequence[Event]) -> tuple[datetime, list[Event]]:
+    """build 這一報要抓哪一報、寫進哪些事件（`report-only`）：`report_run(now)` 與那一報起報時間在
+    期間內的事件。HD56 拿掉 `observe`（最新一報）之後只剩這個。"""
     run = report_run(now)
     return run, active(events, run)
