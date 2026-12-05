@@ -1,0 +1,110 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.269391a6f99040359e727fd9346d1e23d2e4f97b.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.269391a6f99040359e727fd9346d1e23d2e4f97b.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.269391a6f99040359e727fd9346d1e23d2e4f97b.001.1",
+    "areaDesc": "Guam; Rota; Tinian; Saipan",
+    "geocode": {
+     "SAME": [
+      "066010",
+      "069100",
+      "069120",
+      "069110"
+     ],
+     "UGC": [
+      "GUZ001",
+      "MPZ001",
+      "MPZ002",
+      "MPZ003"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/GUZ001",
+     "https://api.weather.gov/zones/forecast/MPZ001",
+     "https://api.weather.gov/zones/forecast/MPZ002",
+     "https://api.weather.gov/zones/forecast/MPZ003"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.eae3ed9af79ce5067aee1ce236fd0be05fd37b20.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.eae3ed9af79ce5067aee1ce236fd0be05fd37b20.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-05T04:00:00+10:00"
+     }
+    ],
+    "sent": "2026-12-05T15:48:00+10:00",
+    "effective": "2026-12-05T15:48:00+10:00",
+    "onset": "2026-12-05T15:48:00+10:00",
+    "expires": "2026-12-06T06:00:00+10:00",
+    "ends": "2026-12-07T04:00:00+10:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Rip Current Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tiyan GU",
+    "headline": "Rip Current Statement issued December 5 at 3:48PM ChST until December 7 at 4:00AM ChST by NWS Tiyan GU",
+    "description": "* WHAT...Dangerous rip currents.\n\n* WHERE...East facing reefs of the Marianas.\n\n* WHEN...Through late Sunday night.\n\n* IMPACTS...Rip currents can sweep even the best swimmers away\nfrom shore into deeper water.\n\n* ADDITIONAL DETAILS...Surf of 8 to 10 feet and dangerous rip\ncurrents are expected along east-facing reefs through Monday\nmorning. Afterwards, the easterly trade swell gradually\nsubsides to allow surf to drop below 9 feet, lowering the rip\ncurrent risk to moderate.",
+    "instruction": "Rip currents will be life threatening. If caught in a rip\ncurrent, relax and float. Don't swim against the current. If\nable, swim in a direction following the shoreline. If unable to\nescape, face the shore and call or wave for help.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWGUM"
+     ],
+     "WMOidentifier": [
+      "WHMY40 PGUM 050548"
+     ],
+     "NWSheadline": [
+      "HIGH RIP CURRENT RISK NOW IN EFFECT THROUGH LATE SUNDAY NIGHT"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.PGUM.RP.S.0027.000000T0000Z-261206T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-07T04:00:00+10:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ea63a2cf552d68edf3969aa3323cd86c077538de.001.2,2026-12-04T15:45:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.daa70852b7e3caf68fc37c17b462ea4863928043.001.2,2026-12-04T04:07:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f2a55c15e9ba7592c7b14694c9de6242d52e098f.001.2,2026-12-03T15:42:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9ea7c4eee9ac38220498d2a670e10659512e92a4.001.2,2026-12-03T04:06:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c7fe27b38cb861429fd2828c133ffe924afa6e6e.001.2,2026-12-02T16:01:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2ba6e42c78051951405f8c861b955bb56e7c0c69.001.2,2026-12-02T04:13:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.3a8ae0f3bb4d0eb489f49cd8c2d5ac586cfb02ec.001.2,2026-12-01T15:57:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c6061fd44351dac55b2f4a477b41c1b657102611.001.2,2026-12-01T03:44:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8ce867ad3c2306533c07ffba41b8027bc7bfd584.001.2,2026-11-30T15:46:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.673163a8e6ee373501e8345faeca0c396674411c.001.2,2026-11-30T03:58:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.44f374738f86a55f953b7fdb2d87c56511e5e79c.001.2,2026-11-29T15:42:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c122b9b99684de72f4eb09c3bbfa12a874f27840.001.1,2026-11-29T03:30:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c164017f5d62d55cca610c7c389f1c27d0685411.001.1,2026-11-28T14:54:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b638bb46af2ad6d144d1aa23de44a9976ed44eff.001.1,2026-11-28T03:33:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4bc09069e581927087ad4b36042c4ab91fc972d0.001.1,2026-11-27T15:59:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.33c27891eb2c1cf9dac46f5ea6d321f9cf5997ae.001.1,2026-11-27T04:11:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5fb40c370c494ee0943837d27421fef5836cbf78.001.1,2026-11-26T15:32:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.46df2fee6ada1c575db70879aa708588255a2822.001.1,2026-11-26T03:47:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9fcd5b238575a1f481606b3127edf6a4a0709478.001.1,2026-11-25T15:34:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b5d090c5418c0d879e0e7a518198e3e410a790d5.001.1,2026-11-25T04:09:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.99f5730c77156025428e15028b8db268ba470094.001.1,2026-11-24T15:54:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.27ad8a4f836439921c8f81b4517b0c4598c17032.001.1,2026-11-24T04:42:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9f92898e3ddbe686e507795c31a36a8675412559.001.1,2026-11-23T15:42:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9b53fb0e9e5d8ecd37557e73aceb7eabbffc8a70.001.1,2026-11-23T04:54:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.27f618735be2b77bb461f5f272e3c278e0c057c7.001.1,2026-11-22T15:37:00+10:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "RPS"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories for Guam (GUZ001) GU",
+ "updated": "2026-12-05T13:08:36+00:00"
+}
