@@ -149,6 +149,7 @@ META_DEADLINE_S = 60
 # 兩種都不會超過）。63 個機場：預報 220.5＋系集 403.2＝623.7 > 600，要等約 1 分鐘
 MINUTE_LIMIT = 600
 MINUTE_WINDOW_S = 62
+RETRY_429_WAIT_S = MINUTE_WINDOW_S  # 資料請求回 429 時等多久再試一次（`_get_data`）
 SNOW_CM_PER_MM = 0.7  # Open-Meteo：降雪公分 ÷ 0.7 ＝ 水當量毫米
 NO_PRECIP_MM = 0.1  # 6 小時總降水小於這個 → `none`（同 AIFS）
 # WMO 天氣碼（Open-Meteo 的 `weather_code`）
@@ -419,6 +420,29 @@ def _get_json(
         raise OpenMeteoError(f"Open-Meteo {label} 回傳不是 JSON", "bad_json") from e
 
 
+def _get_data(
+    url: str,
+    params: dict[str, object],
+    label: str,
+    session: requests.Session,
+    throttle: Throttle,
+    retry: list[bool],
+) -> tuple[object, int]:
+    """資料請求；回 HTTP 429（GitHub runner 的共用 IP 被別人用到上限，2026-12-05 遇到）就等
+    `RETRY_429_WAIT_S` 秒再試一次。一次 `fetch` 只重試一次（`retry` 是共用的旗標），再 429 照丟——
+    等兩次會超過 `BUDGET_S["openmeteo"]`。等的秒數算進 `throttle.waited`。"""
+    try:
+        return _get_json(url, params, label, session)
+    except OpenMeteoError as e:
+        if e.code != "http_429" or retry[0]:
+            raise
+    retry[0] = True
+    log.warning("Open-Meteo %s 回 429，等 %d 秒再試一次", label, RETRY_429_WAIT_S)
+    throttle.sleep(RETRY_429_WAIT_S)
+    throttle.waited += RETRY_429_WAIT_S
+    return _get_json(url, params, label, session)
+
+
 def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMeteoData:
     """抓全部機場的 ICON、JMA GSM、HD33b 的三個旁觀模式與 WeatherNext 2 系集。任何一個資料請求失敗
     就整個丟 `OpenMeteoError`（這一報沒有這三票）——只有預報請求回 HTTP 400 時先只帶 ICON、JMA 再試
@@ -428,11 +452,14 @@ def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMete
     points = [(a.lat, a.lon) for a in airports]
     model_errors: dict[str, str] = {}
     throttle = throttle or Throttle()
+    retried = [False]  # 這次 fetch 已經因為 429 重試過了沒有
     with requests.Session() as session:
         models = tuple(FORECAST_MODELS)
         try:
             throttle.wait(forecast_calls(len(points), len(models)))
-            fc, fc_size = _get_json(FORECAST_URL, forecast_params(points), "預報", session)
+            fc, fc_size = _get_data(
+                FORECAST_URL, forecast_params(points), "預報", session, throttle, retried
+            )
         except OpenMeteoError as e:
             if e.code != "http_400":
                 raise
@@ -440,10 +467,14 @@ def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMete
             models = CORE_FORECAST_MODELS
             model_errors.update(dict.fromkeys(OBSERVER_MODELS, "http_400"))
             throttle.wait(forecast_calls(len(points), len(models)))
-            fc, fc_size = _get_json(FORECAST_URL, forecast_params(points, models), "預報", session)
+            fc, fc_size = _get_data(
+                FORECAST_URL, forecast_params(points, models), "預報", session, throttle, retried
+            )
         hourly = parse_forecast(fc, icaos, models, model_errors)
         throttle.wait(ensemble_calls(len(points)))  # HD52：和預報同一分鐘會超過 600 就等
-        ens, ens_size = _get_json(ENSEMBLE_URL, ensemble_params(points), "系集", session)
+        ens, ens_size = _get_data(
+            ENSEMBLE_URL, ensemble_params(points), "系集", session, throttle, retried
+        )
         ensemble, members = parse_ensemble(ens, icaos)
         runs: dict[str, datetime | None] = {}
         meta_errors: dict[str, str] = {}
