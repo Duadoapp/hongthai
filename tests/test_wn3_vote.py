@@ -61,10 +61,16 @@ def _by(doc: dict) -> dict[str, dict]:
 # ---- 設定與日韓排除 ----
 
 
-def test_excluded_regions_are_the_15_japan_korea_airports(airports):
-    """用 `airports.json` 的 `region`：沖繩 3、日本 8、韓國 4，共 15 個機場。"""
+def test_excluded_regions_are_the_27_japan_korea_airports(airports):
+    """用 `airports.json` 的 `region`：沖繩 3、日本 6、北海道・東北・北陸 12、韓國 6，共 27 個機場
+    （HD52 以前 15 個）。條款：日本、南韓不能提供 WeatherNext 3，
+    **每個**日本、韓國時區的機場都要排除。"""
     out = [a for a in airports if not wn3_allowed(a.region)]
-    assert len(out) == 15 and {a.region for a in out} == WN3_EXCLUDED_REGIONS
+    assert len(out) == 27 and {a.region for a in out} == WN3_EXCLUDED_REGIONS
+    for icao in ("RJCW", "RJCM", "RJEC", "RJCK", "RJCC", "RJCH", "RJSA", "RJSI", "RJSS", "RJSN"):
+        assert not wn3_allowed(next(a for a in airports if a.icao == icao).region)
+    for icao in ("RJNT", "RJNK", "RKTN", "RKTU", "RKPC", "RKPK", "RKSI", "RKSS"):
+        assert not wn3_allowed(next(a for a in airports if a.icao == icao).region)
     assert all(a.tz in ("Asia/Tokyo", "Asia/Seoul") for a in out)
     assert all(a.tz not in ("Asia/Tokyo", "Asia/Seoul") for a in airports if wn3_allowed(a.region))
 
@@ -283,6 +289,8 @@ def test_vote_build_hides_values_everywhere(workspace, monkeypatch, airports, ca
     AI 拿得到多模式綜合那段（違規一次 → 重生）。第二報從 `points/` 讀、不查。"""
     ws = workspace
     _fail_all_but(monkeypatch)
+    # HD52 起每日上限 10 次、重生只用沒分出去的額度；這裡測的是 WN3 不外洩與重生，放寬上限
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 160)
     bucket = FakeBucket()
     monkeypatch.setattr(wn3private.Bucket, "from_env", classmethod(lambda cls, env=None: bucket))
     asked = []

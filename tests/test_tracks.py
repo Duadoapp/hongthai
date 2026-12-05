@@ -638,5 +638,5 @@ def test_events_cli_backfill_tracks(tmp_path, monkeypatch, capsys):
     }
     out = capsys.readouterr().out
     assert "29W：寫了 1 份、已經有 2" in out and "1,234 bytes" in out
-    assert wn == {"n_airports": 51, "since": utc(2026, 10, 19, 6)}
+    assert wn == {"n_airports": 63, "since": utc(2026, 10, 19, 6)}
     assert "29W WeatherNext 3：寫了 1 份、已經有 3" in out

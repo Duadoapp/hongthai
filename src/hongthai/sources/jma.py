@@ -100,9 +100,11 @@ class JmaData:
 
 
 def en_name(name: str) -> str:
-    """`area.json` 的 `enName` 拿掉 City／Town／Village（`Chitose City` → `Chitose`）。"""
+    """`area.json` 的 `enName` 拿掉 City／Town／Village（`Chitose City` → `Chitose`）。只拿掉一個字
+    加後綴的；市町村再分區的照原文（HD52：`Kushiro, Kushiro City`、`Plain Area of Toyama City`，
+    拿掉會變成 `Kushiro, Kushiro`、`Plain Area of Toyama`）。"""
     for s in _EN_SUFFIXES:
-        if name.endswith(s):
+        if name.endswith(s) and " " not in name[: -len(s)]:
             return name[: -len(s)]
     return name
 

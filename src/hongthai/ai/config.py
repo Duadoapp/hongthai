@@ -101,8 +101,17 @@ CARRY_MAX_AGE_H = 26
 MAX_AIRPORTS = 20  # 每報最多評幾個機場
 # 每天（UTC）每個模型最多呼叫幾次；0 代表不限（HD11 開發期間）。HD47（2026-11-10）改成 160：平常一天
 # 約 38 次、颱風時 4 報 × 20 個＝80 次，留重試、WN3 重生與手動 build 的空間；是 PAT 外洩時無限次觸發
-# build 的最後防線（S1 的 L26）。到上限記 `daily_cap`、不呼叫
-DAILY_CAP = 160
+# build 的最後防線（S1 的 L26）。到上限記 `daily_cap`、不呼叫。
+# HD52（2026-12-04，機場 51 → 63、冬天北方機場常亮燈）：改成 **10**，管每月 US$30 的預算
+# （11/12–12/3 Claude 每次約 US$0.092，10 × 0.092 × 30 ≈ US$28）。數字 Shawn 還沒定（pending），
+# 之後改這一行就好。名額照 `select.qualifying` 的順序給（等級高、第一個達到那級的格早的在前），
+# 排不到的機場記 `daily_cap`（`run.Duel`）；重試、WN3 重生、換模型只用排到的機場用剩的次數
+DAILY_CAP = 10
+# HD52：颱風而且有高時一天 2 報（`SCHEDULE` 的 `always` 與 `typhoonHigh`，同一個 UTC 日）。早上那報
+# 有颱風（`schedule.has_typhoon`）時先留這麼多次給晚上那報（每個模型），早上最多用到
+# `DAILY_CAP − EVENING_RESERVE`；沒颱風的日子晚上那報不會評，不留。
+# 晚上那報（與手動 build）用剩下的全部
+EVENING_RESERVE = 3
 # 每個模型幾條並行。Gemini 4 條時撞過 429、降到 2（HD6）；HD12 升回 3 再觀察。2026-11-20 Neon 的 429
 # 回來了，但降回 2 會超過預算，改成 429 等一下重試（`RETRY_429_WAIT_S`）、再不行換 Argon，維持 3 條
 PARALLEL = {"claude": 4, "gemini": 3}

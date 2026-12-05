@@ -8,6 +8,12 @@
   次數檔照常累加（開發期間，HD11）。HD47 起是 160（每個模型每天；PAT 外洩時無限次觸發 build 的
   最後防線），到上限後的行為照 HD11 之前：`error: "daily_cap"`、不呼叫、`sources.ai.errors` 記
   `daily_cap`；UTC 隔天換一個次數檔，從 0 算起
+- 名額（HD52，`DAILY_CAP` 改成 10）：一報開始時先照 `select.qualifying` 的順序（等級高、第一個達到
+  那級的格早的在前，不是 `airports[]` 的順序）把今天剩的次數分給前幾個機場（每個模型各自），
+  排不到的機場那顆燈直接 `daily_cap`、不送；排到的機場第一次呼叫一定送得出去。重試、WN3 重生、
+  換模型只能用「剩的次數 − 還沒開始評的排到的機場數」，不會吃掉排在後面的機場的名額（Claude 的
+  暖身機場（HD26）可能不是第一名，但只在排到的機場裡挑）。`reserve`（`EVENING_RESERVE`）是早上那報
+  先留給颱風晚上那報的次數：這一報最多用到 `DAILY_CAP − reserve`（`build.run_ai` 決定要不要留）
 - 沒被選的機場：兩顆燈 `status: "skipped"`、`level: "low"`、`comment` 固定四語（`NO_RISK`）
 - 符合條件但排在 `MAX_AIRPORTS` 之後的機場：兩顆燈 `status: "error"`、`error: "run_cap"`
   （不能寫「沒看到明顯風險」，那些機場可能是中級）
@@ -365,6 +371,7 @@ class Duel:
         *,
         budget_s: float | None = None,
         evaluators: dict[str, ModuleType] | None = None,
+        reserve: int = 0,
     ):
         self.latest = latest
         self.now = now
@@ -376,6 +383,11 @@ class Duel:
         self.evaluators = evaluators or EVALUATORS
         self.deadline = time.monotonic() + budget_s if budget_s else None
         self.calls = load_calls(history, now)  # 今天到目前為止（含這一報）
+        # HD52：這一報次數檔最多到多少（0＝不限）、每個模型排到名額的機場、還沒開始評的排到的機場數
+        self.reserve = max(0, reserve)
+        self.cap = max(0, DAILY_CAP - self.reserve) if DAILY_CAP > 0 else 0
+        self.seats = {k: self._seats(k) for k in KEYS}
+        self.pending = {k: len(self.seats[k]) for k in KEYS}
         self.made = dict.fromkeys(KEYS, 0)  # 這一報
         self.lights: dict[str, dict[str, dict]] = {k: {} for k in KEYS}
         self.details: dict[str, dict[str, str]] = {k: {} for k in KEYS}  # 呼叫失敗的 trace
@@ -392,6 +404,13 @@ class Duel:
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self._result: dict | None = None
+
+    def _seats(self, key: str) -> frozenset[str]:
+        """照 `self.selected` 的順序（`select.qualifying`）排到名額的機場（HD52）。"""
+        icaos = [a["icao"] for a, _ in self.selected]
+        if DAILY_CAP <= 0:
+            return frozenset(icaos)
+        return frozenset(icaos[: max(0, self.cap - self.calls[key])])
 
     def run(self) -> dict:
         texts = {a["icao"]: prompt.airport_text(a, self.run_at) for a, _ in self.selected}
@@ -418,7 +437,12 @@ class Duel:
                     self.lights[key][icao] = error(key, e.code)
             return
         self.regions[key] = Regions(key, mod, client)
-        items = list(texts.items())
+        seats = self.seats[key]
+        with self.lock:  # HD52：沒排到名額的機場不送
+            for icao in texts:
+                if icao not in seats:
+                    self.lights[key][icao] = error(key, "daily_cap")
+        items = [(icao, text) for icao, text in texts.items() if icao in seats]
         # 第一個先單獨評完，把系統提示寫進快取（HD26，只有 Claude）；失敗也照樣開線。HD47：
         # 共用前綴每一種的第一個都先評（`warmups`）
         if WARMUP.get(key):
@@ -452,6 +476,8 @@ class Duel:
                     self.usage[key][icao] = used
 
     def _one(self, key: str, mod: ModuleType, icao: str, text: str) -> None:
+        with self.lock:  # HD52：這個機場開始了，它的名額不再替它留
+            self.pending[key] -= 1
         if self.stop.is_set():
             return
         timeout: float = TIMEOUT_S[key]
@@ -569,9 +595,10 @@ class Duel:
         return light, err, backup, used
 
     def _count(self, key: str) -> bool:
-        """要送一次請求：沒到每日上限就記一次、回 `True`。"""
+        """要送一次請求：沒到每日上限就記一次、回 `True`。HD52：上限是 `DAILY_CAP − reserve`，
+        而且要替還沒開始評的排到名額的機場（`pending`）留著。"""
         with self.lock:
-            if DAILY_CAP > 0 and self.calls[key] >= DAILY_CAP:
+            if DAILY_CAP > 0 and self.calls[key] + self.pending[key] >= self.cap:
                 return False
             self.calls[key] += 1
             self.made[key] += 1

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>未來 5 天，哪些機場可能停飛</b><br>
-  台灣、港澳、中國沿海、日韓、東南亞與西太平洋 51 個機場的停飛風險預報
+  台灣、港澳、中國沿海、日韓、東南亞與西太平洋 63 個機場的停飛風險預報
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
   <img src="docs/readme/overview.png" alt="HongThai 網頁：颱風路徑與暴風圈、各等級機場數" width="900">
 </p>
 
-- 🛫 **51 個機場、九個地區**：台灣、華東、華南・港澳、沖繩、日本、韓國、越南、菲律賓、關島・帛琉
+- 🛫 **63 個機場、十個地區**：台灣、華東、華南・港澳、沖繩、日本、北海道・東北・北陸、韓國、越南、菲律賓、關島・帛琉
 - 🕕 **每 6 小時一格，看未來 5 天**：時間一律是機場當地時間
 - 🌬️ **四種天氣**：強風（含分跑道的側風）、大雨／雷雨、大雪／結冰、濃霧／低雲
 - 📡 **30 小時內看官方**：機場天氣預報（TAF）與各地氣象機關的警報；之後由多個天氣模式投票
@@ -64,7 +64,7 @@ flowchart LR
 
 ## In English
 
-HongThai is a free, five-day **flight disruption risk** forecast for 51 airports across Taiwan, Hong Kong & Macau, coastal China, Okinawa, Japan, Korea, Vietnam, the Philippines, Guam and Palau. Four times a day it combines official aerodrome forecasts and warnings (first 30 hours) with a vote across global weather models, rates each 6‑hour slot for wind and crosswind, heavy rain, snow/ice and fog, and lets Claude and Gemini each give an independent take. Results are published as `latest.json` on GitHub Pages and shown at [duado.app/hongthai](https://duado.app/hongthai/?lang=en).
+HongThai is a free, five-day **flight disruption risk** forecast for 63 airports across Taiwan, Hong Kong & Macau, coastal China, Okinawa, Japan (including Hokkaido, Tohoku & Hokuriku), Korea, Vietnam, the Philippines, Guam and Palau. Four times a day it combines official aerodrome forecasts and warnings (first 30 hours) with a vote across global weather models, rates each 6‑hour slot for wind and crosswind, heavy rain, snow/ice and fog, and lets Claude and Gemini each give an independent take. Results are published as `latest.json` on GitHub Pages and shown at [duado.app/hongthai](https://duado.app/hongthai/?lang=en).
 
 > **免責／Disclaimer**：這是用公開氣象資料自動算的參考資訊，預報有誤差。航班是否停飛以航空公司與機場公告為準，
 > 依此做的任何決定由使用者自行負責。This is automated reference information; always follow your airline and airport.
@@ -74,7 +74,7 @@ HongThai is a free, five-day **flight disruption risk** forecast for 51 airports
 # 技術說明
 
 
-台灣、華東、華南・港澳、沖繩、日本、韓國、越南、菲律賓、關島・帛琉九個地區 51 個機場（下面「機場」）未來 5 天的
+台灣、華東、華南・港澳、沖繩、日本、北海道・東北・北陸、韓國、越南、菲律賓、關島・帛琉十個地區 63 個機場（下面「機場」）未來 5 天的
 **停飛風險**等級：強風（含分跑道的側風），第五階段（HD8）起加大雨／雷雨、大雪／結冰、濃霧／低雲。
 每天四次抓氣象資料，輸出一份 `latest.json`，用 GitHub Pages 發布：
 
@@ -88,9 +88,12 @@ JSON 格式是和網頁的契約，見下面「輸出」；欄位名稱與型別
 
 ## 機場
 
-第三階段（H9，2026-10-19）起 41 個、分六個地區，HD3 再加三個地區十個機場，共 **51 個、九個地區**；
+第三階段（H9，2026-10-19）起 41 個、分六個地區，HD3 再加三個地區十個機場（51 個、九個地區）；HD52（2026-12-05，
+冬季北方機場第一批）新開 `japan-north`「北海道・東北・北陸」（接在 `japan` 之後、`korea` 之前；新千歲、仙台從
+`japan` 搬過來）、加十個日本機場與韓國大邱、清州，共 **63 個、十個地區**。
 名單是 Shawn 指定的（台灣有定期直飛），ICAO／IATA 逐一對過 OurAirports（H9 的 41 個是 2026-10-18 的資料、
-HD3 的 10 個是 2026-10-18 18Z 下載的，51 個都一致）。`latest.json` 的 `regions` 與 `airports[]` 照下表的順序：
+HD3 的 10 個是 2026-10-18 18Z 下載的、HD52 的 12 個是 2026-12-05 下載的，63 個都一致）。務安（MWX）不加：
+2024-12-29 事故後一直關閉、沒有重開日期。`latest.json` 的 `regions` 與 `airports[]` 照下表的順序：
 
 | 地區 id | 地區 | 機場 |
 | --- | --- | --- |
@@ -98,15 +101,16 @@ HD3 的 10 個是 2026-10-18 18Z 下載的，51 個都一致）。`latest.json` 
 | `east-china` | 華東 | 上海浦東 ZSPD/PVG、上海虹橋 ZSSS/SHA、杭州 ZSHC/HGH、寧波 ZSNB/NGB、溫州 ZSWZ/WNZ、福州 ZSFZ/FOC、廈門 ZSAM/XMN、泉州 ZSQZ/JJN |
 | `south-china-hkmo` | 華南・港澳 | 潮汕 ZGOW/SWA、深圳 ZGSZ/SZX、廣州 ZGGG/CAN、香港 VHHH/HKG、澳門 VMMC/MFM、珠海 ZGSD/ZUH、海口 ZJHK/HAK、三亞 ZJSY/SYX |
 | `okinawa` | 沖繩 | 那霸 ROAH/OKA、石垣 ROIG/ISG、宮古 ROMY/MMY |
-| `japan` | 日本 | 鹿兒島 RJFK/KOJ、福岡 RJFF/FUK、關西 RJBB/KIX、中部 RJGG/NGO、羽田 RJTT/HND、成田 RJAA/NRT、新千歲 RJCC/CTS、仙台 RJSS/SDJ |
-| `korea` | 韓國 | 濟州 RKPC/CJU、釜山 RKPK/PUS、仁川 RKSI/ICN、金浦 RKSS/GMP |
+| `japan` | 日本 | 鹿兒島 RJFK/KOJ、福岡 RJFF/FUK、關西 RJBB/KIX、中部 RJGG/NGO、羽田 RJTT/HND、成田 RJAA/NRT |
+| `japan-north` | 北海道・東北・北陸 | 稚內 RJCW/WKJ、女滿別 RJCM/MMB、旭川 RJEC/AKJ、釧路 RJCK/KUH、新千歲 RJCC/CTS、函館 RJCH/HKD、青森 RJSA/AOJ、花卷 RJSI/HNA、仙台 RJSS/SDJ、新潟 RJSN/KIJ、富山 RJNT/TOY、小松 RJNK/KMQ（由北到南） |
+| `korea` | 韓國 | 濟州 RKPC/CJU、釜山 RKPK/PUS、仁川 RKSI/ICN、金浦 RKSS/GMP、大邱 RKTN/TAE、清州 RKTU/CJJ |
 | `vietnam` | 越南 | 河內 VVNB/HAN、胡志明 VVTS/SGN、峴港 VVDN/DAD、芽莊（金蘭）VVCR/CXR、富國島 VVPQ/PQC |
 | `philippines` | 菲律賓 | 馬尼拉 RPLL/MNL、宿霧 RPVM/CEB、克拉克 RPLC/CRK |
 | `guam-palau` | 關島・帛琉 | 關島 PGUM/GUM、帛琉 PTRO/ROR |
 
-- 51 個都用全球資料：ECMWF、GFS、TAF／METAR（有的話）、跑道側風
-- 官方警報：台灣十個看中央氣象署、香港看天文台、澳門看 SMG、關島看美國國家氣象局（NWS，HD3）、日本 8 個
-  與沖繩 3 個看日本氣象廳（JMA，HD9 大雪警報；HD27 起暴風、大雨警報只列出）；HD29 起中國大陸 14 個、韓國 4 個、
+- 63 個都用全球資料：ECMWF、GFS、TAF／METAR（有的話）、跑道側風
+- 官方警報：台灣十個看中央氣象署、香港看天文台、澳門看 SMG、關島看美國國家氣象局（NWS，HD3）、日本 6 個、
+  北海道・東北・北陸 12 個與沖繩 3 個看日本氣象廳（JMA，HD9 大雪警報；HD27 起暴風、大雨警報只列出）；HD29 起中國大陸 14 個、韓國 6 個（HD52 起）、
   菲律賓 3 個經 WMO SWIC 看中國氣象局、韓國氣象廳、PAGASA（**只列出、不升級**）；越南 5 個、帛琉還沒接（越南 SWIC
   沒有、帛琉 NWS 查不到，見下面「資料來源與授權」），`airports[].official.warnings` 是 `false`、`warnings` 是 `[]`
 - **沒有 TAF 的機場**（2026-10-18 實測 AviationWeather）：花蓮 RCYU、金門 RCBS、馬祖 RCFG、溫州 ZSWZ、
@@ -114,7 +118,11 @@ HD3 的 10 個是 2026-10-18 18Z 下載的，51 個都一致）。`latest.json` 
   **第一格由 METAR 單獨撐起**（HD13，`official.kind: "metar"`），之後 0–30 小時沒有警報的格以模式為準。
   AviationWeather 只有宮古有 METAR；**金門、馬祖用中央氣象署局屬站觀測（`O-A0003-001`，金門 467110、
   馬祖 467990）當 METAR**（HD13，`metar.source: "cwa"`）；花蓮、溫州、泉州、珠海四個 METAR 也沒有
-  （`metar: null`）。HD3 加的十個（越南、菲律賓、關島、帛琉）2026-10-18 18Z 一次請求 51 站實測都有 TAF 與 METAR
+  （`metar: null`）。HD3 加的十個（越南、菲律賓、關島、帛琉）2026-10-18 18Z 一次請求 51 站實測都有 TAF 與 METAR。
+  HD52 加的十二個（2026-12-05 17Z 一次請求 63 站實測，再用 `date` 往回查 12/4 20Z–12/5 08Z）：**稚內 RJCW 沒有 TAF**
+  （查過的時間都沒有），METAR 只在機場開放時間（約 23:30–09:00Z，日本時間 08:30–18:00）有，晚上那幾報 METAR
+  超過 3 小時就不算、第一格也撐不起來，只剩 JMA 警報與模式層；其他十一個都有 30 小時的 TAF（日本 6 小時一報、
+  大邱與清州也是 30 小時）與 METAR
 - 航班取消／延誤統計（`cancellations.py`）只有桃園、松山、高雄、香港、澳門五個機場有來源
 
 ## 怎麼算
@@ -210,8 +218,8 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
     GSM 用平均風 × G 估算；雨量照投（HD49 起 Zarr 也讀逐時雨量，同其他有雨量、沒有降水型態的模式的門檻：
     6 小時 ≥ 60 mm 高、≥ 30 mm 中；讀不到時只投風，`sources.wn3.rain: false`）；沒有降水型態（不投雪）與能見度
     （不投霧）
-  - **日本、南韓的 15 個機場**（`airports.json` 的 `region` 是 `okinawa`、`japan`、`korea`，
-    `config.WN3_EXCLUDED_REGIONS`）投票與 AI 都**不含** WN3，`models[]` 也沒有它那筆
+  - **日本、南韓的 27 個機場**（`airports.json` 的 `region` 是 `okinawa`、`japan`、`japan-north`、`korea`，
+    `config.WN3_EXCLUDED_REGIONS`；HD52 加 `japan-north` 與韓國兩個，以前 15 個）投票與 AI 都**不含** WN3，`models[]` 也沒有它那筆
   - `latest.json`、機場頁、`data` 分支、Pages、分享圖都**沒有** WN3 的數值與分項等級：每格 `models[]` 那筆只有
     `{"id": "wn3", "valuesHidden": true, "level": "low"|"medium"|"high"|null}`——**HD48（2026-11-11 Shawn 定案）起
     公開它自己的整體等級**（`level`，就是它投票用的那個：風、雨、雪、霧四類取最高，不另外算），分項 `levels`、數字、
@@ -299,7 +307,7 @@ Shawn 2026-10-19 定案、**先求能跑**，門檻累積一個月紀錄再調�
 | 香港天文台 | 紅色暴雨警告信號 `rainstorm_red`、雷暴警告 `thunderstorm` | 低：**只列出、不升級**（黃雨不列） |
 | 中央氣象署 | 天氣特報「大豪雨」「超大豪雨」且機場的縣市在範圍 `cwa_heavy_rain` | 中（大雨、豪雨特報不算） |
 | 中央氣象署 | 天氣特報「濃霧」且機場的縣市在範圍 `cwa_dense_fog`（HD13，台灣十個機場都適用） | 中 |
-| 日本氣象廳 | 機場所在市町村的大雪警報 `jma_heavy_snow`（HD9，日本 8 個＋沖繩 3 個） | 中 |
+| 日本氣象廳 | 機場所在市町村的大雪警報 `jma_heavy_snow`（HD9，日本 6 個＋北海道・東北・北陸 12 個（HD52）＋沖繩 3 個） | 中 |
 | 日本氣象廳 | 大雪特別警報 `jma_heavy_snow_emergency`、暴風雪特別警報 `jma_snowstorm_emergency`（HD16） | 高 |
 | 日本氣象廳 | 暴風雪警報 `jma_snowstorm` | 低：**只列出、不升級**（大雪注意報、風雪注意報不列） |
 | 日本氣象廳 | 暴風警報 `jma_storm`、暴風特別警報 `jma_storm_emergency`（HD27） | 低：**只列出、不升級**（強風注意報不列） |
@@ -379,7 +387,7 @@ Shawn 2026-10-19 定案、**先求能跑**，門檻累積一個月紀錄再調�
 - 系集：陣風 ≥ 25 m/s（≈ 48.6 節，`p49Kt`）機率 ≥ 30% 投高；中級不用系集（沒有 37 節的機率）
 - 側風：含陣風側風 ≥ 33 節高、≥ 27 節中；用陣風（不是平均風）算側風；沒有風向時側風＝風速本身
 - 跑道方位用真北；所有跑道取最小側風（假設最好的那條都能用，沒算跑道關閉、長度、機型限制）；
-  HD3 補上石垣之後 51 個機場都有跑道方位（沒有跑道方位的機場側風是 `null`，只看陣風）
+  HD3 補上石垣之後所有機場（HD52 起 63 個）都有跑道方位（沒有跑道方位的機場側風是 `null`，只看陣風）
 - 中國機場的 TAF／METAR 風速是 `MPS`，AviationWeather 解碼成節時乘 2（實際 1.94），比實際高約 3%，偏保守
 - 系集機率是 24 小時窗，6 小時格取包住它的窗的最小值；目前生效的警報只套到「現在 + 12 小時」以前開始的格
 - **HD7 之前的第一格可能偏高**：2026-10-19 HD7 合併前，第一格的官方層把產出前就結束的 TAF 時段（例如
@@ -559,6 +567,18 @@ HD3（51 個機場）之後：
   （AWS，45 MB）、taf 3.3 秒、hko 4.1 秒、smg 25.9 秒、nws 0.6 秒、flights 70.9 秒，全部 219.9 秒；
   `latest.json` 642 KB（H9 是 515 KB）
 
+HD52（63 個機場，2026-12-05 雲端開發機實測）之後：
+- TAF、METAR 各一個請求帶 63 個 ICAO（網址 371 字元，0.5 秒）；沒有 TAF 的 8 個：RCYU、RCBS、RCFG、ZSWZ、
+  ZSQZ、ZGSD、ROMY、RJCW（稚內只有 METAR，而且只有約 23:30–09:00Z 有）
+- GFS 的 NOMADS 備援框自動變大成北緯 6.37–46.40°（北到稚內），12Z f120 一檔 271 KB（51 個機場的框 254 KB）、
+  f000 184 KB，每個步長約 0.9 秒；63 個機場都解析得到（`tests/fixtures/gfs_all63_f120.grb2`）
+- 颱風檔的範圍（`typhoons.BOUNDS`）北界 47.8 → 50.5（機場最北 45.4 再加 5°）
+- JMA 21 個 office 各一個請求（HD9 是 11 個）共 15.2 秒；KMA 走 SWIC 多邊形（加 5 公里），大邱、清州不用另外設定
+- 本機實跑（沒設 `CWA_API_KEY`、沒有 AI／WN3 金鑰）：ecmwf 133.4 秒（102 MB）、gfs 44.3 秒（AWS，79 MB）、aifs
+  50.0、aigfs 29.8、taf 1.3、hko 4.2、smg 4.9、nws 0.4、jma 15.2、swic 6.4、flights 20.6、airports3h 0.8
+  （63 個檔共 7.9 MB）、og 3.7（63 張共 897 KB），全部 316.9 秒；`latest.json` 4,862 KB。Open-Meteo 從開發機
+  連回 `http_429`（共用出口），沒量到
+
 H10（2026-10-18）之後：
 - ECMWF HRES 一報約 82 MB（原本約 112 MB）：陣風每個步長只有一個參數（0–90 小時 `10fg`、93–144 小時
   `10fg3`、150 小時以後 `10fg`），全部步長都抓；`10u`／`10v` 只抓 6 小時整的步長，分兩個請求下載。
@@ -577,21 +597,21 @@ H10（2026-10-18）之後：
 | gfs（AWS 鏡像，NOMADS 備援） | 180 | 約 110（NOMADS）|
 | aifs（ECMWF AIFS Single，HD14；鏡像同 ecmwf） | 180 | 55（2026-10-20，66 MB，從 ECMWF 入口；AWS 回 503） |
 | aigfs（NOAA AIGFS，HD14；只有 AWS） | 120 | 38（2026-10-20，51 MB） |
-| openmeteo（ICON、JMA GSM、WeatherNext 2 系集，HD16；HD33b 的三個旁觀模式併在預報那個請求；兩個請求、各 60 秒逾時、不重試） | 90 | 約 2–3（2026-10-20 雲端開發機，預報 632 KB／1.0 秒、系集 3 個變數時 1.6 MB／1.2 秒；只抓風速約 560 KB）。HD33b 後（2026-10-25 00:08Z 實抓）預報 1.4 MB、系集 0.56 MB，連 6 個 metadata 共 3.9 秒；旁觀模式的 metadata 在 60 秒後就不問（`runError` 記 `skipped`） |
+| openmeteo（ICON、JMA GSM、WeatherNext 2 系集，HD16；HD33b 的三個旁觀模式併在預報那個請求；兩個請求、各 60 秒逾時、不重試。HD52：63 個機場一報 623.7 次加權超過每分鐘 600，第二個請求前照 `openmeteo.Throttle` 等滿約 62 秒，所以 90 → 150） | 150 | 約 2–3（2026-10-20 雲端開發機，預報 632 KB／1.0 秒、系集 3 個變數時 1.6 MB／1.2 秒；只抓風速約 560 KB）。HD33b 後（2026-10-25 00:08Z 實抓）預報 1.4 MB、系集 0.56 MB，連 6 個 metadata 共 3.9 秒；旁觀模式的 metadata 在 60 秒後就不問（`runError` 記 `skipped`） |
 | wn3（Google WeatherNext 3，HD15；BigQuery 一個查詢，失敗退 GCS Zarr；事件期間加讀海平面氣壓。HD15b `private`：私人 bucket 查兩次、寫一次，同一報已經有就不查 BigQuery；排在算完 G 之後。HD43 `vote`：同 `private`，再寫一個逐時檔 `points/`（51 個機場約 2 MB）；同一報已經有就讀它（30 秒逾時）不查 BigQuery。HD49：Zarr 多讀逐時雨量，最多 90 秒，超過只放棄雨量） | 210 | 還沒核准、沒實測（核准前幾秒就 `http_403`） |
 | taf（含 METAR） | 45 | 幾秒 |
 | hko、smg | 各 30 | 幾秒 |
 | cwa | 45 | 幾秒 |
 | nws（HD3，關島） | 30 | 不到 1 秒 |
-| jma（HD9，日本與沖繩 11 個 office 各一個請求） | 45 | 8.6（2026-10-20，每個 0.5–1.0 秒、3–35 KB） |
+| jma（HD9，日本與沖繩 11 個 office 各一個請求；HD52 起 21 個） | 45 | 8.6（2026-10-20，每個 0.5–1.0 秒、3–35 KB）；HD52 21 個 15.2（2026-12-05） |
 | cwaTyphoon（HD34，氣象署 `W-C0034-005` 一個請求） | 15 | 還沒有授權碼實測 |
 | jmaTyphoon（HD34，JMA targetTc＋每顆兩個請求） | 20 | 約 3（2026-10-25 雲端開發機，兩顆共 5 個請求，每個 0.4–0.9 秒） |
 | flights（抓＋統計＋寫檔） | 120 | 約 20 |
 | tdx（HD38，台灣十個機場一次請求：token＋資料，傳輸約 104 KB（解壓縮後約 1.7 MB）；沒設金鑰或本月到 1,700 次就不請求） | 45 | 還沒實測（事件保存那邊每小時一次） |
 | ai（AI 對決，HD5；兩個模型平行，每報最多 20 個機場） | 240（HD12；原 180） | 約 111–117，HD11 後第一報 178（單次請求逾時 60 秒） |
-| og（分享預覽圖 51 張，HD1；`publish()` 之後） | 60 | 約 3–6 |
+| og（分享預覽圖 63 張，HD1／HD52；`publish()` 之後） | 60 | 約 3–6（HD52 63 張 3.7 秒、897 KB） |
 | tracks（颱風路徑，HD21；只在事件期間、四個模式抓完之後） | 150 | 約 5–10（ECMWF 路徑產品約 1.3 MB＋解析三個模式的氣壓場；2026-10-20 雲端開發機） |
-| airports3h（機場頁的 3 小時格，HD35；純計算，**不走預算執行緒、不在 `BUDGET_S`**） | — | 0.6（2026-10-24 17:02Z 雲端開發機，51 個機場；51 個檔共 5.02 MB） |
+| airports3h（機場頁的 3 小時格，HD35；純計算，**不走預算執行緒、不在 `BUDGET_S`**） | — | 0.6（2026-10-24 17:02Z 雲端開發機，51 個機場；51 個檔共 5.02 MB）；HD52 63 個 0.8 秒、7.9 MB |
 
 - 超過預算就記 `sources.<名稱> = {"ok": false, "error": "timeout", "seconds": <預算>}`，不等它、
   繼續下一個來源。被放棄的執行緒在背景跑到下一個請求或解析前就自己結束（不再解析 GRIB；
@@ -599,7 +619,8 @@ H10（2026-10-18）之後：
 - 總和 1785 秒（29.75 分鐘；HD3 加 nws 30 秒、HD1 加 og 60 秒、HD5 加 ai 180 秒、HD12 ai 再加 60 秒、HD14 加
   aifs 180＋aigfs 120 秒、HD21 加 tracks 150 秒、HD9 加 jma 45 秒、HD16 加 openmeteo 90 秒、HD15 加 wn3 120 秒；
   HD29 加 swic 45 秒、HD38 加 tdx 45 秒、HD34 加 cwaTyphoon 15＋jmaTyphoon 20 秒，總和 1910 秒，約 31.8 分鐘；
-  HD49 wn3 再加 90 秒（逐時雨量），總和 2000 秒，約 33.3 分鐘），
+  HD49 wn3 再加 90 秒（逐時雨量），總和 2000 秒，約 33.3 分鐘；HD52 openmeteo 再加 60 秒（每分鐘限流排隊），
+  總和 2060 秒，約 34.3 分鐘），
   Actions「產生 latest.json」那一步上限 45 分鐘、整個 job 55 分鐘（2026-10-25 前 32／42：HD38＋HD34 後總和 1,910 秒逼近 32 分鐘，Shawn 同意放寬；HD15 前 30／40、HD16 前 28／38、HD21 前
   25／35、HD14 前是 20／30、HD12 前 18／28、HD5 前 15／25）。HD21 事件期間 gfs、aigfs、aifs
   多抓的海平面氣壓（每個步長約 1.0／1.0／0.5 MB，三個共約 52 MB）算在它們自己的預算裡
@@ -634,8 +655,8 @@ H10（2026-10-18）之後：
     （下面「跑道方位」）。`runways: []` 的機場側風是 `null`
   - `runwaySource`：跑道方位從哪裡來，`"aip"`（現有五個）、`"ourairports"`（其他 45 個）或 `"computed"`
     （石垣，用跑道兩端跑道頭座標算，HD3）；只在這裡，不進 `latest.json`
-  - `warningSources`：`cwa`（台灣十個機場）、`hko`（香港）、`smg`（澳門）、`nws`（關島，HD3）、`jma`（日本 8 個
-    與沖繩 3 個，HD9）、`cma`（中國大陸 14 個，HD29）、`kma`（韓國 4 個，HD29）、`pagasa`（菲律賓 3 個，HD29）；
+  - `warningSources`：`cwa`（台灣十個機場）、`hko`（香港）、`smg`（澳門）、`nws`（關島，HD3）、`jma`（日本 6 個、
+    北海道・東北・北陸 12 個（HD52）與沖繩 3 個，HD9）、`cma`（中國大陸 14 個，HD29）、`kma`（韓國 6 個，HD29；HD52 加大邱、清州）、`pagasa`（菲律賓 3 個，HD29）；
     越南 5 個與帛琉是 `[]`。HD29 起照抄進 `latest.json` 的 `airports[].warningSources`
   - `cmaAreas`：看中國氣象局預警的機場要有（HD29），機場所在的縣級代碼（GB/T 2260 前 6 碼；CAP 的 CPEAS 12 碼
     前 6 碼相同，或是它的地市 `xxxx00`、省 `xx0000` 就算涵蓋）。照 HD28 調查報告第 2.3 節：浦東 `310115`、
@@ -663,7 +684,7 @@ H10（2026-10-18）之後：
     台東「東部」「臺東」「台東」；澎湖「澎湖」；金門「金門」；馬祖「馬祖」「連江」。對過 `W-C0034-001` 的
     用語：`areaDesc` 是「臺中市」「臺南市」「花蓮縣」「臺東縣」「澎湖縣」「金門縣」「連江縣」，警戒區文字寫
     「馬祖」，都比得到
-  - `thresholds`：每個機場可覆寫的門檻，**省略就用預設**（目前 51 個都省略）。HD2 起全部用節；預設值在
+  - `thresholds`：每個機場可覆寫的門檻，**省略就用預設**（目前 63 個都省略）。HD2 起全部用節；預設值在
     `src/hongthai/config.py` 的 `Thresholds`：
     `modelMediumGustKt`（37）、`modelHighGustKt`（48）、`tafMediumGustKt`（37）、`tafHighGustKt`（48）、
     `tafHighWindKt`（35）、`crosswindMediumKt`（27）、`crosswindHighKt`（33）、`ecP49High`（0.3，系集陣風
@@ -919,6 +940,17 @@ HD3（2026-10-19）加的（只加值、不加欄位，既有欄位不改名、�
   （NWS 每次更新都重發，所以是最近一次更新的時間）；`slots[].official.warnings` 裡是同一個 `kind`
 - `sources.nws`
 
+HD52（2026-12-05，北日本與韓國機場；只加值，`schema` 維持 `1`，既有欄位不改名、不改型別；要進 Duado spec 第 16 節）：
+
+- `regions` 加一個 `japan-north`（接在 `japan` 之後、`korea` 之前，共十個）：zh-TW／zh-HK「北海道・東北・北陸」、
+  zh-CN「北海道・东北・北陆」、en「Hokkaido, Tohoku & Hokuriku」
+- `airports[]` 從 51 個變 63 個：新千歲 RJCC、仙台 RJSS 從 `japan` 移到 `japan-north`（`region` 的值變了），
+  `japan-north` 新加十個（稚內、女滿別、旭川、釧路、函館、青森、花卷、新潟、富山、小松），`korea` 加大邱 RKTN、
+  清州 RKTU；新的都是 `official.warnings: true`
+- `warnings[]`：沒有新 `kind`（JMA 照 HD9／HD16，KMA 照 HD29）
+- `sources.openmeteo.waitedS`：第二個請求前為了每分鐘 600 次等了幾秒（只有等過才有）
+- `ai.<模型>.airports.<ICAO>` 的 `error` 多一個值 `"daily_cap"`（DAILY_CAP 10，見「AI 對決」）
+
 HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 Duado spec 第 16 節；既有欄位不改名、不改型別）：
 
 - 頂層 `ai`：`{ "disclaimer": { 四語 }, "models": { "claude": "claude-opus-5-5", "gemini": "gemini-4-neon" } }`。
@@ -937,7 +969,7 @@ HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 
       （單次請求逾時——Claude 60、Gemini 90 秒（HD23 是 45，2026-11-20 起 90）——、整個 AI 步驟 240 秒到了，或剩下的預算不夠送一次）、`bad_format`（回應不是規定的 JSON、等級不對、四語有缺、
       超過字數上限、被 `max_tokens` 截斷）、`http_<碼>`（API 回錯誤，例如 `http_429`；`http_504` 是 Vertex
       閘道逾時；`http_503`／`http_504` 快回的重試一次仍失敗、或等了 15 秒以上才回的才記，其他碼不重試，HD17、HD23）、`network`、
-      `daily_cap`（那個模型今天（UTC）已經呼叫到每日上限 160 次，HD47；HD11 到 HD47 之間不限、不會出現）；**規格以外多三個**：`run_cap`（符合條件但排在這一報前 20 個
+      `daily_cap`（那個模型今天（UTC）已經呼叫到每日上限，或這一報排不到名額——HD52 起上限 10 次、名額照等級排序給；HD47 到 HD52 是 160 次；HD11 到 HD47 之間不限、不會出現）；**規格以外多三個**：`run_cap`（符合條件但排在這一報前 20 個
       之後，沒評；不寫「沒看到明顯風險」，因為可能是中級）、`refusal`（模型拒答或被安全過濾擋下）、
       `bad_wording`（HD6：格式對但短評用字違規，見「AI 對決」的「用字規則與檢查」）；HD50 再多兩個（不評的那報，
       見「AI 對決」的「哪幾報評」）：`off_schedule`（這一報不評，上一份沒有可以沿用的：沒有上一份、那個機場上一份沒有 `ai`、
@@ -1298,7 +1330,7 @@ Shawn 2026-10-23、2026-10-25 定案：**只轉載官方路徑與暴風圈，Hon
     （2026-10-25 薔琵氣象署 29、國際 2630；HD34 當成同號，把氣象署煙花配給了日本氣象廳薔琵）。兩邊都有英文名就比
     名稱（不分大小寫、忽略連字號）；有一邊沒有（熱帶性低氣壓）就看目前位置相距 300 公里內、定位時間相差 6 小時內。
     上一份的同一顆：兩邊都有英文名時只比英文名；有一邊沒有才用 `id`、`sourceId` 或 `others` 的代號認
-- **範圍**：目前位置或任一預報點落在地圖框（51 個機場的經緯度外擴 5 度，往外取到 0.1 度：北緯 2.3–47.8、
+- **範圍**：目前位置或任一預報點落在地圖框（全部機場的經緯度外擴 5 度，往外取到 0.1 度：北緯 2.3–50.5（HD52 加稚內，以前 47.8）、
   東經 98.9–149.8，`typhoons.BOUNDS`，`typhoons.json` 的 `bounds`）內才算；範圍外的只在 `outOfRange` 記編號
 - **減弱或結束的拿掉**（HD34c，Shawn 2026-10-26 定案，`typhoons.ended_reason`）：任一來源說這顆已經減弱或結束，
   整顆從 `storms` 拿掉（不畫、不列圖例），記在 `ended`（`{"id", "source", "reason"}`，範圍內外都記）；
@@ -1325,7 +1357,7 @@ HD34c 起那報日本氣象廳的薔琵已是 `LOW`，會從 `storms` 移到 `en
 ```json
 {
  "schema": 1, "generatedAt": "2026-10-25T13:06:00Z", "active": true,
- "bounds": {"south": 2.3, "north": 47.8, "west": 98.9, "east": 149.8},
+ "bounds": {"south": 2.3, "north": 50.5, "west": 98.9, "east": 149.8},
  "sources": {"cwa": {"ok": true}, "jma": {"ok": true}},
  "storms": [
   {
@@ -1516,10 +1548,11 @@ Shawn 2026-10-27 21:28–21:37 定案（`docs/worklog/2026-10-27.md`）：第 6�
 
 ### Open-Meteo 用量
 
-WN2 這一個請求（51 個機場）：1 個變數 × 64 個成員 ÷ 10 × max(1, 11 天 ÷ 14) ＝ 6.4，× 51 ＝ **326.4 次加權**
-（`start_date`＝第 6 天、`end_date`＝第 15 天結束那個 00Z 的日期，共 11 天，沒超過 14 天；用 `forecast_days=15`
-抓整段會是 349.7）。加上 build 每天 4 報 × 504.9 ＝ 2,019.6，**一天約 2,346 次**（< 每日 10,000，也 < HD16
-提示詞的每日 5,000）；單一請求 326.4 < 每分鐘 600，和 build（08:25Z、13:05Z）不在同一分鐘。
+WN2 這一個請求（HD52 起 63 個機場）：1 個變數 × 64 個成員 ÷ 10 × max(1, 11 天 ÷ 14) ＝ 6.4，× 63 ＝
+**403.2 次加權**（51 個機場時 326.4；`start_date`＝第 6 天、`end_date`＝第 15 天結束那個 00Z 的日期，共 11 天，
+沒超過 14 天；用 `forecast_days=15` 抓整段會是 432.0）。加上 build 每天 4 報 × 623.7 ＝ 2,494.8，**一天約 2,898 次**
+（51 個機場時 2,346；< 每日 10,000，也 < HD16 提示詞的每日 5,000）；單一請求 403.2 < 每分鐘 600，和 build
+（08:25Z、13:05Z）不在同一分鐘。
 `sources.wn2Ens.calls` 記這一次的加權次數
 
 ### `longrange.json` 格式
@@ -1977,11 +2010,21 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
     `max_tokens` 3,000 夠，不改）。每次呼叫約 Claude US$0.087 → 0.10、Gemini（促銷價）US$0.034 → 0.042；
     一報 20 個機場兩家合計約多 US$0.4。上線後用 `tools/ai_cost.py` 比 HD40 前後的實際數字
 - **免責**：頂層 `ai.disclaimer`「AI 評論僅供參考，以航空公司與機場公告為準」（四語）
-- **保險**（`ai/config.py`）：每報最多評 20 個機場；每天（UTC）每個模型的呼叫上限 `DAILY_CAP` **160 次**
-  （HD47，2026-11-10；HD11 起開發期間是 0＝不限）：平常一天約 38 次（HD50 起平常一天約 9 次、颱風而且有高 2 報 × 20 個＝40 次）、颱風時 4 報 × 20 個＝80 次，留重試、WN3 重生與
-  手動 build 的空間，是 PAT 外洩時無限次觸發 build 的最後防線。到上限之後的機場記 `daily_cap`、不呼叫，
-  `sources.ai.errors` 記 `daily_cap`（網頁照 HD11 之前的顯示）；重試、WN3 重生也算次數、到上限就不做；UTC 隔天換一個
-  次數檔、從 0 算起。`history/ai/calls-<日期>.json` 記每個模型今天呼叫幾次（成功失敗都算）；
+- **保險**（`ai/config.py`）：每報最多評 20 個機場；每天（UTC）每個模型的呼叫上限 `DAILY_CAP` **10 次**
+  （HD52，2026-12-04；HD47 是 160、HD11 起開發期間是 0＝不限）。HD47 的 160 是 PAT 外洩時的最後防線；HD52 改成管
+  **每月 US$30 的預算**：`tools.ai_cost` 11/12–12/3（51 個機場、一天 1 報）Claude 249 次 US$22.94（每次約 US$0.092、
+  約 US$31／月）、Gemini 243 次 US$14.18（每次約 US$0.077、約 US$19／月），平均一天約 11 次；加了冬天常亮燈的北方
+  機場不擋會超過，所以 10 × US$0.092 × 30 ≈ US$28／月。**數字 Shawn 還沒定（pending），之後改 `DAILY_CAP` 一行就好**。
+  - **名額照排序給**（`ai/run.py` 的 `Duel`）：一報開始時把今天剩的次數照選機場的順序（5 天內最高等級高的在前、
+    同級看第一個達到那級的格早的，不是 `airports[]` 的順序）分給前幾個機場，每個模型各自算；**排不到的機場那顆燈
+    `status: "error"`、`error: "daily_cap"`、不送**（網頁顯示資料不足），`sources.ai.errors` 記 `daily_cap`
+    （網頁照 HD11 之前的顯示）。重試、WN3 重生、換模型也算次數，但只能用「剩的次數 − 還沒開始評的排到的機場數」，
+    不會吃掉排在後面的機場的名額
+  - **颱風日兩報共用**：颱風而且有高時一天評 2 報（01:05Z、13:05Z，同一個 UTC 日），共用當天的 10 次。早上那報
+    **有颱風**（`typhoons.json` 的 `storms` 有還沒結束的）時先留 3 次（`config.EVENING_RESERVE`，每個模型）給晚上
+    那報，早上最多用 7 次；晚上那報還要「有高」才評，早上不知道，有颱風就先留。沒颱風的日子晚上不評、不留。
+    晚上那報與手動 build 用剩下的全部（`ai_schedule.reserve`）
+  - UTC 隔天換一個次數檔、從 0 算起。`history/ai/calls-<日期>.json` 記每個模型今天呼叫幾次（成功失敗都算）；
   另有 Anthropic workspace 每月硬上限（原 30 美元，2026-10-21 為了撐過颱風調到 100）、GCP 30 美元預算警示（在平台上設）；格式不對、逾時、API 錯誤都記 `error`、**不重試**（兩個 SDK
   的自動重試都關掉；唯一例外是快回的 `http_503`／`http_504` 重試一次，見下一條）；單次請求逾時 Claude 60、Gemini 90 秒（HD23 是 45，2026-11-20 換 Neon 後 90）
   （`config.TIMEOUT_S`，HD23 前都是 60）；剩下的預算不到該模型逾時＋5 秒（`config.SEND_MIN_LEFT_S`：65／50 秒）就不再
@@ -2313,7 +2356,7 @@ HD15（2026-10-20，Google WeatherNext 3；`schema` 維持 `1`，**只加值**�
   - 頂層 `runs.wn3`：這一報用的起報（ISO，WN3 這一報沒有資料是 `null`）
   - `slots[].model.models[]` 的 `wn3` 那筆**只有** `{"id": "wn3", "valuesHidden": true, "level": …}`：沒有任何數字、
     沒有 `run`、`levels`；`level`（HD48）是它自己的整體等級 `"low"`／`"medium"`／`"high"`，這格沒資料是 `null`
-    （`WN3_PUBLIC_LEVEL=0` 時沒有這個鍵）。**日本、南韓的 15 個機場**（`region` 是 `okinawa`、`japan`、`korea`）
+    （`WN3_PUBLIC_LEVEL=0` 時沒有這個鍵）。**日本、南韓的 27 個機場**（`region` 是 `okinawa`、`japan`、`japan-north`、`korea`）
     **沒有這筆**
   - `model.vote` 的票數照實算（含 WN3；日韓不含）；`model.level`、`level`、`causes`、`gap`、一致性只看綜合結果
   - 機場頁 `airports/<iata>.json` 的 `slots3h`、`slots6h` 同上
@@ -2554,6 +2597,11 @@ HD16 Open-Meteo（2026-10-20 11:17Z 實抓，細節在 `src/hongthai/sources/ope
   全有值）。metadata 的路徑和模式名不同：`cmc_gem_gdps_15km`（`cmc_gem_gdps` 的 metadata 停在 2026-05）、
   `meteofrance_arpege_world025`、`cma_grapes_global`。預報 7 個變數 × 5 個模式 → 3.5 × 51 ＝ 178.5，
   **一報 504.9**（< 每分鐘 600）、一天 4 報約 2,020；HD42 的遠期關注每天再加一次 326.4，一天約 2,346（下面「遠期關注」）
+- **HD52（63 個機場）**：預報 220.5、系集 403.2，**一報 623.7，超過每分鐘 600**。`openmeteo.Throttle` 記最近
+  62 秒送出的加權次數，下一個請求會超過 600 就先睡到最早那筆滑出視窗（預報 220.5 先送，系集 403.2 再送時
+  220.5＋403.2 > 600 → 等約 62 秒），等了多久記在 `sources.openmeteo.waitedS`；所以預算 90 → 150 秒。一天
+  4 報約 2,495，加遠期關注 403.2 約 2,898（< 5,000）。單一請求 > 600 的情況（系集約 94 個機場）到時候要把座標
+  拆成兩個請求；73 個機場一報 722.7、一天約 3,358
 - 起報時間用 metadata API（`api.open-meteo.com/data/dwd_icon/static/meta.json`、`…/jma_gsm/…`、
   `ensemble-api.open-meteo.com/data/google_weathernext2_ensemble/static/meta.json` 的
   `last_run_initialisation_time`）。11:21Z 查：ICON 06Z（09:26Z 上 API）、WeatherNext 2 00Z（11:02Z 上 API）
@@ -2681,12 +2729,12 @@ HD15 WeatherNext 3（2026-10-20 查，**還沒核准、沒有實抓**；細節�
 - **2026-10-28 Google 第三封回信後（HD43，Shawn 20:35 定案、20:43 確認五題）**：界線看有效時間；不准公開未修改的
   WN3 數值，多模式綜合成的衍生等級可以（附出處＋實驗性聲明）；日韓不給豁免。所以 WN3 **投一票**、只進綜合燈號
   （`vote`），任何公開的地方（`latest.json`、`data` 分支、Pages、分享圖、Actions 日誌、PR、測試 fixture 的真實數值）
-  都沒有 WN3 未來時段的數值，也不單獨公開它自己的高低；日本、南韓 15 個機場投票與 AI 都不含 WN3；AI（Claude、
+  都沒有 WN3 未來時段的數值，也不單獨公開它自己的高低；日本、南韓 15 個機場（HD52 起 27 個）投票與 AI 都不含 WN3；AI（Claude、
   Gemini）拿得到但不准寫出數值或歸因（程式檢查＋重生）；`sources.wn3.attribution` 附 Section 4(b) 原文與取得管道；
   過去時段（有效時間早於現在 − 1 小時）照 CC BY 4.0（HD15b 的補抓與 121 小時後搬家照舊）
 - **2026-11-11 Shawn 定案（HD48）**：WN3 自己的高／低**要顯示**（10/28 的待決定）。範圍：只公開每格的**整體等級**
   （`level`，高／中／低，沒資料 `null`）；分項等級（風、雨、雪、霧各自的 `levels`）、任何數值、達門檻比例照舊不公開；
-  日本、南韓 15 個機場照舊完全沒有 WN3；AI 的規則不變（不寫數值、不歸因、出處標「多模式綜合」）；`sources.wn3.attribution`
+  日本、南韓 15 個機場（HD52 起 27 個）照舊完全沒有 WN3；AI 的規則不變（不寫數值、不歸因、出處標「多模式綜合」）；`sources.wn3.attribution`
   照舊。主對話提醒過（10/28 記）：Google 回信明說可以的是「多個模式綜合成的等級」，單一模式的等級配上公開的門檻等於
   透露粗略範圍（例如陣風 ≥ 48 節），屬灰色地帶；Shawn 知情後決定顯示。做成開關 `WN3_PUBLIC_LEVEL`（預設開，repo
   Variable 設 `0` 關掉，輸出回到 HD43）
@@ -2726,6 +2774,13 @@ HD3 的十個（2026-10-18 18Z 下載的 OurAirports）照同樣的規則：
 - 馬尼拉 06/24（060.3°，3,737 m）與 13/31（134.8°，2,258 m）是兩組（13/31 比最長跑道的一半長）
 - 克拉克 02L/20R 關閉（`closed=1`），只留 02R/20L（021.1°）；帛琉只有一條 09/27（091°）
 - 有方位的也都用跑道頭座標驗算過，差都在 1° 以內
+
+HD52 的十二個（2026-12-05 下載的 OurAirports）照同樣的規則：
+- 新潟 10/28（093°，2,500 m）與 04/22（032°，1,314 m）是兩組（04/22 比最長跑道的一半長）
+- 富山 02/20 沒有方位，用跑道頭座標算是 013.6°
+- 小松 OurAirports 開放中的那條記成 `06T/24T`（`T` 是真北標記；同址另一筆 06/24 `closed=1`），照 AIP 習慣記 `06/24`（056°）
+- 大邱 13L/31R、13R/31L（124.2°）、清州 06L/24R、06R/24L（051.8°）平行跑道併組，方位用跑道頭座標驗算
+- 其餘（稚內、女滿別、旭川、釧路、函館、青森、花卷）各一條，方位和跑道頭座標差都在 1° 以內
 
 石垣（`runwaySource: "computed"`，HD3）：新石垣機場只有一條跑道 04/22（2,000 m）。日本 AIP（AIS Japan）要註冊
 登入，沙盒連不上（`aisjapan.mlit.go.jp` 被擋），所以用 OpenStreetMap 跑道 way 114511749（2026-03-23 版）兩端

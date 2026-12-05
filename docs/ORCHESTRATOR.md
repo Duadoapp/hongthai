@@ -6,8 +6,9 @@
 
 ## 這個 repo 做什麼
 
-用公開氣象資料，每天四次算 **51 個機場、九個地區**（台灣 10、華東 8、華南・港澳 8、沖繩 3、日本 8、
-韓國 4、越南 5、菲律賓 3、關島・帛琉 2；H9 起 41 個、HD3 起 51 個，名單見 README「機場」）未來 120 小時、
+用公開氣象資料，每天四次算 **63 個機場、十個地區**（台灣 10、華東 8、華南・港澳 8、沖繩 3、日本 6、
+北海道・東北・北陸 12、韓國 6、越南 5、菲律賓 3、關島・帛琉 2；H9 起 41 個、HD3 起 51 個、HD52 起 63 個，名單見
+README「機場」）未來 120 小時、
 每 6 小時一格的**強風停飛風險**（低／中／高），
 輸出一份 `latest.json` 發布在 GitHub Pages：<https://duadoapp.github.io/hongthai/latest.json>。
 
@@ -365,7 +366,7 @@
 - 隱私：這個 repo 不碰任何個資；公開 repo，程式裡不能有金鑰
 - **WeatherNext 3 投票（2026-10-28 Shawn 定案，取代下面「隱形旁觀」與 HD15c／HW23 的旁觀等級；Google 第三封回信與七條定案在 10/28 日誌）**：
   Google 回信：界線看有效時間（B）；不准公開未修改的 WN3 數值，多模式綜合成的衍生等級可以（附出處＋實驗性聲明）；日韓不給豁免。定案：WN3 **投一票**、只進綜合燈號；
-  模式表那列不顯示數字也不顯示它自己的高低；AI 拿得到 WN3 但不准寫出數值或歸因（程式檢查＋重生）、出處標「多模式綜合」；日本、南韓 15 個機場投票與 AI 都不含
+  模式表那列不顯示數字也不顯示它自己的高低；AI 拿得到 WN3 但不准寫出數值或歸因（程式檢查＋重生）、出處標「多模式綜合」；日本、南韓 15 個機場（HD52 起 27 個，`japan-north` 一定要在 `WN3_EXCLUDED_REGIONS`）投票與 AI 都不含
   WN3；過去時段（有效時間 < 現在 − 1 小時）照 CC BY 4.0；內部檢視頁（Access 鎖、只給 Shawn、伺服器端讀私人 bucket）。任何公開的地方（含 `latest.json`、`data`
   分支、Actions 日誌）都不能有 WN3 未來時段的數值
 - **WeatherNext 3 核准後（2026-10-26 Shawn 確認，10/26 日誌）**：預設改 `private`（隱形旁觀：每報抓最新主報、等級與數值只放私人
@@ -506,6 +507,12 @@
   Guam & Palau），接在 `korea` 之後；`airports[]` 變 51 個；`warnings[].source` 多 `"nws"`（關島），`kind` 是
   `typhoon_warning`／`typhoon_watch`／`ts_warning`／`ts_watch`，`code` 是 NWS 的 event；`sources.nws`。
   關島 `official.warnings: true`，越南、菲律賓、帛琉 `false`
+- HD52（冬季北方機場第一批，63 個機場）給網頁 HW28 的（只加值，`schema` 維持 `1`）：`regions` 多 `japan-north`
+  （北海道・東北・北陸／北海道・东北・北陆／Hokkaido, Tohoku & Hokuriku），接在 `japan` 之後、`korea` 之前；新千歲 CTS、
+  仙台 SDJ 的 `region` 從 `japan` 變 `japan-north`；`airports[]` 變 63 個（新的十個日本機場 `warningSources: ["jma"]`、
+  大邱、清州 `["kma"]`，`official.warnings` 都是 `true`）；**沒有新的 `warnings[].kind`**；`typhoons.json` 的 `bounds`
+  北界 47.8 → 50.5（網頁 HW15 用同一組）；`sources.openmeteo` 等過每分鐘上限時多 `waitedS`（秒，網頁不用顯示）；
+  AI 燈 `error: "daily_cap"` 會比以前常見（每日上限 160 → 10）
 
 - HD8（第五階段天氣種類）加的欄位：`slots[].causes`、`slots[].official.wx`、`slots[].model.ec`／`gfs` 的雨量、降水型態、
   能見度、三類等級，`warnings[].kind` 的 `rainstorm_black`／`rainstorm_red`／`thunderstorm`／`cwa_heavy_rain`，
@@ -548,8 +555,9 @@
   - `GOOGLE_CLOUD_LOCATION_FALLBACK`（HD23，選填、不是 secret）：Gemini 備援區域，沒設是 `us`；`build.yml` 沒帶這個
     變數，要關掉或換區得在那一步的 `env` 加（設成空字串＝關掉）
 - AI 的金鑰 HongThai 專屬、各月上限 30 美元、不跟 Duado 共用；程式內另有每報 20 個機場的上限
-  （`src/hongthai/ai/config.py`）。每日上限**開發期間不限**（`DAILY_CAP=0`，2026-10-19 定案，HD11），正式推廣前再評估；
-  每報 20 個機場、不重試、180 秒預算不變；手動 Run workflow 也照常跑 AI
+  （`src/hongthai/ai/config.py`）。每日上限：HD11 開發期間不限（`DAILY_CAP=0`）、HD47 起 160、**HD52 起每個模型每天 10 次**
+  （管每月 US$30；名額照等級排序給、排不到的記 `daily_cap`；颱風日早上留 3 次給晚上那報；之後要不要調整等 Shawn 決定）；
+  手動 Run workflow 也照常跑 AI
 
 ## 流程
 
@@ -557,7 +565,7 @@
 2. `ci`（`.github/workflows/ci.yml`）：ruff check、ruff format --check、pytest；全部不連網（用 `tests/fixtures/`）
 3. 主對話審 PR → 回 Shawn「可以合併」→ Shawn 合併（或開 auto-merge）
 4. `build`（`.github/workflows/build.yml`）排程每天 UTC 01:05、08:25、13:05、20:25 跑
-   `python -m hongthai.build`，結果推 `data` 分支、發布 GitHub Pages；`publish()` 之後畫 51 張分享預覽圖
+   `python -m hongthai.build`，結果推 `data` 分支、發布 GitHub Pages；`publish()` 之後畫 63 張分享預覽圖
    `public/og/<iata>.png`（HD1，只在 Pages、不進 `data` 分支；畫不出來只 log，`history/timing/` 有 `og` 那行）。
    寫檔前跑 AI 對決（HD5，`history/timing/` 有 `ai` 那行，`calls` 是兩個模型的呼叫次數）
 5. 改了來源或格式的 PR，合併後請 Shawn 到 **Actions → build → Run workflow** 手動跑一次，
@@ -572,8 +580,8 @@ Settings → Secrets and variables → Actions 新增 `CWA_API_KEY`（氣象署�
 | --- | --- | --- |
 | ECMWF 開放資料（經 AWS／Google 鏡像） | HRES 10 米陣風與 10 米風（側風的風向）、系集陣風機率；HD8 起 HRES 總降水、降水型態、2 米溫度與系集 24 小時雨量機率 | CC BY 4.0（要標示 © ECMWF） |
 | NOAA GFS（AWS 開放資料鏡像 `noaa-gfs-bdp-pds`，NOMADS 備援；H10） | 地面陣風、10 米風；HD8 起 6 小時降水、類別降水、地面能見度 | 美國政府公有領域 |
-| AviationWeather.gov Data API | 51 個機場的 TAF、METAR（一個請求帶全部；7 個沒有 TAF，見 README「機場」；HD3 的十個都有） | 美國政府公有領域 |
-| OurAirports（`airports.csv`、`runways.csv`；H9、HD3） | 新增 46 個機場的座標與跑道真北方位 | 公有領域（Unlicense） |
+| AviationWeather.gov Data API | 63 個機場的 TAF、METAR（一個請求帶全部；8 個沒有 TAF，見 README「機場」；HD3 的十個都有、HD52 的稚內沒有） | 美國政府公有領域 |
+| OurAirports（`airports.csv`、`runways.csv`；H9、HD3、HD52） | 新增 58 個機場的座標與跑道真北方位 | 公有領域（Unlicense） |
 | OpenStreetMap（跑道 way 114511749；HD3） | 石垣跑道兩端座標（算真北方位） | ODbL，© OpenStreetMap contributors |
 | 美國國家氣象局 api.weather.gov（`/alerts/active?zone=GUZ001`；HD3） | 颱風／熱帶風暴警報與守視（關島）。帛琉查過不接，見下面 | 美國政府公有領域 |
 | 中央氣象署開放資料（`W-C0034-001`；HD8 起加 `W-C0033-001`；HD13 起加 `O-A0003-001`） | 颱風警報（台灣十個機場，每個機場一組警戒區關鍵字）；天氣特報（大豪雨、超大豪雨、濃霧）；金門、馬祖局屬站觀測（當 METAR） | 政府資料開放授權條款；要授權碼 |

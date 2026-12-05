@@ -33,7 +33,7 @@ from datetime import UTC, datetime, timedelta
 
 from ..timeutil import iso, parse_time
 from . import select, usage
-from .config import CARRY_MAX_AGE_H, KEYS, SCHEDULE
+from .config import CARRY_MAX_AGE_H, EVENING_RESERVE, KEYS, SCHEDULE
 from .run import error, top_level
 
 MODES = ("auto", "on", "off")
@@ -78,6 +78,15 @@ def decide(slot: datetime, mode: str, latest: dict, typhoons: dict | None) -> tu
     if hour in SCHEDULE.get("typhoonHigh", ()) and has_typhoon(typhoons) and has_high(latest):
         return True, TYPHOON_HIGH
     return False, OFF_SCHEDULE
+
+
+def reserve(reason: str, typhoons: dict | None) -> int:
+    """HD52：這一報要先留幾次（每個模型）給同一天颱風晚上那報（`typhoonHigh`）：只有早上那報
+    （`morning`）而且現在有颱風（`has_typhoon`）時留 `EVENING_RESERVE`；晚上那報、手動 `forced`
+    與沒颱風的日子不留。晚上那報還要「有高」才評，早上不知道，有颱風就先留。"""
+    if reason == MORNING and SCHEDULE.get("typhoonHigh") and has_typhoon(typhoons):
+        return EVENING_RESERVE
+    return 0
 
 
 def next_slot(slot: datetime, slots: Iterable[tuple[int, int]]) -> datetime | None:

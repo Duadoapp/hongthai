@@ -206,6 +206,8 @@ SOURCE_NAMES = (
 # 當時 `build.yml` 那一步的 32 分鐘內。`build.yml` 那一步的上限 2026-10-25 起是 45 分鐘
 # （之前 32、HD15 前 30、HD16 前 28、HD21 前 25、HD14 前 20、HD12 前 18）。HD16 的 openmeteo
 # 兩個請求約 1.2 MB、2 秒（2026-10-20 雲端開發機實測）。
+# HD49 wn3 120 → 210 後總和 2000 秒；HD52 openmeteo 90 → 150（等每分鐘上限）後總和 2060 秒（約 34.3
+# 分鐘），在 `build.yml` 那一步的 45 分鐘內。
 # HD21 的海平面氣壓算在 gfs／aifs／aigfs 自己的預算裡（每個步長約 1.0／0.5／1.0 MB，21 個步長
 # 共約 52 MB；2026-10-20 雲端開發機實測）。
 BUDGET_S: dict[str, float] = {
@@ -214,8 +216,9 @@ BUDGET_S: dict[str, float] = {
     "aifs": 180,  # HD14：ECMWF AIFS Single，鏡像切換同 ecmwf
     "aigfs": 120,  # HD14：NOAA AIGFS，只有 AWS
     # HD16：ICON、JMA GSM、WeatherNext 2 系集，兩個請求各 60 秒逾時、不重試；HD33b 的三個旁觀模式
-    # 併在預報那個請求（請求數不變，回應約 0.6 → 1.6 MB）
-    "openmeteo": 90,
+    # 併在預報那個請求（請求數不變，回應約 0.6 → 1.6 MB）。HD52（63 個機場）：兩個請求加起來 623.7
+    # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150
+    "openmeteo": 150,
     # HD15：WeatherNext 3，BigQuery 一個查詢（失敗退 GCS Zarr）＋事件期間的海平面氣壓；核准前每報
     # 幾秒就 `http_403`。`report-only`（預設）只在 5 天前那一報落在事件期間時才跑。HD49 加 90 秒：
     # Zarr 多讀逐時雨量（`wn3.RAIN_TIMEOUT_S`，超過只放棄雨量、風照用），120 → 210
@@ -226,7 +229,8 @@ BUDGET_S: dict[str, float] = {
     "smg": 30,
     "cwa": 45,  # 颱風警報、天氣特報、局屬站觀測（HD13）各一個請求；實測 1–5 秒
     "nws": 30,  # HD3：關島的颱風警報，一個請求
-    "jma": 45,  # HD9：日本與沖繩的大雪警報，一個 office 一個請求（11 個）；實測每個 0.5–1 秒
+    # HD9：日本與沖繩的大雪警報，一個 office 一個請求（11 個；HD52 起 21 個）；實測每個 0.1–1 秒
+    "jma": 45,
     # HD29：WMO SWIC（中國氣象局、韓國氣象廳、PAGASA）：清單一個請求（約 0.9 MB、0.6–3 秒）＋要的
     # CAP 原文每則 0.6–1 秒、4 條平行；平時幾則、颱風期間估 10–40 則
     "swic": 45,
@@ -242,7 +246,7 @@ BUDGET_S: dict[str, float] = {
     # `write_typhoons` 裡平行抓三個機關（天文台中英文兩頁）各逾時 15 秒、不重試，最壞約 30 秒
     # （天文台當年 404 再抓前一年），不算進總和
     "ai": 240,  # HD5：AI 對決，兩個模型平行，每報最多 20 個機場、單次請求 60 秒；HD12 180 → 240
-    "og": 60,  # HD1：51 張分享預覽圖，publish() 之後畫（本機約 3 秒）
+    "og": 60,  # HD1：分享預覽圖（HD52 起 63 張），publish() 之後畫（本機約 3 秒）
 }
 
 REUSE_MAX_AGE = timedelta(hours=24)
@@ -406,6 +410,8 @@ class Timing:
                 fields["skipped"] = st["skipped"]
         if name in ("openmeteo", "tdx"):  # tdx：HD38（每月計數看 `history/tdx/`，不看這裡）
             fields["calls"] = st.get("calls")
+            if st.get("waitedS"):  # HD52
+                fields["waitedS"] = st["waitedS"]
         if name == "wn3":  # HD15；`stored`：HD15b `private`、HD43 `vote`
             keys = (
                 "mode",
@@ -489,8 +495,11 @@ def _download_extra(g: gfs.GfsData | aifs.AifsData | aigfs.AigfsData) -> dict:
 
 def _openmeteo_extra(om: openmeteo.OpenMeteoData) -> dict:
     """`sources.openmeteo`（HD16）：下載量、加權呼叫次數；起報時間問不到的模式記在 `runError`；
-    HD33b：丟掉的旁觀模式記在 `modelError`（例如 `"cma:bad_units"`，其他模式照用）。"""
+    HD33b：丟掉的旁觀模式記在 `modelError`（例如 `"cma:bad_units"`，其他模式照用）。HD52：為了每分鐘
+    上限等過才有 `waitedS`（秒）。"""
     d: dict[str, object] = {"bytes": om.bytes_downloaded, "calls": om.calls}
+    if om.waited_s:
+        d["waitedS"] = om.waited_s
     if om.meta_errors:
         d["runError"] = ",".join(f"{k}:{v}" for k, v in om.meta_errors.items())
     if om.model_errors:
@@ -1706,14 +1715,16 @@ def run_ai(
 
     HD50：先照時段決定這一報評不評（`ai/schedule.py`；`slot` 是這一報的時段 `slot_of`、沒給就用
     `now` 算，`mode` 是 `--ai`，`storms` 是這一報的 `typhoons.json`）。不評的那報沿用上一份 `prev`
-    的 AI 燈、不呼叫、不寫戰績與每日次數；頂層 `ai` 都多 `schedule`。"""
+    的 AI 燈、不呼叫、不寫戰績與每日次數；頂層 `ai` 都多 `schedule`。HD52：早上那報有颱風時先留
+    `EVENING_RESERVE` 次給晚上那報（`ai_schedule.reserve`）。"""
     status: dict[str, dict] = {}
     t0 = time.monotonic()
     sched = None
     try:
         sched = ai_schedule.plan(slot or slot_of(now), mode, latest, storms, SLOTS)
         if sched["evaluated"]:
-            duel = ai.Duel(latest, prev, now, history, budget_s=BUDGET_S["ai"])
+            keep = ai_schedule.reserve(sched["reason"], storms)  # HD52：颱風日早上留給晚上
+            duel = ai.Duel(latest, prev, now, history, budget_s=BUDGET_S["ai"], reserve=keep)
             _call("ai", duel.run, status)
             result = duel.result(timed_out=status["ai"].get("error") == "timeout")
         else:

@@ -45,9 +45,10 @@ def test_switches_default_and_env():
     assert set(m.name.values()) == {"Google WeatherNext 3"}
     # 預設 vote：wn3 接在 HD33b 的三個旁觀模式後面
     assert [x.id for x in config.MODELS][-2:] == ["cma", "wn3"]
-    # 日本、南韓（沖繩、日本、韓國三個地區）投票與 AI 都不含 WN3
-    assert config.WN3_EXCLUDED_REGIONS == {"okinawa", "japan", "korea"}
+    # 日本、南韓（沖繩、日本、北海道・東北・北陸（HD52）、韓國四個地區）投票與 AI 都不含 WN3
+    assert config.WN3_EXCLUDED_REGIONS == {"okinawa", "japan", "japan-north", "korea"}
     assert not config.wn3_allowed("japan") and config.wn3_allowed("taiwan")
+    assert not config.wn3_allowed("japan-north") and not config.wn3_allowed("korea")
 
 
 def test_latest_run_follows_dissemination_schedule():
@@ -707,14 +708,16 @@ def test_budget_and_workflow_timeout():
     """HD15 加 wn3 120 秒：總和 1785 秒；HD29 加 swic 45 秒，總和 1830 秒（30.5 分鐘）；HD38 加
     tdx 45 秒、HD34 加 cwaTyphoon 15＋jmaTyphoon 20 秒，總和 1910 秒（約 31.8 分鐘），
     `build.yml` 那一步 2026-10-25 起 45 分鐘、job 55 分鐘（之前 32／42，總和已逼近 32 分鐘）。
-    HD49：wn3 多 90 秒讀逐時雨量（120 → 210），總和 2000 秒（約 33.3 分鐘）。"""
+    HD49：wn3 多 90 秒讀逐時雨量（120 → 210），總和 2000 秒（約 33.3 分鐘）。
+    HD52：openmeteo 等每分鐘上限（90 → 150），總和 2060 秒（約 34.3 分鐘）。"""
     from conftest import ROOT
 
     from hongthai import build
 
     assert build.BUDGET_S["wn3"] == 120 + wn3.RAIN_TIMEOUT_S and build.BUDGET_S["swic"] == 45
     assert (build.BUDGET_S["cwaTyphoon"], build.BUDGET_S["jmaTyphoon"]) == (15, 20)
-    assert sum(build.BUDGET_S.values()) == 2000
+    assert build.BUDGET_S["openmeteo"] == 150
+    assert sum(build.BUDGET_S.values()) == 2060
     yml = (ROOT / ".github" / "workflows" / "build.yml").read_text("utf-8")
     assert "timeout-minutes: 45" in yml and "timeout-minutes: 55" in yml
     assert sum(build.BUDGET_S.values()) / 60 < 45

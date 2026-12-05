@@ -1073,10 +1073,11 @@ def test_duel_nothing_selected_still_reports_missing_keys(tmp_path):
     assert res["source"]["ok"] is False and res["source"]["errors"] == {"claude": "no_api_key"}
 
 
-def test_duel_daily_cap_160_hd47(tmp_path):
-    """HD47：每個模型每天 160 次。到上限後記 `daily_cap`、不呼叫、`sources.ai.errors` 記
-    `daily_cap`（HD11 之前的行為）；UTC 隔天換一個次數檔、從 0 算起。"""
-    assert config.DAILY_CAP == 160 and ai_run.DAILY_CAP == 160
+def test_duel_daily_cap_160_hd47(tmp_path, monkeypatch):
+    """HD47：每個模型每天 160 次（HD52 起預設 10，這裡固定成 160 測 HD47 的行為）。到上限後記
+    `daily_cap`、不呼叫、`sources.ai.errors` 記 `daily_cap`（HD11 之前的行為）；UTC 隔天換一個
+    次數檔、從 0 算起。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 160)
     path = tmp_path / "ai" / "calls-2026-10-19.json"
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"claude": 159, "gemini": 160}), "utf-8")
@@ -1104,6 +1105,109 @@ def test_duel_daily_cap_160_hd47(tmp_path):
         "claude": 2,
         "gemini": 2,
     }
+
+
+def test_daily_cap_10_hd52():
+    """HD52：每個模型每天 10 次（10 × US$0.092 × 30 ≈ US$28）；颱風日早上先留 3 次給晚上那報。"""
+    assert config.DAILY_CAP == 10 and ai_run.DAILY_CAP == 10
+    assert config.EVENING_RESERVE == 3
+    assert round(config.DAILY_CAP * 0.092 * 30, 1) == 27.6
+
+
+def _ranked_doc():
+    """`airports[]` 的順序和排名不同：排名是 HH03（高、第 0 格）、HH01（高、第 3 格）、MM02（中、
+    第 1 格）、MM00（中、第 5 格）。"""
+    return doc(
+        airport("MM00", lv(5, "medium")),
+        airport("HH01", lv(3, "high")),
+        airport("MM02", lv(1, "medium")),
+        airport("HH03", lv(0, "high")),
+        airport("ZZ04"),
+    )
+
+
+def test_duel_daily_cap_seats_by_rank_hd52(tmp_path, monkeypatch):
+    """HD52：名額照等級排序給（不是 `airports[]` 的順序），排不到的兩顆燈 `daily_cap`、不送。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 10)
+    path = tmp_path / "ai" / "calls-2026-10-19.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"claude": 8, "gemini": 8}), "utf-8")
+    cl, ge = fake_model(), fake_model()
+    res = ai_run.evaluate_all(
+        _ranked_doc(), None, NOW, tmp_path, evaluators={"claude": cl, "gemini": ge}
+    )
+    status = {
+        i: {
+            k: res["airports"][i][k].get("error") or res["airports"][i][k]["status"]
+            for k in config.KEYS
+        }
+        for i in res["airports"]
+    }
+    assert status["HH03"] == status["HH01"] == {"claude": "ok", "gemini": "ok"}
+    assert status["MM02"] == status["MM00"] == {"claude": "daily_cap", "gemini": "daily_cap"}
+    assert status["ZZ04"] == {"claude": "skipped", "gemini": "skipped"}
+    assert res["airports"]["MM02"]["evaluatedAt"] is None  # 兩顆都 error
+    assert len(cl.calls) == 2 and len(ge.calls) == 2
+    assert json.loads(path.read_text("utf-8")) == {"claude": 10, "gemini": 10}
+    assert res["source"]["errors"] == {"claude": "daily_cap", "gemini": "daily_cap"}
+
+
+def test_duel_retry_does_not_take_lower_seat_hd52(tmp_path, monkeypatch):
+    """HD52：重試（還有換模型）只能用排到的機場用剩的次數，不會吃掉排在後面、已經排到的機場的名額。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 2)
+    cl, ge = fake_model(exc="http_503"), fake_model(exc="http_503")
+    res = ai_run.evaluate_all(
+        _ranked_doc(), None, NOW, tmp_path, evaluators={"claude": cl, "gemini": ge}
+    )
+    for icao in ("HH03", "HH01"):  # 兩個都送了（都是 503、沒重試）
+        assert all(res["airports"][icao][k]["error"] == "http_503" for k in config.KEYS)
+    for icao in ("MM02", "MM00"):
+        assert all(res["airports"][icao][k]["error"] == "daily_cap" for k in config.KEYS)
+    assert len(cl.calls) == 2 and len(ge.calls) == 2
+    assert res["source"]["calls"] == {"claude": 2, "gemini": 2}
+
+
+def test_duel_retry_uses_spare_calls_hd52(tmp_path, monkeypatch):
+    """排到的機場都評完還有剩的次數，照舊可以重試（HD17）。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 3)
+    cl, ge = fake_model(exc="http_503"), fake_model()
+    res = ai_run.evaluate_all(
+        duel_doc(1, 0), None, NOW, tmp_path, evaluators={"claude": cl, "gemini": ge}
+    )
+    assert len(cl.calls) == 2  # 原本＋重試一次
+    assert res["airports"]["RC00"]["gemini"]["status"] == "ok"
+
+
+def test_duel_reserve_hd52(tmp_path, monkeypatch):
+    """`reserve`：這一報最多用到 `DAILY_CAP − reserve`，留給晚上那報。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 10)
+    cl, ge = fake_model(), fake_model()
+    d = duel_doc(10, 0)
+    res = ai_run.Duel(
+        d, None, NOW, tmp_path, evaluators={"claude": cl, "gemini": ge}, reserve=3
+    ).run()
+    ok = [i for i, a in res["airports"].items() if a["claude"]["status"] == "ok"]
+    assert ok == [f"RC{i:02d}" for i in range(7)]  # RC00 的高在第 0 格、排第一
+    assert all(
+        res["airports"][f"RC{i:02d}"]["claude"]["error"] == "daily_cap" for i in range(7, 10)
+    )
+    # 晚上那報（不留）用剩下的 3 次
+    later = NOW + timedelta(hours=12)
+    res = ai_run.Duel(d, None, later, tmp_path, evaluators={"claude": cl, "gemini": ge}).run()
+    assert sum(a["claude"]["status"] == "ok" for a in res["airports"].values()) == 3
+    calls = json.loads((tmp_path / "ai" / "calls-2026-10-19.json").read_text("utf-8"))
+    assert calls == {"claude": 10, "gemini": 10}
+
+
+def test_schedule_reserve_hd52():
+    from hongthai.ai import schedule
+
+    storm = {"storms": [{"id": "2630"}]}
+    assert schedule.reserve("morning", storm) == 3
+    assert schedule.reserve("morning", {"storms": []}) == 0
+    assert schedule.reserve("morning", None) == 0
+    assert schedule.reserve("typhoon_high", storm) == 0
+    assert schedule.reserve("forced", storm) == 0
 
 
 def test_duel_no_daily_cap_when_zero(tmp_path, monkeypatch):

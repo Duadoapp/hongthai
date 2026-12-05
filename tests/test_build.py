@@ -37,14 +37,29 @@ from hongthai.sources import (
 )
 from hongthai.sources.gfs import GfsData, GustPoint
 
-# 地區與機場的顯示順序（H9；HD3 加越南、菲律賓、關島・帛琉；Duado spec 第 16 節）
+# 地區與機場的顯示順序（H9；HD3 加越南、菲律賓、關島・帛琉；Duado spec 第 16 節；
+# HD52 加北海道・東北・北陸（新千歲、仙台從日本搬過來）與韓國大邱、清州）
 REGIONS = {
     "taiwan": ["RCTP", "RCSS", "RCKH", "RCMQ", "RCNN", "RCYU", "RCFN", "RCQC", "RCBS", "RCFG"],
     "east-china": ["ZSPD", "ZSSS", "ZSHC", "ZSNB", "ZSWZ", "ZSFZ", "ZSAM", "ZSQZ"],
     "south-china-hkmo": ["ZGOW", "ZGSZ", "ZGGG", "VHHH", "VMMC", "ZGSD", "ZJHK", "ZJSY"],
     "okinawa": ["ROAH", "ROIG", "ROMY"],
-    "japan": ["RJFK", "RJFF", "RJBB", "RJGG", "RJTT", "RJAA", "RJCC", "RJSS"],
-    "korea": ["RKPC", "RKPK", "RKSI", "RKSS"],
+    "japan": ["RJFK", "RJFF", "RJBB", "RJGG", "RJTT", "RJAA"],
+    "japan-north": [
+        "RJCW",
+        "RJCM",
+        "RJEC",
+        "RJCK",
+        "RJCC",
+        "RJCH",
+        "RJSA",
+        "RJSI",
+        "RJSS",
+        "RJSN",
+        "RJNT",
+        "RJNK",
+    ],
+    "korea": ["RKPC", "RKPK", "RKSI", "RKSS", "RKTN", "RKTU"],
     "vietnam": ["VVNB", "VVTS", "VVDN", "VVCR", "VVPQ"],
     "philippines": ["RPLL", "RPVM", "RPLC"],
     "guam-palau": ["PGUM", "PTRO"],
@@ -129,7 +144,9 @@ def sample_inputs(airports):
 
 
 # JMA 看的 11 個機場（HD9）：日本 8 個＋沖繩 3 個
-JMA_ICAOS = set(REGIONS["okinawa"]) | set(REGIONS["japan"])
+JMA_ICAOS = set(REGIONS["okinawa"]) | set(REGIONS["japan"]) | set(REGIONS["japan-north"])
+# HD43／HD52：投票與 AI 都不含 WN3 的地區（Google 條款：日本、南韓不能提供 WeatherNext 3）
+WN3_EXCLUDED = ("okinawa", "japan", "japan-north", "korea")
 
 
 def sample_jma(airports):
@@ -426,11 +443,11 @@ def test_ai_shape(latest):
                 assert light["error"] in errors or light["error"].startswith("http_")
         both_error = all(ai[k]["status"] == "error" for k in ("claude", "gemini"))
         assert (ai["evaluatedAt"] is None) == both_error
-    # 樣本的 GFS 陣風每個機場都 40 節（中）→ 51 個都符合，前 20 個被評、其他 run_cap
-    # （skipped 的結構在 test_ai.py 測）
+    # 樣本的 GFS 陣風每個機場都 40 節（中）→ 63 個都符合，前 20 個被選、其他 run_cap；
+    # HD52 起每日上限 10 次：前 10 個評、第 11–20 個 daily_cap（skipped 的結構在 test_ai.py 測）
     assert statuses == {"ok", "error"}
     errs = [a["ai"]["claude"].get("error") for a in latest["airports"]]
-    assert errs.count(None) == 20 and errs.count("run_cap") == 31
+    assert errs.count(None) == 10 and errs.count("daily_cap") == 10 and errs.count("run_cap") == 43
     # 樣本：香港 8 號信號（高）→ 被評；Claude 成功、Gemini 格式不對
     vhhh = next(a for a in latest["airports"] if a["icao"] == "VHHH")["ai"]
     assert vhhh["evaluatedAt"] == "2026-10-18T08:10:00Z"
@@ -439,7 +456,8 @@ def test_ai_shape(latest):
     assert src["ok"] is True and isinstance(src["seconds"], float)
     assert set(src["calls"]) == {"claude", "gemini"}
     assert all(isinstance(v, int) for v in src["calls"].values())
-    assert src["errors"] == {"gemini": "bad_format"}
+    assert src["errors"]["claude"] == "daily_cap"
+    assert src["errors"]["gemini"] in ("bad_format", "daily_cap")  # 各 10 個
 
 
 def test_slot_shape(latest):
@@ -535,7 +553,7 @@ def test_slot_shape(latest):
                 "cma",
                 # HD43：日本、南韓的機場沒有 wn3 那筆，其他機場那筆只有 id、`valuesHidden` 與
                 # 它自己的整體等級（HD48，`level`）
-                *(["wn3"] if a["region"] not in ("okinawa", "japan", "korea") else []),
+                *(["wn3"] if a["region"] not in WN3_EXCLUDED else []),
             ]
             for e in m["models"]:
                 if e["id"] == "wn3":
@@ -649,14 +667,17 @@ def test_airports_thresholds_in_knots(airports, tmp_path):
 
 
 def test_airports_json_structure():
-    """`airports.json`（H9、HD3）：51 個機場、九個地區，順序和 Duado spec 第 16 節一致。"""
+    """`airports.json`（H9、HD3、HD52）：63 個機場、十個地區，順序和 Duado spec 第 16 節一致。"""
     raw = json.loads((ROOT / "airports.json").read_text("utf-8"))
     assert [r["id"] for r in raw["regions"]] == list(REGIONS)
     assert all(set(r["name"]) == LANGS for r in raw["regions"])
     aps = raw["airports"]
-    assert len(raw["regions"]) == 9
-    assert len(aps) == 51 and [a["icao"] for a in aps] == ICAOS
-    assert len({a["icao"] for a in aps}) == 51 and len({a["iata"] for a in aps}) == 51
+    assert len(raw["regions"]) == 10
+    assert len(aps) == 63 and [a["icao"] for a in aps] == ICAOS
+    assert len({a["icao"] for a in aps}) == 63 and len({a["iata"] for a in aps}) == 63
+    by_region = {r: [a["icao"] for a in aps if a["region"] == r] for r in REGIONS}
+    assert len(by_region["japan"]) == 6 and len(by_region["japan-north"]) == 12
+    assert {"RJCC", "RJSS"} <= set(by_region["japan-north"]) and len(by_region["korea"]) == 6
     for a in aps:
         assert a["icao"] in REGIONS[a["region"]]
         assert re.fullmatch(r"[A-Z]{4}", a["icao"]) and re.fullmatch(r"[A-Z]{3}", a["iata"])
@@ -675,7 +696,7 @@ def test_airports_json_structure():
             ["cwa"]
             if a["region"] == "taiwan"
             else ["jma"]
-            if a["region"] in ("okinawa", "japan")
+            if a["region"] in ("okinawa", "japan", "japan-north")
             else ["cma"]
             if a["icao"].startswith(("ZS", "ZG", "ZJ"))
             else ["kma"]
@@ -704,6 +725,17 @@ def test_airports_json_structure():
         "RJAA": ("120000", "1221100", "成田市"),
         "RJCC": ("016000", "0122400", "千歳市"),
         "RJSS": ("040000", "0420700", "名取市"),
+        # HD52（2026-12-05 從 area.json 查）
+        "RJCW": ("011000", "0121400", "稚内市"),
+        "RJCM": ("013000", "0156400", "大空町"),
+        "RJEC": ("012000", "0145300", "東神楽町"),
+        "RJCK": ("014100", "0120601", "釧路市釧路"),
+        "RJCH": ("017000", "0120200", "函館市"),
+        "RJSA": ("020000", "0220100", "青森市"),
+        "RJSI": ("030000", "0320500", "花巻市"),
+        "RJSN": ("150000", "1510000", "新潟市"),
+        "RJNT": ("160000", "1620111", "富山市平地"),
+        "RJNK": ("170000", "1720300", "小松市"),
     }
     # HD29：中國氣象局預警對機場的縣級代碼、PAGASA 的 PSGC（調查報告第 2.3、2.5 節，待主對話核對）
     assert {a["icao"]: a["cmaAreas"] for a in aps if a.get("cmaAreas")} == {
@@ -1779,7 +1811,7 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
     assert set(ap_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "files", "mismatches"),
     }
-    assert (ap_line["ok"], ap_line["error"], ap_line["files"]) == (True, None, 51)
+    assert (ap_line["ok"], ap_line["error"], ap_line["files"]) == (True, None, 63)
     ai_line = lines[19]  # HD34 在 jma 後面多 cwaTyphoon、jmaTyphoon；HD15b 在 tdx 後面多 wn3
     assert set(ai_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "calls"),
@@ -1860,7 +1892,7 @@ def test_build_ai_no_api_key(workspace, monkeypatch, airports):
     # 戰績檔與每日次數在 data 分支，不在 Pages
     hist = workspace / "data" / "history" / "ai"
     assert sorted(p.name for p in hist.iterdir()) == ["2026-10-18.json", "calls-2026-10-18.json"]
-    assert len(json.loads((hist / "2026-10-18.json").read_text("utf-8"))) == 51
+    assert len(json.loads((hist / "2026-10-18.json").read_text("utf-8"))) == 63
     assert not (workspace / "public" / "history" / "ai").exists()
 
 
@@ -1877,9 +1909,13 @@ def test_build_ai_timeout(workspace, monkeypatch, airports):
     assert time.monotonic() - t0 < 2.5
     out = _out(workspace)
     picked = [a["ai"] for a in out["airports"] if a["ai"]["claude"]["status"] == "ok"]
-    assert len(picked) == 20 and all(ai["gemini"]["error"] == "timeout" for ai in picked)
+    # HD52：每日上限 10 次，排到名額的 10 個機場
+    assert len(picked) == 10 and all(ai["gemini"]["error"] == "timeout" for ai in picked)
     src = out["sources"]["ai"]
-    assert src["ok"] is True and src["errors"] == {"gemini": "timeout"} and src["seconds"] == 0.5
+    # 排不到名額的 10 個是 daily_cap（兩個模型都有），排到的 10 個 Gemini 逾時
+    assert src["ok"] is True and src["seconds"] == 0.5
+    assert src["errors"]["claude"] == "daily_cap"
+    assert src["errors"]["gemini"] in ("timeout", "daily_cap")
     line = next(r for r in _timing_lines(workspace) if r["source"] == "ai")
     assert line["seconds"] == 0.5 and line["calls"]["claude"] == len(picked)
 
@@ -2337,7 +2373,7 @@ def test_gust_factor_files_and_models_keys(workspace, monkeypatch, airports):
     assert doc["generatedAt"] == "2026-10-18T08:10:00Z"
     assert doc["source"] == "ifs"
     assert doc["window"] == {"from": "2026-09-18T08:10:00Z", "to": "2026-10-18T08:10:00Z"}
-    n = 51 * 20
+    n = 63 * 20
     # HD19：G 只看 IFS（1.5），GFS 的 1.7 照存、只算 `nGfs`
     assert doc["all"] == doc["run"] == {"g": 1.5, "n": n, "nIfs": n, "nGfs": n}
     assert set(doc["airports"]) == set(ICAOS)

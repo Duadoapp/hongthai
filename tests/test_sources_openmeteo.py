@@ -456,3 +456,85 @@ def test_observer_meta_skipped_after_deadline(monkeypatch, airports):
     assert data.meta_errors == dict.fromkeys(openmeteo.OBSERVER_MODELS, "skipped")
     assert all(data.runs[m] is None for m in openmeteo.OBSERVER_MODELS)
     assert data.runs["icon"] == utc(2026, 10, 20, 6)
+
+
+# ---- HD52：每分鐘上限的節流 ----
+
+
+def test_weighted_calls_hd52():
+    """63 個機場：預報 220.5＋系集 403.2＝623.7，超過每分鐘 600（要等）；一天 4 報＋遠期 403.2 約
+    2,898。HD53 之後 73 個：255.5＋467.2＝722.7，單一請求最大 467.2 還在 600 內。"""
+    assert openmeteo.forecast_calls(63) == 220.5
+    assert openmeteo.ensemble_calls(63) == 403.2
+    assert round(220.5 + 403.2, 1) == 623.7 > openmeteo.MINUTE_LIMIT
+    assert round(623.7 * 4 + 403.2, 1) == 2898.0 < 10_000
+    assert (openmeteo.forecast_calls(73), openmeteo.ensemble_calls(73)) == (255.5, 467.2)
+    assert max(255.5, 467.2) < openmeteo.MINUTE_LIMIT
+    assert round(722.7 * 4 + 467.2, 1) == 3358.0 < 10_000
+
+
+class _Clock:
+    def __init__(self):
+        self.t = 1000.0
+        self.slept: list[float] = []
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, s):
+        self.slept.append(s)
+        self.t += s
+
+
+def test_throttle_waits_only_when_over_limit():
+    clock = _Clock()
+    th = openmeteo.Throttle(clock=clock, sleep=clock.sleep)
+    th.wait(220.5)
+    clock.t += 3  # 預報花 3 秒
+    th.wait(403.2)  # 加起來 623.7 > 600 → 等到預報送出後 62 秒
+    assert clock.slept == [59.0] and th.waited == 59.0
+    clock.t += 1
+    th.wait(100)  # 預報已經滿 62 秒、只剩系集 403.2＋100 ≤ 600：不等
+    assert clock.slept == [59.0]
+    # 51 個機場（504.9）不用等
+    clock2 = _Clock()
+    th2 = openmeteo.Throttle(clock=clock2, sleep=clock2.sleep)
+    th2.wait(178.5)
+    th2.wait(326.4)
+    assert clock2.slept == [] and th2.waited == 0
+    # 單一請求本身超過上限：沒辦法，照送
+    th3 = openmeteo.Throttle(clock=clock2, sleep=clock2.sleep)
+    th3.wait(700)
+    assert clock2.slept == []
+
+
+def test_fetch_throttles_ensemble(monkeypatch, airports):
+    """`fetch` 送預報與系集前都問 `Throttle`；等過的秒數進 `waited_s`
+    （`sources.openmeteo.waitedS`），不算進旁觀模式 metadata 的 `META_DEADLINE_S`。"""
+    docs = {
+        openmeteo.FORECAST_URL: _with_observers(load_json("openmeteo_forecast_3.json")),
+        openmeteo.ENSEMBLE_URL: load_json("openmeteo_ensemble_3x8.json"),
+    }
+    order = []
+
+    def fake_get(url, **kw):
+        order.append(url)
+        if url in docs:
+            return _Resp(docs[url])
+        return _Resp({"last_run_initialisation_time": 1792476000})
+
+    class Fake(openmeteo.Throttle):
+        def wait(self, weight):
+            order.append(("wait", weight))
+            self.waited += 61.0
+
+    monkeypatch.setattr(openmeteo, "http_get", fake_get)
+    data = openmeteo.fetch(_airports(airports), throttle=Fake())
+    assert order[:4] == [
+        ("wait", openmeteo.forecast_calls(3)),
+        openmeteo.FORECAST_URL,
+        ("wait", openmeteo.ensemble_calls(3)),
+        openmeteo.ENSEMBLE_URL,
+    ]
+    assert data.waited_s == 122.0
+    assert "skipped" not in data.meta_errors.values()  # 等的時間不算進期限

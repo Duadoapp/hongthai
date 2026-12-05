@@ -58,6 +58,13 @@ HD33b 旁觀的三個模式（`OBSERVER_MODELS`，`config.MODELS` 是 `voting=Fa
 - 加權呼叫次數：預報 7 個變數 × 5 個模式、6 天 → 3.5 × 51 ＝ 178.5 次（HD16 是 71.4），加系集
   326.4 → **一報 504.9**（< 每分鐘 600；一天 4 報約 2,020 次，< 每日 10,000）
 
+HD52（63 個機場，2026-12-05）：預報 3.5 × 63 ＝ 220.5、系集 6.4 × 63 ＝ 403.2，**一報 623.7，超過
+每分鐘 600**，所以兩個請求之間照 `Throttle` 等：系集在預報送出後 62 秒才送
+（`sources.openmeteo.waitedS` 記等了幾秒），預算 90 → 150 秒。一天 4 報 2,494.8＋
+遠期 403.2 ＝ **約 2,898**（< 每日 10,000、每小時 5,000）。HD53 之後 73 個機場：
+預報 255.5＋系集 467.2 ＝ 722.7（一樣要等），一天 4 × 722.7＋遠期 467.2 ＝ 約 3,358；
+單一請求最大的是系集 467.2，還在 600 以內（要到約 94 個機場才要把座標分批）
+
 起報時間：資料的回應裡沒有。Open-Meteo 有 metadata API（`META_URLS`，文件「Model Updates」頁），
 `last_run_initialisation_time` 是最近一報的起報時間（Unix 秒）。兩個資料請求**之後**才問（每個
 模式一個約 600 bytes 的小請求、不算呼叫次數、逾時 5 秒，最多多花 15 秒，不會把 90 秒的預算吃掉）；
@@ -71,9 +78,10 @@ HD33b 旁觀的三個模式（`OBSERVER_MODELS`，`config.MODELS` 是 `voting=Fa
 第 6–15 天（不帶 `forecast_days`）。2026-10-27 實抓：00Z 那報 11:27Z 才上 API（metadata 的
 `last_run_availability_time`），資料到起報後 366 小時（`data_end_time` 11/11 06Z），所以第 15 天
 那個窗的結尾（11/11 00Z）有值。加權呼叫次數：1 個變數 × 64 個成員 ÷ 10 × max(1, 11 天 ÷ 14)
-＝ 6.4，× 51 個機場 ＝ **326.4**（`longrange_calls`；`start_date`＝第 6 天、`end_date`＝第 15 天
-結束那個 00Z 的日期，共 11 天，沒超過 14 天）。加上 build 每天 4 報 × 504.9 ＝ 2,019.6，
-**一天約 2,346**（< 每日 10,000，也 < HD16 提示詞的每日 5,000）；單一請求 326.4 < 每分鐘 600，
+＝ 6.4，× 51 個機場 ＝ **326.4**（HD52 起 63 個是 403.2；`longrange_calls`；
+`start_date`＝第 6 天、`end_date`＝第 15 天結束那個 00Z 的日期，共 11 天，沒超過 14 天）。
+加上 build 每天 4 報 × 504.9 ＝ 2,019.6，**一天約 2,346**（< 每日 10,000，也 < HD16 提示詞的
+每日 5,000）；單一請求 326.4 < 每分鐘 600，
 排在 11:47Z、和 build（08:25Z、13:05Z）不同一分鐘
 """
 
@@ -82,6 +90,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 
@@ -133,7 +142,13 @@ ENSEMBLE_VARS = ("wind_speed_10m",)
 FORECAST_DAYS = 6
 TIMEOUT_S = 60
 META_TIMEOUT_S = 5
-META_DEADLINE_S = 60  # HD33b：超過就不再問旁觀模式的 metadata（預算 90 秒）
+# HD33b：超過就不再問旁觀模式的 metadata。HD52 起不算等每分鐘上限的時間（`Throttle.waited`）
+META_DEADLINE_S = 60
+# HD52：免費版每分鐘 600 加權次。一報的兩個資料請求加起來超過時，第二個等到第一個送出後
+# `MINUTE_WINDOW_S` 秒才送（多 2 秒餘裕，不知道 Open-Meteo 是固定分鐘還是滑動 60 秒，照滑動算、
+# 兩種都不會超過）。63 個機場：預報 220.5＋系集 403.2＝623.7 > 600，要等約 1 分鐘
+MINUTE_LIMIT = 600
+MINUTE_WINDOW_S = 62
 SNOW_CM_PER_MM = 0.7  # Open-Meteo：降雪公分 ÷ 0.7 ＝ 水當量毫米
 NO_PRECIP_MM = 0.1  # 6 小時總降水小於這個 → `none`（同 AIFS）
 # WMO 天氣碼（Open-Meteo 的 `weather_code`）
@@ -181,6 +196,7 @@ class OpenMeteoData:
     meta_errors: dict[str, str] = field(default_factory=dict)
     # HD33b：丟掉的旁觀模式 → 原因（`bad_units`、`missing`、`http_400`）
     model_errors: dict[str, str] = field(default_factory=dict)
+    waited_s: float = 0.0  # HD52：為了每分鐘上限等了幾秒（`sources.openmeteo.waitedS`）
 
 
 def weighted_calls(n_vars: int, n_models: int, days: float, n_locations: int) -> float:
@@ -195,6 +211,38 @@ def forecast_calls(n_locations: int, n_models: int = len(FORECAST_MODELS)) -> fl
 
 def ensemble_calls(n_locations: int) -> float:
     return weighted_calls(len(ENSEMBLE_VARS), ENSEMBLE_MEMBERS, FORECAST_DAYS, n_locations)
+
+
+class Throttle:
+    """每分鐘加權次數的節流（HD52）：送一個請求前呼叫 `wait(加權次數)`，前 `window` 秒內已經送出的
+    加上這個會超過 `limit` 就睡到最早那個滿 `window` 秒再送。單一請求本身就超過 `limit` 時沒辦法，
+    照送（63 個機場最大的是系集 403.2；要超過 600 得到約 94 個機場，那時要把座標分批）。
+    `waited` 是累計睡了幾秒。`clock`、`sleep` 給測試換。"""
+
+    def __init__(
+        self,
+        limit: float = MINUTE_LIMIT,
+        window: float = MINUTE_WINDOW_S,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ):
+        self.limit, self.window, self.clock, self.sleep = limit, window, clock, sleep
+        self.sent: list[tuple[float, float]] = []  # (送出時間, 加權次數)
+        self.waited = 0.0
+
+    def wait(self, weight: float) -> None:
+        while True:
+            now = self.clock()
+            self.sent = [(t, w) for t, w in self.sent if now - t < self.window]
+            if not self.sent or sum(w for _, w in self.sent) + weight <= self.limit:
+                break
+            pause = self.sent[0][0] + self.window - now
+            log.info(
+                "Open-Meteo 每分鐘上限 %s：等 %.0f 秒再送（%.1f 次）", self.limit, pause, weight
+            )
+            self.sleep(pause)
+            self.waited += pause
+        self.sent.append((self.clock(), weight))
 
 
 def _coords(points: list[tuple[float, float]]) -> dict[str, str]:
@@ -371,7 +419,7 @@ def _get_json(
         raise OpenMeteoError(f"Open-Meteo {label} 回傳不是 JSON", "bad_json") from e
 
 
-def fetch(airports: list[Airport]) -> OpenMeteoData:
+def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMeteoData:
     """抓全部機場的 ICON、JMA GSM、HD33b 的三個旁觀模式與 WeatherNext 2 系集。任何一個資料請求失敗
     就整個丟 `OpenMeteoError`（這一報沒有這三票）——只有預報請求回 HTTP 400 時先只帶 ICON、JMA 再試
     一次（旁觀模式的名字失效不連累兩票，HD33b）；metadata 問不到只是那個模式的 `run` 是 None。"""
@@ -379,9 +427,11 @@ def fetch(airports: list[Airport]) -> OpenMeteoData:
     icaos = [a.icao for a in airports]
     points = [(a.lat, a.lon) for a in airports]
     model_errors: dict[str, str] = {}
+    throttle = throttle or Throttle()
     with requests.Session() as session:
         models = tuple(FORECAST_MODELS)
         try:
+            throttle.wait(forecast_calls(len(points), len(models)))
             fc, fc_size = _get_json(FORECAST_URL, forecast_params(points), "預報", session)
         except OpenMeteoError as e:
             if e.code != "http_400":
@@ -389,14 +439,17 @@ def fetch(airports: list[Airport]) -> OpenMeteoData:
             log.warning("Open-Meteo 預報帶旁觀模式回 400，只帶 ICON、JMA 再試一次")
             models = CORE_FORECAST_MODELS
             model_errors.update(dict.fromkeys(OBSERVER_MODELS, "http_400"))
+            throttle.wait(forecast_calls(len(points), len(models)))
             fc, fc_size = _get_json(FORECAST_URL, forecast_params(points, models), "預報", session)
         hourly = parse_forecast(fc, icaos, models, model_errors)
+        throttle.wait(ensemble_calls(len(points)))  # HD52：和預報同一分鐘會超過 600 就等
         ens, ens_size = _get_json(ENSEMBLE_URL, ensemble_params(points), "系集", session)
         ensemble, members = parse_ensemble(ens, icaos)
         runs: dict[str, datetime | None] = {}
         meta_errors: dict[str, str] = {}
         for mid in META_URLS:
-            if mid in OBSERVER_MODELS and time.monotonic() - t0 > META_DEADLINE_S:
+            active = time.monotonic() - t0 - throttle.waited
+            if mid in OBSERVER_MODELS and active > META_DEADLINE_S:
                 runs[mid] = None
                 meta_errors[mid] = "skipped"
                 continue
@@ -419,6 +472,7 @@ def fetch(airports: list[Airport]) -> OpenMeteoData:
         model_errors or "無",
     )
     return OpenMeteoData(
+        waited_s=round(throttle.waited, 1),
         runs=runs,
         hourly=hourly,
         ensemble=ensemble,

@@ -66,8 +66,8 @@ def test_taf_fetch_one_request_for_all_and_204(monkeypatch, airports):
     data = taf.fetch(airports)
     assert len(calls) == 2
     ids = calls[0][1]["ids"].split(",")
-    assert ids == [a.icao for a in airports] and len(ids) == 51
-    assert len(calls[0][1]["ids"]) < 300  # 網址長度沒問題
+    assert ids == [a.icao for a in airports] and len(ids) == 63
+    assert len(calls[0][1]["ids"]) < 320  # 網址長度沒問題（HD52：63 站 314 字元，網址約 370 字元）
     assert data.metars == {} and data.raw["metar"] == []
     assert "RCYU" not in data.tafs and "RCTP" in data.tafs
 
@@ -459,13 +459,13 @@ def test_ecmwf_client_bounded_retries(monkeypatch):
 
 
 def test_gfs_nomads_one_box(airports):
-    """NOMADS 備援（H9）：一個框涵蓋全部 51 個機場（外接框 ±1°；HD3 起框變大）。"""
+    """NOMADS 備援（H9）：一個框涵蓋全部機場（外接框 ±1°；HD3 起框變大，HD52 北界到稚內）。"""
     box = gfs.subregion(airports)
     assert float(box["bottomlat"]) == pytest.approx(6.37)  # 帛琉 7.367
-    assert float(box["toplat"]) == pytest.approx(43.77)  # 新千歲 42.77
+    assert float(box["toplat"]) == pytest.approx(46.40)  # 稚內 45.4042（HD52；以前新千歲 43.77）
     assert float(box["leftlon"]) == pytest.approx(102.99)  # 富國島 103.9935
     assert float(box["rightlon"]) == pytest.approx(145.80)  # 關島 144.7973
-    assert 6 <= float(box["bottomlat"]) and float(box["toplat"]) <= 44
+    assert 6 <= float(box["bottomlat"]) and float(box["toplat"]) <= 47
     assert 102 <= float(box["leftlon"]) and float(box["rightlon"]) <= 146
 
 
@@ -478,6 +478,27 @@ def test_gfs_parse_one_box_all_airports(airports):
         assert p.valid == utc(2026, 10, 23, 12)
         assert p.gust_kt is not None and 0 < p.gust_kt < 150, icao
         assert p.wdir is not None and 0 <= p.wdir < 360
+
+
+def test_gfs_parse_one_box_63_airports_hd52(airports):
+    """HD52：2026-12-05 實抓 NOMADS 63 個機場的框（00Z f120，271 KB）：每個機場都在框內
+    （最近的格點離機場不到 0.25°）、都解析得到陣風、風向、降水型態與能見度。"""
+    import eccodes
+
+    with open(FIXTURES / "gfs_all63_f120.grb2", "rb") as f:
+        h = eccodes.codes_grib_new_from_file(f)
+        north = eccodes.codes_get(h, "latitudeOfFirstGridPointInDegrees")
+        south = eccodes.codes_get(h, "latitudeOfLastGridPointInDegrees")
+        eccodes.codes_release(h)
+    assert max(north, south) >= max(a.lat for a in airports)  # 稚內 45.4042
+    assert min(north, south) <= min(a.lat for a in airports)
+    pts = gfs.parse_file(FIXTURES / "gfs_all63_f120.grb2", airports)
+    assert set(pts) == {a.icao for a in airports} and len(pts) == 63
+    for icao, ps in pts.items():
+        (p,) = ps
+        assert p.valid == utc(2026, 12, 10, 0)
+        assert p.gust_kt is not None and 0 < p.gust_kt < 150, icao
+        assert p.vis_m is not None and p.ptype is not None, icao
 
 
 def test_gfs_parse_file_with_wind(airports):
