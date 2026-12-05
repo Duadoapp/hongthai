@@ -112,8 +112,11 @@ WN3_VOTING_DEFAULT = True
 # HD48（2026-11-11 Shawn 定案）：`vote` 模式公開 WN3 每格自己的整體等級（`level`，高／中／低／
 # null），分項等級與數值照舊不公開；`WN3_PUBLIC_LEVEL=0`（repo Variable）關掉＝輸出和 HD43 一樣
 WN3_PUBLIC_LEVEL_DEFAULT = True
-# HD43：投票與 AI 都不含 WN3 的地區（`airports.json` 的 `region`）：沖繩、日本、南韓共 15 個機場
-WN3_EXCLUDED_REGIONS = frozenset({"okinawa", "japan", "korea"})
+# HD43：投票與 AI 都不含 WN3 的地區（`airports.json` 的 `region`）：沖繩、日本、南韓。HD52 加
+# `japan-north`（北海道・東北・北陸）與韓國兩個機場，共 27 個機場（沖繩 3、日本 6、
+# 北海道・東北・北陸 12、韓國 6）。新增日本、南韓的地區一定要加進來
+# （Google 條款：日本、南韓不能提供 WeatherNext 3）
+WN3_EXCLUDED_REGIONS = frozenset({"okinawa", "japan", "japan-north", "korea"})
 
 
 def wn3_mode(env: dict[str, str] | None = None) -> str:

@@ -317,9 +317,11 @@ def test_in_range_uses_now_and_forecast_only():
 
 
 def test_bounds_match_airports():
-    """`BOUNDS` 是 51 個機場的經緯度外擴 5 度、往外取到 0.1 度（和網頁 HW15 用同一組）。"""
+    """`BOUNDS` 是全部機場（HD52 起 63 個）的經緯度外擴 5 度、往外取到 0.1 度
+    （和網頁 HW15 用同一組；HD52 北界 47.8 → 50.5，網頁 HW28 要跟著改）。"""
     aps = json.loads((ROOT / "airports.json").read_text("utf-8"))["airports"]
-    assert len(aps) == 51
+    assert len(aps) == 63
+    assert typhoons.BOUNDS["north"] == 50.5
     lats, lons = [a["lat"] for a in aps], [a["lon"] for a in aps]
     m = typhoons.MARGIN_DEG
     assert typhoons.BOUNDS == {

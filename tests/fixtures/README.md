@@ -20,6 +20,9 @@
   用 eccodes 逐筆裁成 33.5–36.5°N、127.5–130.5°E（釜山附近，那時有雨）
 - `gfs_all_f120.grb2`：NOMADS 一個框（HD3 換成 51 個機場的框：6.37–43.77°N、102.99–145.80°E，2026-10-18 12Z
   f120，GUST＋10 米風，113 KB；H9 原本是 41 個機場的框、約 64 KB），51 個機場都在框內
+- `gfs_all63_f120.grb2`（HD52）：NOMADS 一個框，63 個機場的框 6.37–46.40°N、102.99–145.80°E（北界到稚內），
+  2026-12-05 00Z f120，HD8 起的全部欄位（陣風、10 米風、降水、類別降水、能見度），271 KB（同一報 51 個機場的框
+  254 KB）；`gfs_all_f120.grb2` 的框不含稚內、女滿別等（解析時會取到框邊的格點），所以另存一份
 - `nws_alerts_active_guz001_none.json`：NWS `/alerts/active?zone=GUZ001`（2026-10-18 17:53Z，關島當時只有
   Wind Advisory、Flood Watch、Rip Current Statement、High Surf Advisory，沒有颱風的；`description`／`instruction`
   截到 300 字、去掉 `expiredReferences`）

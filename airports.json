@@ -5,6 +5,7 @@
     {"id": "south-china-hkmo", "name": {"zh-TW": "華南・港澳", "zh-HK": "華南・港澳", "zh-CN": "华南・港澳", "en": "South China, Hong Kong & Macau"}},
     {"id": "okinawa", "name": {"zh-TW": "沖繩", "zh-HK": "沖繩", "zh-CN": "冲绳", "en": "Okinawa"}},
     {"id": "japan", "name": {"zh-TW": "日本", "zh-HK": "日本", "zh-CN": "日本", "en": "Japan"}},
+    {"id": "japan-north", "name": {"zh-TW": "北海道・東北・北陸", "zh-HK": "北海道・東北・北陸", "zh-CN": "北海道・东北・北陆", "en": "Hokkaido, Tohoku & Hokuriku"}},
     {"id": "korea", "name": {"zh-TW": "韓國", "zh-HK": "韓國", "zh-CN": "韩国", "en": "Korea"}},
     {"id": "vietnam", "name": {"zh-TW": "越南", "zh-HK": "越南", "zh-CN": "越南", "en": "Vietnam"}},
     {"id": "philippines", "name": {"zh-TW": "菲律賓", "zh-HK": "菲律賓", "zh-CN": "菲律宾", "en": "Philippines"}},
@@ -540,10 +541,70 @@
       "runwaySource": "ourairports"
     },
     {
+      "icao": "RJCW",
+      "iata": "WKJ",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "稚內", "zh-HK": "稚內", "zh-CN": "稚内", "en": "Wakkanai"},
+      "lat": 45.4042,
+      "lon": 141.801,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "011000", "class20": "0121400", "name": "稚内市", "enName": "Wakkanai City"},
+      "runways": [
+        {"id": "08/26", "headings": [69, 249]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJCM",
+      "iata": "MMB",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "女滿別", "zh-HK": "女滿別", "zh-CN": "女满别", "en": "Memanbetsu"},
+      "lat": 43.8806,
+      "lon": 144.164,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "013000", "class20": "0156400", "name": "大空町", "enName": "Ozora Town"},
+      "runways": [
+        {"id": "18/36", "headings": [175, 355]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJEC",
+      "iata": "AKJ",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "旭川", "zh-HK": "旭川", "zh-CN": "旭川", "en": "Asahikawa"},
+      "lat": 43.6708,
+      "lon": 142.447,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "012000", "class20": "0145300", "name": "東神楽町", "enName": "Higashikagura Town"},
+      "runways": [
+        {"id": "16/34", "headings": [154, 334]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJCK",
+      "iata": "KUH",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "釧路", "zh-HK": "釧路", "zh-CN": "钏路", "en": "Kushiro"},
+      "lat": 43.041,
+      "lon": 144.193,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "014100", "class20": "0120601", "name": "釧路市釧路", "enName": "Kushiro, Kushiro City"},
+      "runways": [
+        {"id": "17/35", "headings": [159, 339]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
       "icao": "RJCC",
       "iata": "CTS",
       "tz": "Asia/Tokyo",
-      "region": "japan",
+      "region": "japan-north",
       "name": {"zh-TW": "新千歲", "zh-HK": "新千歲", "zh-CN": "新千岁", "en": "New Chitose"},
       "lat": 42.7748,
       "lon": 141.6904,
@@ -555,10 +616,55 @@
       "runwaySource": "ourairports"
     },
     {
+      "icao": "RJCH",
+      "iata": "HKD",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "函館", "zh-HK": "函館", "zh-CN": "函馆", "en": "Hakodate"},
+      "lat": 41.77,
+      "lon": 140.822,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "017000", "class20": "0120200", "name": "函館市", "enName": "Hakodate City"},
+      "runways": [
+        {"id": "12/30", "headings": [108, 288]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJSA",
+      "iata": "AOJ",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "青森", "zh-HK": "青森", "zh-CN": "青森", "en": "Aomori"},
+      "lat": 40.7338,
+      "lon": 140.6895,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "020000", "class20": "0220100", "name": "青森市", "enName": "Aomori City"},
+      "runways": [
+        {"id": "06/24", "headings": [52, 232]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJSI",
+      "iata": "HNA",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "花卷", "zh-HK": "花卷", "zh-CN": "花卷", "en": "Hanamaki"},
+      "lat": 39.4286,
+      "lon": 141.135,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "030000", "class20": "0320500", "name": "花巻市", "enName": "Hanamaki City"},
+      "runways": [
+        {"id": "02/20", "headings": [11, 191]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
       "icao": "RJSS",
       "iata": "SDJ",
       "tz": "Asia/Tokyo",
-      "region": "japan",
+      "region": "japan-north",
       "name": {"zh-TW": "仙台", "zh-HK": "仙台", "zh-CN": "仙台", "en": "Sendai"},
       "lat": 38.1397,
       "lon": 140.917,
@@ -566,6 +672,52 @@
       "jmaArea": {"office": "040000", "class20": "0420700", "name": "名取市", "enName": "Natori City"},
       "runways": [
         {"id": "09/27", "headings": [82.5, 262.5]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJSN",
+      "iata": "KIJ",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "新潟", "zh-HK": "新潟", "zh-CN": "新潟", "en": "Niigata"},
+      "lat": 37.9542,
+      "lon": 139.1122,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "150000", "class20": "1510000", "name": "新潟市", "enName": "Niigata City"},
+      "runways": [
+        {"id": "04/22", "headings": [32, 212]},
+        {"id": "10/28", "headings": [93, 273]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJNT",
+      "iata": "TOY",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "富山", "zh-HK": "富山", "zh-CN": "富山", "en": "Toyama"},
+      "lat": 36.6484,
+      "lon": 137.1874,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "160000", "class20": "1620111", "name": "富山市平地", "enName": "Plain Area of Toyama City"},
+      "runways": [
+        {"id": "02/20", "headings": [13.6, 193.6]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RJNK",
+      "iata": "KMQ",
+      "tz": "Asia/Tokyo",
+      "region": "japan-north",
+      "name": {"zh-TW": "小松", "zh-HK": "小松", "zh-CN": "小松", "en": "Komatsu"},
+      "lat": 36.3934,
+      "lon": 136.4069,
+      "warningSources": ["jma"],
+      "jmaArea": {"office": "170000", "class20": "1720300", "name": "小松市", "enName": "Komatsu City"},
+      "runways": [
+        {"id": "06/24", "headings": [56, 236]}
       ],
       "runwaySource": "ourairports"
     },
@@ -623,6 +775,34 @@
       "warningSources": ["kma"],
       "runways": [
         {"id": "14L/32R、14R/32L", "headings": [135, 315]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RKTN",
+      "iata": "TAE",
+      "tz": "Asia/Seoul",
+      "region": "korea",
+      "name": {"zh-TW": "大邱", "zh-HK": "大邱", "zh-CN": "大邱", "en": "Daegu"},
+      "lat": 35.8944,
+      "lon": 128.657,
+      "warningSources": ["kma"],
+      "runways": [
+        {"id": "13L/31R、13R/31L", "headings": [124.2, 304.2]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "RKTU",
+      "iata": "CJJ",
+      "tz": "Asia/Seoul",
+      "region": "korea",
+      "name": {"zh-TW": "清州", "zh-HK": "清州", "zh-CN": "清州", "en": "Cheongju"},
+      "lat": 36.7156,
+      "lon": 127.5003,
+      "warningSources": ["kma"],
+      "runways": [
+        {"id": "06L/24R、06R/24L", "headings": [51.8, 231.8]}
       ],
       "runwaySource": "ourairports"
     },

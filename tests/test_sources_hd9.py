@@ -151,3 +151,75 @@ def test_bad_json(monkeypatch):
     with pytest.raises(jma.JmaError) as e:
         jma.fetch([CHITOSE])
     assert e.value.code == "bad_json"
+
+
+# ---- HD52：北海道・東北・北陸的十個機場 ----
+
+
+def _north_areas():
+    from conftest import ROOT
+
+    from hongthai.config import load_airports
+
+    aps = load_airports(ROOT / "airports.json")
+    return {a.icao: a.jma_area for a in aps if a.region == "japan-north"}
+
+
+def test_north_airports_jma_area_matches_warnings_hd52():
+    """HD52：`japan-north` 12 個機場的 `jmaArea` 對得到警報：把 HD9 假電文裡千歲市那幾列的地區代碼
+    換成各機場的 `class20`，就得到同樣的大雪警報與暴風雪警報（規則不變）。"""
+    import copy
+
+    areas = _north_areas()
+    assert len(areas) == 12 and all(areas.values())
+    base = load_json("jma_r8_016000_snow.json")
+    for icao, area in areas.items():
+        doc = copy.deepcopy(base)
+        for report in doc:
+            for row in (report.get("warning") or {}).get("class20Items") or []:
+                if row.get("areaCode") == CHITOSE.class20:
+                    row["areaCode"] = area.class20
+        got = [(w.kind, w.level) for w in jma.parse_area(doc, area)]
+        assert got == [("jma_heavy_snow", "medium"), ("jma_snowstorm", "low")], icao
+        # 原本千歲那一列已經不在，換過代碼的機場以外對不到
+        if icao != "RJCC":
+            assert jma.parse_area(doc, CHITOSE) == []
+
+
+def test_north_airports_real_response_hd52():
+    """2026-12-05 實抓石川（小松所在，office 170000）：小松市有強風注意報（15）等注意報，都不列。"""
+    doc = load_json("jma_r8_170000_none.json")
+    komatsu = _north_areas()["RJNK"]
+    assert komatsu.office == "170000" and komatsu.class20 == "1720300"
+    rows = [
+        r
+        for report in doc
+        for r in (report.get("warning") or {}).get("class20Items") or []
+        if r.get("areaCode") == komatsu.class20
+    ]
+    assert rows  # 這一列存在
+    assert jma.parse_area(doc, komatsu) == []
+
+
+def test_en_name_keeps_sub_areas_hd52():
+    """市町村再分區的 `enName`（釧路市釧路、富山市平地）照原文，不拿掉 City。"""
+    assert jma.en_name("Kushiro, Kushiro City") == "Kushiro, Kushiro City"
+    assert jma.en_name("Plain Area of Toyama City") == "Plain Area of Toyama City"
+    assert jma.en_name("Ozora Town") == "Ozora"
+    assert jma.en_name("Higashikagura Town") == "Higashikagura"
+    toyama = _north_areas()["RJNT"]
+    assert jma.text_for("jma_heavy_snow", toyama)["en"] == (
+        "JMA heavy snow warning (Plain Area of Toyama City)"
+    )
+    assert jma.text_for("jma_heavy_snow", toyama)["zh-TW"] == "日本氣象廳大雪警報（富山市平地）"
+
+
+def test_fetch_one_request_per_office_hd52():
+    """63 個機場：日本與沖繩 21 個機場各在不同的 office，一報 21 個請求（HD9 時 11 個）。"""
+    from conftest import ROOT
+
+    from hongthai.config import load_airports
+
+    aps = [a for a in load_airports(ROOT / "airports.json") if "jma" in a.warning_sources]
+    assert len(aps) == 21
+    assert len({a.jma_area.office for a in aps}) == 21

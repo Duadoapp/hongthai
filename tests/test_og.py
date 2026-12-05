@@ -1,4 +1,4 @@
-"""分享預覽圖（HD1、HD4、HD39）：51 張都畫得出來、尺寸與大小、一顆／三顆燈、時間軸、子集涵蓋、
+"""分享預覽圖（HD1、HD4、HD39）：63 張都畫得出來、尺寸與大小、一顆／三顆燈、時間軸、子集涵蓋、
 燈號與小字的規則、品牌（配色只用 token、LOGO 與字標）。"""
 
 from __future__ import annotations
@@ -130,7 +130,7 @@ def _check_png(path):
     return im.convert("RGB")
 
 
-def test_render_all_51_airports(tmp_path):
+def test_render_all_63_airports(tmp_path):
     latest = {
         "generatedAt": "2026-10-18T18:15:00Z",
         "airports": [
@@ -143,10 +143,10 @@ def test_render_all_51_airports(tmp_path):
     res = REAL_RENDER_ALL(latest, tmp_path / "og")
     files = sorted(p.name for p in (tmp_path / "og").iterdir())
     assert files == sorted(f"{a['iata'].lower()}.png" for a in AIRPORTS)
-    assert len(files) == 51
+    assert len(files) == 63
     assert res == {
         "ok": True,
-        "count": 51,
+        "count": 63,
         "bytes": sum(p.stat().st_size for p in (tmp_path / "og").iterdir()),
     }
     im = _check_png(tmp_path / "og" / "tpe.png")
@@ -549,7 +549,7 @@ def test_build_draws_og_and_writes_timing(workspace, monkeypatch):  # noqa: F811
     _fail_all_but(monkeypatch)
     assert build.main([]) == 0
     pngs = sorted((workspace / "public" / "og").glob("*.png"))
-    assert len(pngs) == 51
+    assert len(pngs) == 63
     line = next(r for r in _timing_lines(workspace) if r["source"] == "og")
     assert set(line) == {"run", "source", "ok", "error", "seconds", "bytes"}
     assert line["ok"] is True and line["error"] is None
