@@ -81,6 +81,11 @@ npx wrangler secret put GITHUB_TOKEN
   build job 的「產生 latest.json」印「這個時段 HH:MMZ 已經在 … 出過，跳過」、「上傳 Pages artifact」是灰的（skipped），
   publish job 照跑（只推 `history/timing/` 那一行）、「發布到 GitHub Pages」是灰的（HD45 起拆成 build／publish 兩個 job，
   README「build／publish 兩個 job」）
+- 19:47（11:47Z）過後，**Actions → longrange** 有一筆 `workflow_dispatch`，collect job 跑完「產生 longrange.json」、
+  publish job 推 `data`（`longrange: <時間>` 的 commit，`longrange.json` 與 `history/longrange/<基準日>.json`）。
+  GitHub 自己的排程後來也到了的話，那一筆 collect job 的「產生 longrange.json」印「基準日 … 已經出過，跳過」、
+  「包 data 分支的變更」印「沒有新檔案」，「上傳 data 變更」與 publish job 是灰的（HD54 起拆成 collect／publish
+  兩個 job，和 events 同一種做法）
 - `data` 分支 `history/timing/<YYYY-MM>.jsonl`：每報 `start` 那行有 `trigger`、`slot`（排定時間）、`startedAt`
   （job 開始）、`delayMinutes`，看 Worker 準不準；跳過的是 `source: "skip"` 那行
 
