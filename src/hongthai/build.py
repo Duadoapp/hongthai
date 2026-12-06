@@ -371,10 +371,11 @@ class Timing:
     - 分享預覽圖（HD1）：`{"run", "source": "og", "ok", "error", "seconds", "bytes": <圖的總大小>}`
     - AI 對決（HD5）：`{"run", "source": "ai", "ok", "error", "seconds", "bytes": 0,
       "calls": {"claude": n, "gemini": n}, "usage": {...}, "costUsd": {"claude": x, "gemini": y},
-      "errorMessages": {"claude": 字串或 null, "gemini": 字串或 null}}`
+      "errorMessages": {"claude": 代碼或 null, "gemini": 代碼或 null}}`
       （`calls` 是這一報的呼叫次數；HD26 的 `usage` 是各模型這一報的 token 合計，鍵同戰績的 `usage`
       再加 `calls`（有回應的次數），`costUsd` 是估計費用（美元），見 `ai/usage.py`；HD30 的
-      `errorMessages` 是各模型這一報第一則錯誤的訊息，見 `ai/run.py`）
+      `errorMessages` 是各模型這一報第一則 HTTP／逾時／網路錯誤的**代碼**（例如 `http_400`，
+      HD56 起不放供應商回的訊息；沒有這類錯誤是 null），見 `ai/run.py`）
     - 結束：`{"run", "source": "done", "ok": <有沒有產出 latest.json>, "seconds": <總秒數>}`
     """
 
@@ -437,11 +438,13 @@ def _call(
     timing: Timing | None = None,
     extra: Callable[[object], dict] | None = None,
     base: dict | None = None,
+    quiet: bool = False,
 ) -> object | None:
     """在 `BUDGET_S[name]` 秒內跑一個來源；失敗或超時記成 `ok=false`＋原因，回傳 None。
 
     成功時 `extra(結果)` 回傳的欄位併進 `sources.<名稱>`；`base` 的欄位成功失敗都併進去（HD15
-    `wn3` 的 `mode`）。跑完立刻寫一行耗時紀錄。
+    `wn3` 的 `mode`）。跑完立刻寫一行耗時紀錄。`quiet`（HD59，AI 對決）：失敗時日誌只印代碼與
+    例外的類別，不印例外的文字與 traceback（可能帶著供應商回的內容，Actions 日誌是公開的）。
     """
     limit = BUDGET_S[name]
     out = budget.run(name, fn, limit)
@@ -452,13 +455,16 @@ def _call(
     elif out.error is not None:
         e = out.error
         code = getattr(e, "code", None) or e.__class__.__name__
-        log.warning(
-            "來源 %s 失敗（%s）：%s",
-            name,
-            code,
-            e,
-            exc_info=None if hasattr(e, "code") else (type(e), e, e.__traceback__),
-        )
+        if quiet:
+            log.warning("來源 %s 失敗（%s）［%s］", name, code, e.__class__.__name__)
+        else:
+            log.warning(
+                "來源 %s 失敗（%s）：%s",
+                name,
+                code,
+                e,
+                exc_info=None if hasattr(e, "code") else (type(e), e, e.__traceback__),
+            )
         status[name] = {"ok": False, "error": code, "seconds": round(out.seconds, 1)}
         fields = getattr(e, "fields", None)  # wn3：兩條路各自的錯誤碼（`bqError`、`zarrError`）
         if isinstance(fields, dict):
@@ -1707,13 +1713,14 @@ def run_ai(
         if sched["evaluated"]:
             keep = ai_schedule.reserve(sched["reason"], storms)  # HD52：颱風日早上留給晚上
             duel = ai.Duel(latest, prev, now, history, budget_s=BUDGET_S["ai"], reserve=keep)
-            _call("ai", duel.run, status)
+            _call("ai", duel.run, status, quiet=True)  # HD59
             result = duel.result(timed_out=status["ai"].get("error") == "timeout")
         else:
             result = ai_schedule.skipped_result(latest, prev, sched)
             status["ai"] = {"ok": True, "seconds": round(time.monotonic() - t0, 1)}
     except Exception as e:  # 保險：AI 不能讓 build 失敗
-        log.exception("AI 對決失敗")
+        # HD59：只印例外的類別與固定代碼，不印例外的文字與 traceback（可能帶著供應商回的內容）
+        log.error("AI 對決失敗（%s）［ai_failed］", e.__class__.__name__)
         status["ai"] = {"ok": False, "error": e.__class__.__name__}
         result = ai.fallback(latest, "network")
     if sched is not None:
