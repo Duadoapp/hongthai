@@ -9,7 +9,7 @@
 
 | 代號 | 做什麼 | 模型 | 只動 |
 | --- | --- | --- | --- |
-| HD59 | HD56 的補強：上傳前檢查驗值、`model: wn3`、`.jsonl`；日誌不印原始例外 | Opus 高 | `tools/check_wn3_public.py`、測試、`run.py`／`build.py` 的日誌 |
+| HD60 | AI 每日上限不把被 429 擋掉的請求算進去（Gemini 每天早上 5/10 次 429） | Opus 高 | `ai/run.py`、測試 |
 | （擬稿） | 颱風薔琵驗證頁與 FB 貼文：Shawn 逐句看稿中；定稿後開 HW27（`duado.app/hongthai/report/29w`） | — | — |
 
 ## 下一個
