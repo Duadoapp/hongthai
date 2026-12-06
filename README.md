@@ -245,9 +245,14 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
   不上傳）。HD15c 的 R2 旁觀等級 HD43 拿掉了。三個開關都是環境變數
   （Actions 的 repo Variables `WN3_MODE`、`WN3_VOTING`、`WN3_PUBLIC_LEVEL`），預設值在 `src/hongthai/config.py`；**repo Variable
   `WN3_MODE` 要沒設或設 `vote`**
-- **Open-Meteo 失敗或逾時**：這一報沒有這三票（三筆全 `null`、不算分母，其他照 5 票算），`sources.openmeteo.ok:
-  false`＋`error`，整報照出；**也不沿用舊資料**（和 `ecmwf`／`gfs`／`aifs`／`aigfs` 的沿用不同：不想把 24 小時前
-  的 WeatherNext 2 當今天的票）
+- **Open-Meteo 失敗或逾時**（HD58 起）：預報（ICON、JMA GSM、三個旁觀模式）與系集（WeatherNext 2）兩個請求
+  **各自成功、各自失敗**——預報成功、系集失敗時 ICON 等照這一報的票，只有 WN2 不是新的；反過來也一樣。失敗的那一半
+  **沿用上一報**（同 `ecmwf` 的規則：同機場、同一格的 `models[]` 那幾筆，各模式的起報時間 `runs.<id>` 各自判斷
+  24 小時，過期、新機場、上一報沒有的格照沒資料處理——那幾筆全 `null`、不算分母）。`sources.openmeteo.ok` 兩半都
+  成功才是 `true`，否則 `false`＋`error`（失敗那一半的錯誤碼）；`parts` 記哪一半是這一報自己抓到的，沿用時多
+  `reusedFrom`／`reusedParts`。429 時照回應的 `reason` 決定重試：每日、每小時、每月額度不等、直接沿用；每分鐘、
+  同時連線過多或讀不出原因等 62 秒（有 `Retry-After` 就照它，等完會超過來源的預算就不等）再試一次。HD58 以前
+  不沿用（怕把 24 小時前的 WeatherNext 2 當今天的票；63 個機場之後 3 報有 2 報 429，改成沿用、照 24 小時期限）
 - `causes`：依據是模式層時用**投票後**各類的等級排（同級 `wind`、`snow`、`rain`、`fog`）
 - `model.vote`：`total`（風那一類的分母，含系集、不含旁觀模式）、`high`（投高的數）、`medium`（等級 ≥ 中的數，
   不含兩個系集，同判中的規則）、`mediumTotal`（判中的分母，不含兩個系集與旁觀模式，HD24）、`low`（投低的數）、
@@ -660,9 +665,11 @@ H10（2026-10-18）之後：
   `--archive`，沒有就從 Pages 抓）。`sources.<名稱>.ok` 仍是 `false`，另加 `reusedFrom`（那一份的
   `generatedAt`），`runs` 是那一份的（舊預報的真實時次）。模式時次離現在超過 24 小時就不沿用
   （系集與 HRES 各自算），照缺資料處理。TAF、METAR、警報不沿用。HD18：`models[]` 的 `windKt` 一起抄，
-  AIFS／AIGFS 的估算陣風用抄來的 `windKt` × 這一報的係數重算。**Open-Meteo（HD16）不沿用**（上面「多模式
-  投票」）；別的模式沿用、重組 `models[]` 時，ICON、JMA GSM、WeatherNext 2 那三筆用這一報自己的數字。
-  WeatherNext 3（HD15）也不沿用
+  AIFS／AIGFS 的估算陣風用抄來的 `windKt` × 這一報的係數重算。**Open-Meteo（HD16）HD58 起也沿用**，預報與系集
+  兩半各自找（`sources.openmeteo.ok` 是 `true` 或 `parts.<那一半>` 是 `true` 的那一份才算；`runs.icon`／
+  `runs.wn2-ens` 判斷 24 小時），`models[]` 同 `id` 那筆的數字照抄、各模式各自判斷期限；JMA GSM、WN2 的估算陣風
+  用這一報的係數重算，WN2 的成員比例 `p49Kt` 照抄（上面「多模式投票」）。別的模式沿用、重組 `models[]` 時，
+  Open-Meteo 那幾筆用這一報自己的數字。WeatherNext 3（HD15）不沿用
 
 ### 檔案
 
@@ -991,6 +998,17 @@ HD52（2026-12-05，北日本與韓國機場；只加值，`schema` 維持 `1`�
   清州 RKTU；新的都是 `official.warnings: true`
 - `warnings[]`：沒有新 `kind`（JMA 照 HD9／HD16，KMA 照 HD29）
 - `sources.openmeteo.waitedS`：第二個請求前為了每分鐘 600 次等了幾秒（只有等過才有）
+
+HD58（2026-12-06，Open-Meteo 429 的部分成功與沿用；只加值，`schema` 維持 `1`，既有欄位不改名、不改型別、意義不變）：
+
+- `sources.openmeteo.parts`：`{"forecast": 布林, "ensemble": 布林}`，哪一半是這一報自己抓到的（預報＝ICON、JMA GSM、
+  三個旁觀模式；系集＝WeatherNext 2）。`ok` 照舊兩半都成功才是 `true`；只有一半成功時 `ok: false`、`error` 是失敗
+  那一半的錯誤碼、`calls` 只算成功的那一半
+- 失敗的那一半沿用上一報時：`sources.openmeteo.reusedParts`（`{"forecast"|"ensemble": 那一份的 generatedAt}`）、
+  `reusedFrom`（同 `ecmwf`，兩半來自不同份時是舊的那份）；`runs.<id>` 與 `models[].run` 是那一份的起報時間
+- `history/timing/` 的 `openmeteo` 那行（不進 `latest.json`）多 `parts`、`attempts`（每次資料請求一筆：`endpoint`、
+  `try`、`weight`、`status`、`error`、`reason`（429 的原因代碼 `minutely`／`hourly`／`daily`／`monthly`／`concurrent`／
+  `unknown`，不放回應原文）、`retryAfter`、有額度標頭才有 `rateLimit`）、`limit`（最後一次 429 的原因代碼）
 - `ai.<模型>.airports.<ICAO>` 的 `error` 多一個值 `"daily_cap"`（DAILY_CAP 10，見「AI 對決」）
 
 HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 Duado spec 第 16 節；既有欄位不改名、不改型別）：
@@ -1220,11 +1238,11 @@ HD16（2026-10-20，Open-Meteo 三票、旁觀開關、暴風雪特別警報；`
   - `wn2-ens`：`windKt`／`gustKt` 是成員中位數的平均風與估算陣風（`gustEstimated: true`、有 `gustFactor`）、
     `crosswindKt`／`rain6hMm`／`ptype`／`visibilityM` 永遠 `null`；`levels.wind` 只有 `high`／`low`，其他三類
     `null`
-  - Open-Meteo 失敗那一報三筆的數字、`levels`、`level` 全是 `null`（不沿用）
+  - Open-Meteo 失敗那一報三筆的數字、`levels`、`level` 全是 `null`（HD58 起失敗的那一半沿用上一報，見上面）
 - `slots[].model.vote`：`total` 最多 8（旁觀模式不算）
 - 頂層 `runs.icon`、`runs.jma`、`runs.wn2-ens`（ISO 或 `null`；Open-Meteo metadata 的最近一報）
 - `sources.openmeteo`：`ok`、`seconds`、`bytes`、`calls`（這一報的加權呼叫次數，51 個機場 397.8）；失敗時
-  `error`（`timeout`、`http_429`、`network`、`bad_format`……），沒有 `reusedFrom`；metadata 問不到時多
+  `error`（`timeout`、`http_429`、`network`、`bad_format`……），沒有 `reusedFrom`（HD58 起有）；metadata 問不到時多
   `runError`（例如 `"wn2-ens:timeout"`，資料照用）
 - `warnings[].kind` 多 `jma_snowstorm_emergency`（高、算 `snow`，`code` `32`）；四語「日本氣象廳暴風雪特別警報
   （千歳市）」／「日本气象厅暴风雪特别警报（千歳市）」／「JMA snowstorm emergency warning (Chitose)」
