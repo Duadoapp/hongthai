@@ -2528,6 +2528,12 @@ HD43 改成 WN3 投一票（上面 `vote`），**等級不再單獨公開**，R2
 
 ### events 的 collect／publish 兩個 job（HD51）
 
+金鑰放在 **`sources` environment**（2026-12-06，R2 審查）：`build.yml` 的 `build` 與 `events.yml` 的 `collect` 都寫
+`environment: sources`，這個 environment 在 **Settings → Environments** 設成只准 `main` 分支用——手動觸發時選別的分支，
+有金鑰的 job 會被擋下。金鑰（`ANTHROPIC_API_KEY`、`CWA_API_KEY`、`GOOGLE_SERVICE_ACCOUNT_JSON`、`TDX_CLIENT_ID`、
+`TDX_CLIENT_SECRET`）填在 environment 裡、repo 層級的同名金鑰刪掉；`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_LOCATION`
+不是金鑰，留在 repo 層級。environment 裡沒有的名稱會照舊讀 repo 層級的。
+
 `events.yml`（每小時）比照上面拆開，頂層 `permissions` 只有 `contents: read`：
 
 | job | secrets | token 權限 | 做什麼 |

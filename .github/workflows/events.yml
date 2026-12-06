@@ -79,6 +79,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    # 金鑰放在 `sources` environment（只准 main 分支用），同 build.yml 的 build job
+    environment: sources
     outputs:
       packed: ${{ steps.pack.outputs.packed }}
     timeout-minutes: 90 # 每小時的只要 1 分鐘；手動 backfill-tracks 每報約 1 分鐘下載＋解析，WN3 每報一個 BigQuery 查詢＋最多 20 張氣壓；HD15b 起 29W 事件期間每報都補（約 30 報，HD15b 前 45、HD15 前 30、HD20 是 10）

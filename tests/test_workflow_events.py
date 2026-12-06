@@ -64,7 +64,7 @@ def test_triggers_and_inputs_unchanged():
 def test_collect_job_has_secrets_but_read_only_token():
     job = JOBS["collect"]
     assert job["permissions"] == {"contents": "read"}
-    assert "environment" not in job
+    assert job["environment"] == "sources"  # 金鑰只給 main 分支的 run
     assert job["timeout-minutes"] == 90
     text = yaml.safe_dump(job, allow_unicode=True)
     assert set(re.findall(r"secrets\.([A-Z_]+)", text)) == {
