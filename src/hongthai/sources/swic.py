@@ -505,20 +505,40 @@ def text_for(alert: SwicAlert, airport: Airport) -> dict[str, str]:
     }
 
 
+_CN_RANK = {"blue": 1, "yellow": 2, "orange": 3, "red": 4}
+
+
+def _cn_rank(alert: SwicAlert) -> int:
+    """中國氣象局預警顏色的嚴重程度（`cma_<種類>_<顏色>`）；別的來源一律 0（同一類只會有一則）。"""
+    if alert.source != "cma" or alert.kind is None:
+        return 0
+    return _CN_RANK.get(alert.kind.rsplit("_", 1)[-1], 0)
+
+
 def for_airport(alerts: list[SwicAlert], airport: Airport) -> list[SwicWarning]:
     """機場生效中的警報（只看 `warningSources` 有的 cma／kma／pagasa）；同一類取 `sent` 最新的，
-    最新的是解除就不列。"""
-    latest: dict[str, SwicAlert] = {}
+    最新的是解除就不列。
+
+    中國氣象局同一類可能有幾個發布台同時生效（市台與區縣台、機場跨兩個區）：降級、解除只蓋掉
+    **同一個發布台**（用 CAP 的地區代碼那組當發布台）較舊的那則，不會讓區台的藍色蓋掉市台還有效
+    的紅色（HD53 審查）；同一類幾個台都有時列顏色最嚴重的那則（同色取最新）。"""
+    latest: dict[tuple, SwicAlert] = {}
     for a in alerts:
         if a.source not in airport.warning_sources or not covers(a, airport):
             continue
-        old = latest.get(a.family)
+        key = (a.family, a.areas if a.source == "cma" else ())
+        old = latest.get(key)
         if old is None or (a.issued_at or "") > (old.issued_at or ""):
-            latest[a.family] = a
-    out = []
+            latest[key] = a
+    best: dict[str, SwicAlert] = {}
     for a in latest.values():
         if a.kind is None:
             continue
+        old = best.get(a.family)
+        if old is None or (_cn_rank(a), a.issued_at or "") > (_cn_rank(old), old.issued_at or ""):
+            best[a.family] = a
+    out = []
+    for a in best.values():
         detail = a.headline_zh or a.headline_en
         out.append(
             SwicWarning(

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 
+from dataclasses import replace
+
 import pytest
 from conftest import ROOT, utc
 
@@ -147,6 +149,29 @@ def test_road_ice_blue_not_listed_and_downgrades(ap):
     assert older_yellow.kind == "cma_road_icing_yellow"
     assert kinds([older_yellow], ap["CGQ"]) == ["cma_road_icing_yellow"]
     assert kinds([older_yellow, blue], ap["CGQ"]) == []
+
+
+def test_other_station_does_not_override(ap):
+    """別的發布台（地區代碼那組不同，例如市台）較舊的紅色還有效時，區台比較新的藍色不會蓋掉它；
+    同一個台的降級照舊蓋掉。幾個台都有時列顏色最嚴重的。"""
+    blue = parse(ROAD_SNOW_BLUE)
+    older = ROAD_SNOW_BLUE.replace(
+        "2026-12-05T10:45:25+08:00</sent>", "2026-12-04T10:45:25+08:00</sent>"
+    )
+    city_red = replace(
+        parse(older.replace("蓝色", "红色").replace("blue", "red")),
+        areas=(*blue.areas, "220100000000"),
+    )
+    assert city_red.kind == "cma_road_icing_red"
+    assert kinds([city_red, blue], ap["CGQ"]) == ["cma_road_icing_red"]
+    district_yellow = parse(older.replace("蓝色", "黄色").replace("blue", "yellow"))
+    assert kinds([city_red, district_yellow], ap["CGQ"]) == ["cma_road_icing_red"]
+    assert kinds([district_yellow, blue], ap["CGQ"]) == []
+    newer_orange = replace(
+        parse(ROAD_SNOW_BLUE.replace("蓝色", "橙色").replace("blue", "orange")),
+        areas=("220113000000", "220100000001"),
+    )
+    assert kinds([district_yellow, newer_orange], ap["CGQ"]) == ["cma_road_icing_orange"]
 
 
 def test_cold_wave_yellow(ap):
