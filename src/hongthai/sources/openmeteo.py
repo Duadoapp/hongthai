@@ -107,6 +107,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import time
 from collections.abc import Callable
@@ -519,9 +520,12 @@ def _retry_after(headers: dict[str, str]) -> float | None:
     if v is None:
         return None
     try:
-        return max(0.0, float(v))
+        secs = float(v)
     except ValueError:
         pass
+    else:
+        # `inf`、`1e999`、`nan` 當看不懂（不然會睡無限久、`timing` 寫出不合法的 JSON）
+        return max(0.0, secs) if math.isfinite(secs) else None
     try:
         when = parsedate_to_datetime(v)
     except (TypeError, ValueError):

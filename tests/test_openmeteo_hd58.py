@@ -459,3 +459,13 @@ def test_runs_untouched_without_previous(ws, monkeypatch, airports):
     assert "reusedFrom" not in out["sources"]["openmeteo"]
     by, _ = _models(out)
     assert by["wn2-ens"]["p49Kt"] is None and out["runs"]["wn2-ens"] is None
+
+
+@pytest.mark.parametrize("value", ["inf", "1e999", "nan", "-inf"])
+def test_retry_after_not_finite_is_ignored(value):
+    assert openmeteo._retry_after({"Retry-After": value}) is None
+
+
+def test_retry_after_seconds():
+    assert openmeteo._retry_after({"retry-after": "7"}) == 7.0
+    assert openmeteo._retry_after({"Retry-After": "-3"}) == 0.0
