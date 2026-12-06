@@ -30,7 +30,11 @@
 - 中國：颱風 紅／橙／黃／藍 `cma_typhoon_<顏色>`、大風 紅／橙／黃 `cma_gale_<顏色>`（藍色不收）、
   暴雨 紅／橙 `cma_rainstorm_<顏色>`、大霧 紅／橙 `cma_fog_<顏色>`。種類看簡中 `info` 的
   `event`（台风、大风、暴雨、大雾）、顏色看簡中 headline（沒有簡中退回英文 `event` 與
-  headline）。**颱風的 `event` 這次沒有實例**（英文照 CMA 預警信號猜 `typhoon`）
+  headline）。**颱風的 `event` 這次沒有實例**（英文照 CMA 預警信號猜 `typhoon`）。
+  HD53（冬季中國北方機場）加冬天三種，都是紅／橙／黃（藍色不收，比照大風）：暴雪
+  `cma_blizzard_<顏色>`（`暴雪`／`Blizzard`）、道路結冰 `cma_road_icing_<顏色>`（`道路结冰`／
+  `Icy Road`；吉林、黑龍江發的是 `道路冰雪`／`Road ice and snow`，同一類、也有藍色）、寒潮
+  `cma_cold_wave_<顏色>`（`寒潮`／`cold wave`）。2026-12-05 SWIC 實測的事件名
 - 韓國：事件名是 `<種類> Advisory|Warning`，後面可能接 Change／Issue／Clear／Release
   （樣本 `StrongWind Advisory Change`），空白不算、大小寫不分。颱風警報／注意報
   `kma_typhoon_warning`／`_advisory`、強風警報／注意報 `kma_strong_wind_*`、豪雨警報
@@ -87,7 +91,17 @@ _NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
 LEVEL = "low"  # HD29：全部只列出
 
 # ---- 中國 ----
-CN_TYPES_ZH = {"台风": "typhoon", "大风": "gale", "暴雨": "rainstorm", "大雾": "fog"}
+CN_TYPES_ZH = {
+    "台风": "typhoon",
+    "大风": "gale",
+    "暴雨": "rainstorm",
+    "大雾": "fog",
+    # HD53：冬天三種（道路冰雪是吉林、黑龍江的叫法，和道路結冰同一類）
+    "暴雪": "blizzard",
+    "道路结冰": "road_icing",
+    "道路冰雪": "road_icing",
+    "寒潮": "cold_wave",
+}
 CN_TYPES_EN = {
     "typhoon": "typhoon",
     "gale": "gale",
@@ -95,6 +109,13 @@ CN_TYPES_EN = {
     "dense fog": "fog",
     "heavy fog": "fog",
     "fog": "fog",
+    # HD53（2026-12-05 SWIC 實測：Blizzard、Icy Road、Road ice and snow、cold wave）
+    "blizzard": "blizzard",
+    "snowstorm": "blizzard",
+    "icy road": "road_icing",
+    "road icing": "road_icing",
+    "road ice and snow": "road_icing",
+    "cold wave": "cold_wave",
 }
 CN_COLORS_ZH = {"红色": "red", "橙色": "orange", "黄色": "yellow", "蓝色": "blue"}
 CN_COLORS = {  # 種類 → 收的顏色
@@ -102,6 +123,10 @@ CN_COLORS = {  # 種類 → 收的顏色
     "gale": ("red", "orange", "yellow"),
     "rainstorm": ("red", "orange"),
     "fog": ("red", "orange"),
+    # HD53：冬天三種只列出、藍色不收（比照大風；暴雪藍色是 12 小時降雪 4 毫米，北方冬天常見）
+    "blizzard": ("red", "orange", "yellow"),
+    "road_icing": ("red", "orange", "yellow"),
+    "cold_wave": ("red", "orange", "yellow"),
 }
 _EN_COLOR = re.compile(r"\b(red|orange|yellow|blue)\b", re.I)
 _CN_NAMES = {  # 種類 → zh-TW／zh-HK、zh-CN、en（沒有簡中或英文 info 時的固定句型）
@@ -109,6 +134,9 @@ _CN_NAMES = {  # 種類 → zh-TW／zh-HK、zh-CN、en（沒有簡中或英文 i
     "gale": ("大風", "大风", "gale"),
     "rainstorm": ("暴雨", "暴雨", "rainstorm"),
     "fog": ("大霧", "大雾", "fog"),
+    "blizzard": ("暴雪", "暴雪", "blizzard"),
+    "road_icing": ("道路結冰", "道路结冰", "road icing"),
+    "cold_wave": ("寒潮", "寒潮", "cold wave"),
 }
 _COLOR_NAMES = {  # 顏色 → zh-TW／zh-HK、zh-CN
     "red": ("紅色", "红色"),
@@ -148,6 +176,9 @@ KINDS: dict[str, str] = {  # kind → 等級（HD29 全部 low）
     **{f"cma_gale_{c}": LEVEL for c in CN_COLORS["gale"]},
     **{f"cma_rainstorm_{c}": LEVEL for c in CN_COLORS["rainstorm"]},
     **{f"cma_fog_{c}": LEVEL for c in CN_COLORS["fog"]},
+    **{f"cma_blizzard_{c}": LEVEL for c in CN_COLORS["blizzard"]},  # HD53
+    **{f"cma_road_icing_{c}": LEVEL for c in CN_COLORS["road_icing"]},  # HD53
+    **{f"cma_cold_wave_{c}": LEVEL for c in CN_COLORS["cold_wave"]},  # HD53
     **dict.fromkeys(_KR_NAMES, LEVEL),
     **{f"pagasa_tcws_{n}": LEVEL for n in range(1, 6)},
     "pagasa_rainfall_red": LEVEL,
@@ -441,7 +472,7 @@ def to_hk(s: str) -> str:
 def text_for(alert: SwicAlert, airport: Airport) -> dict[str, str]:
     kind = alert.kind or ""
     if alert.source == "cma":
-        _, t, color = kind.split("_", 2)
+        t, color = kind.removeprefix("cma_").rsplit("_", 1)  # HD53：種類可能有底線（road_icing）
         tw, cn, en = _CN_NAMES[t]
         ctw, ccn = _COLOR_NAMES[color]
         zh = alert.headline_zh
@@ -474,20 +505,40 @@ def text_for(alert: SwicAlert, airport: Airport) -> dict[str, str]:
     }
 
 
+_CN_RANK = {"blue": 1, "yellow": 2, "orange": 3, "red": 4}
+
+
+def _cn_rank(alert: SwicAlert) -> int:
+    """中國氣象局預警顏色的嚴重程度（`cma_<種類>_<顏色>`）；別的來源一律 0（同一類只會有一則）。"""
+    if alert.source != "cma" or alert.kind is None:
+        return 0
+    return _CN_RANK.get(alert.kind.rsplit("_", 1)[-1], 0)
+
+
 def for_airport(alerts: list[SwicAlert], airport: Airport) -> list[SwicWarning]:
     """機場生效中的警報（只看 `warningSources` 有的 cma／kma／pagasa）；同一類取 `sent` 最新的，
-    最新的是解除就不列。"""
-    latest: dict[str, SwicAlert] = {}
+    最新的是解除就不列。
+
+    中國氣象局同一類可能有幾個發布台同時生效（市台與區縣台、機場跨兩個區）：降級、解除只蓋掉
+    **同一個發布台**（用 CAP 的地區代碼那組當發布台）較舊的那則，不會讓區台的藍色蓋掉市台還有效
+    的紅色（HD53 審查）；同一類幾個台都有時列顏色最嚴重的那則（同色取最新）。"""
+    latest: dict[tuple, SwicAlert] = {}
     for a in alerts:
         if a.source not in airport.warning_sources or not covers(a, airport):
             continue
-        old = latest.get(a.family)
+        key = (a.family, a.areas if a.source == "cma" else ())
+        old = latest.get(key)
         if old is None or (a.issued_at or "") > (old.issued_at or ""):
-            latest[a.family] = a
-    out = []
+            latest[key] = a
+    best: dict[str, SwicAlert] = {}
     for a in latest.values():
         if a.kind is None:
             continue
+        old = best.get(a.family)
+        if old is None or (_cn_rank(a), a.issued_at or "") > (_cn_rank(old), old.issued_at or ""):
+            best[a.family] = a
+    out = []
+    for a in best.values():
         detail = a.headline_zh or a.headline_en
         out.append(
             SwicWarning(

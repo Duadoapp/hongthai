@@ -38,11 +38,23 @@ from hongthai.sources import (
 from hongthai.sources.gfs import GfsData, GustPoint
 
 # 地區與機場的顯示順序（H9；HD3 加越南、菲律賓、關島・帛琉；Duado spec 第 16 節；
-# HD52 加北海道・東北・北陸（新千歲、仙台從日本搬過來）與韓國大邱、清州）
+# HD52 加北海道・東北・北陸（新千歲、仙台從日本搬過來）與韓國大邱、清州；HD53 加華北・東北）
 REGIONS = {
     "taiwan": ["RCTP", "RCSS", "RCKH", "RCMQ", "RCNN", "RCYU", "RCFN", "RCQC", "RCBS", "RCFG"],
     "east-china": ["ZSPD", "ZSSS", "ZSHC", "ZSNB", "ZSWZ", "ZSFZ", "ZSAM", "ZSQZ"],
     "south-china-hkmo": ["ZGOW", "ZGSZ", "ZGGG", "VHHH", "VMMC", "ZGSD", "ZJHK", "ZJSY"],
+    "north-china": [
+        "ZYHB",
+        "ZYCC",
+        "ZYBS",
+        "ZYTX",
+        "ZBAA",
+        "ZBAD",
+        "ZBTJ",
+        "ZYTL",
+        "ZSYT",
+        "ZSQD",
+    ],
     "okinawa": ["ROAH", "ROIG", "ROMY"],
     "japan": ["RJFK", "RJFF", "RJBB", "RJGG", "RJTT", "RJAA"],
     "japan-north": [
@@ -165,9 +177,10 @@ def sample_jma(airports):
     )
 
 
-# HD29：經 WMO SWIC 的 21 個機場（中國大陸 14、韓國 4、菲律賓 3）
+# HD29：經 WMO SWIC 的機場（中國大陸 14、韓國 4、菲律賓 3；HD52 韓國 6、HD53 中國大陸 24，共 33 個）
 SWIC_ICAOS = (
     {i for i in REGIONS["east-china"] + REGIONS["south-china-hkmo"] if i[:2] in ("ZS", "ZG", "ZJ")}
+    | set(REGIONS["north-china"])
     | set(REGIONS["korea"])
     | set(REGIONS["philippines"])
 )
@@ -443,11 +456,11 @@ def test_ai_shape(latest):
                 assert light["error"] in errors or light["error"].startswith("http_")
         both_error = all(ai[k]["status"] == "error" for k in ("claude", "gemini"))
         assert (ai["evaluatedAt"] is None) == both_error
-    # 樣本的 GFS 陣風每個機場都 40 節（中）→ 63 個都符合，前 20 個被選、其他 run_cap；
+    # 樣本的 GFS 陣風每個機場都 40 節（中）→ 73 個都符合（HD53），前 20 個被選、其他 run_cap；
     # HD52 起每日上限 10 次：前 10 個評、第 11–20 個 daily_cap（skipped 的結構在 test_ai.py 測）
     assert statuses == {"ok", "error"}
     errs = [a["ai"]["claude"].get("error") for a in latest["airports"]]
-    assert errs.count(None) == 10 and errs.count("daily_cap") == 10 and errs.count("run_cap") == 43
+    assert errs.count(None) == 10 and errs.count("daily_cap") == 10 and errs.count("run_cap") == 53
     # 樣本：香港 8 號信號（高）→ 被評；Claude 成功、Gemini 格式不對
     vhhh = next(a for a in latest["airports"] if a["icao"] == "VHHH")["ai"]
     assert vhhh["evaluatedAt"] == "2026-10-18T08:10:00Z"
@@ -667,17 +680,26 @@ def test_airports_thresholds_in_knots(airports, tmp_path):
 
 
 def test_airports_json_structure():
-    """`airports.json`（H9、HD3、HD52）：63 個機場、十個地區，順序和 Duado spec 第 16 節一致。"""
+    """`airports.json`（H9、HD3、HD52、HD53）：73 個機場、十一個地區，順序和 Duado spec
+    第 16 節一致。"""
     raw = json.loads((ROOT / "airports.json").read_text("utf-8"))
     assert [r["id"] for r in raw["regions"]] == list(REGIONS)
     assert all(set(r["name"]) == LANGS for r in raw["regions"])
     aps = raw["airports"]
-    assert len(raw["regions"]) == 10
-    assert len(aps) == 63 and [a["icao"] for a in aps] == ICAOS
-    assert len({a["icao"] for a in aps}) == 63 and len({a["iata"] for a in aps}) == 63
+    assert len(raw["regions"]) == 11
+    assert len(aps) == 73 and [a["icao"] for a in aps] == ICAOS
+    assert len({a["icao"] for a in aps}) == 73 and len({a["iata"] for a in aps}) == 73
     by_region = {r: [a["icao"] for a in aps if a["region"] == r] for r in REGIONS}
     assert len(by_region["japan"]) == 6 and len(by_region["japan-north"]) == 12
     assert {"RJCC", "RJSS"} <= set(by_region["japan-north"]) and len(by_region["korea"]) == 6
+    assert len(by_region["north-china"]) == 10  # HD53
+    north = next(r for r in raw["regions"] if r["id"] == "north-china")["name"]
+    assert north == {
+        "zh-TW": "華北・東北",
+        "zh-HK": "華北・東北",
+        "zh-CN": "华北・东北",
+        "en": "North & Northeast China",
+    }
     for a in aps:
         assert a["icao"] in REGIONS[a["region"]]
         assert re.fullmatch(r"[A-Z]{4}", a["icao"]) and re.fullmatch(r"[A-Z]{3}", a["iata"])
@@ -698,7 +720,7 @@ def test_airports_json_structure():
             else ["jma"]
             if a["region"] in ("okinawa", "japan", "japan-north")
             else ["cma"]
-            if a["icao"].startswith(("ZS", "ZG", "ZJ"))
+            if a["icao"].startswith(("ZS", "ZG", "ZJ", "ZY", "ZB"))
             else ["kma"]
             if a["region"] == "korea"
             else ["pagasa"]
@@ -753,6 +775,18 @@ def test_airports_json_structure():
         "ZGSD": ["440404"],
         "ZJHK": ["460108"],
         "ZJSY": ["460204"],
+        # HD53（2026-12-05 用 SWIC 實際發布台的代碼核對過：九台 220113、撫松 220621、蓬萊 370614、
+        # 膠州 370281）；首都跨順義、朝陽（首都機場街道），大興跨北京大興區與河北廊坊廣陽區
+        "ZYHB": ["230102"],
+        "ZYCC": ["220113"],
+        "ZYBS": ["220621"],
+        "ZYTX": ["210112"],
+        "ZBAA": ["110113", "110105"],
+        "ZBAD": ["110115", "131003"],
+        "ZBTJ": ["120110"],
+        "ZYTL": ["210211"],
+        "ZSYT": ["370614"],
+        "ZSQD": ["370281"],
     }
     assert {a["icao"]: a["psgcAreas"] for a in aps if a.get("psgcAreas")} == {
         "RPLL": ["137600000", "137604000", "137605000", "130000000"],
@@ -761,9 +795,13 @@ def test_airports_json_structure():
     }
     aip = [a["icao"] for a in aps if a["runwaySource"] == "aip"]
     assert sorted(aip) == ["RCKH", "RCSS", "RCTP", "VHHH", "VMMC"]
-    assert [a["icao"] for a in aps if a["runwaySource"] == "computed"] == ["ROIG"]
-    roig = next(a for a in aps if a["icao"] == "ROIG")
-    assert roig["runways"] == [{"id": "04/22", "headings": [35.7, 215.7]}]
+    # HD53：長白山、煙台蓬萊 OurAirports 沒有方位也沒有跑道頭座標，和石垣一樣用 OpenStreetMap 兩端算
+    computed = [a["icao"] for a in aps if a["runwaySource"] == "computed"]
+    assert computed == ["ZYBS", "ZSYT", "ROIG"]
+    rw = {a["icao"]: a["runways"] for a in aps if a["icao"] in computed}
+    assert rw["ROIG"] == [{"id": "04/22", "headings": [35.7, 215.7]}]
+    assert rw["ZYBS"] == [{"id": "01/19", "headings": [5.0, 185.0]}]
+    assert rw["ZSYT"] == [{"id": "05/23", "headings": [42.2, 222.2]}]
 
 
 def _write_airports(tmp_path, raw):
@@ -827,6 +865,7 @@ def test_swic_warnings_in_output(latest):
     for icao in SWIC_ICAOS:
         assert by[icao]["official"]["warnings"] is True
     want = {"ZS": ["cma"], "ZG": ["cma"], "ZJ": ["cma"], "RK": ["kma"], "RP": ["pagasa"]}
+    want |= {"ZY": ["cma"], "ZB": ["cma"]}  # HD53
     assert all(by[i]["warningSources"] == want[i[:2]] for i in SWIC_ICAOS)
     assert all(by[i]["warningSources"] == [] for i in REGIONS["vietnam"] + ["PTRO"])
     wnz = by["ZSWZ"]
@@ -1821,7 +1860,7 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
     assert set(ap_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "files", "mismatches"),
     }
-    assert (ap_line["ok"], ap_line["error"], ap_line["files"]) == (True, None, 63)
+    assert (ap_line["ok"], ap_line["error"], ap_line["files"]) == (True, None, 73)
     ai_line = lines[19]  # HD34 在 jma 後面多 cwaTyphoon、jmaTyphoon；HD15b 在 tdx 後面多 wn3
     assert set(ai_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "calls"),
@@ -1902,7 +1941,7 @@ def test_build_ai_no_api_key(workspace, monkeypatch, airports):
     # 戰績檔與每日次數在 data 分支，不在 Pages
     hist = workspace / "data" / "history" / "ai"
     assert sorted(p.name for p in hist.iterdir()) == ["2026-10-18.json", "calls-2026-10-18.json"]
-    assert len(json.loads((hist / "2026-10-18.json").read_text("utf-8"))) == 63
+    assert len(json.loads((hist / "2026-10-18.json").read_text("utf-8"))) == 73
     assert not (workspace / "public" / "history" / "ai").exists()
 
 
@@ -2383,7 +2422,7 @@ def test_gust_factor_files_and_models_keys(workspace, monkeypatch, airports):
     assert doc["generatedAt"] == "2026-10-18T08:10:00Z"
     assert doc["source"] == "ifs"
     assert doc["window"] == {"from": "2026-09-18T08:10:00Z", "to": "2026-10-18T08:10:00Z"}
-    n = 63 * 20
+    n = 73 * 20
     # HD19：G 只看 IFS（1.5），GFS 的 1.7 照存、只算 `nGfs`
     assert doc["all"] == doc["run"] == {"g": 1.5, "n": n, "nIfs": n, "nGfs": n}
     assert set(doc["airports"]) == set(ICAOS)

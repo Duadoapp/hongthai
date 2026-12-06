@@ -211,7 +211,9 @@ RAIN_WARNING_KINDS = frozenset(
 )
 # 算 `fog` 的警報種類（HD13；HD29 加中國氣象局大霧，只列出）
 FOG_WARNING_KINDS = frozenset({"cwa_dense_fog", "cma_fog_red", "cma_fog_orange"})
-# 算 `snow` 的警報種類（HD9；HD16 加暴風雪特別警報；HD29 加韓國氣象廳大雪警報，只列出）
+# 算 `snow` 的警報種類（HD9；HD16 加暴風雪特別警報；HD29 加韓國氣象廳大雪警報，只列出；HD53 加
+# 中國氣象局暴雪、道路結冰，只列出）。寒潮（HD53 `cma_cold_wave_<顏色>`）的標準含大風，
+# 照預設算 `wind`
 SNOW_WARNING_KINDS = frozenset(
     {
         "jma_heavy_snow",
@@ -219,6 +221,7 @@ SNOW_WARNING_KINDS = frozenset(
         "jma_snowstorm",
         "jma_snowstorm_emergency",
         "kma_heavy_snow_warning",
+        *(f"cma_{t}_{c}" for t in ("blizzard", "road_icing") for c in ("red", "orange", "yellow")),
     }
 )
 SNOWY_PTYPES = frozenset({"snow", "wet_snow", "rain_snow"})
@@ -255,7 +258,8 @@ class ActiveWarning:
     # HD27（只列出，low）：jma_storm／jma_storm_emergency／jma_heavy_rain／jma_heavy_rain_danger／
     # jma_heavy_rain_emergency／cwa_strong_wind
     # HD29（只列出，low，`sources/swic.py` 的 `KINDS`）：cma_typhoon_<顏色>／cma_gale_<顏色>／
-    # cma_rainstorm_<顏色>／cma_fog_<顏色>／kma_typhoon_warning／kma_typhoon_advisory／
+    # cma_rainstorm_<顏色>／cma_fog_<顏色>（HD53 加 cma_blizzard_／cma_road_icing_／cma_cold_wave_
+    # <顏色>）／kma_typhoon_warning／kma_typhoon_advisory／
     # kma_strong_wind_warning／kma_strong_wind_advisory／kma_heavy_rain_warning／
     # kma_heavy_snow_warning／pagasa_tcws_<1–5>／pagasa_rainfall_red
     kind: str

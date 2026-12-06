@@ -3,6 +3,7 @@
     {"id": "taiwan", "name": {"zh-TW": "台灣", "zh-HK": "台灣", "zh-CN": "台湾", "en": "Taiwan"}},
     {"id": "east-china", "name": {"zh-TW": "華東", "zh-HK": "華東", "zh-CN": "华东", "en": "East China"}},
     {"id": "south-china-hkmo", "name": {"zh-TW": "華南・港澳", "zh-HK": "華南・港澳", "zh-CN": "华南・港澳", "en": "South China, Hong Kong & Macau"}},
+    {"id": "north-china", "name": {"zh-TW": "華北・東北", "zh-HK": "華北・東北", "zh-CN": "华北・东北", "en": "North & Northeast China"}},
     {"id": "okinawa", "name": {"zh-TW": "沖繩", "zh-HK": "沖繩", "zh-CN": "冲绳", "en": "Okinawa"}},
     {"id": "japan", "name": {"zh-TW": "日本", "zh-HK": "日本", "zh-CN": "日本", "en": "Japan"}},
     {"id": "japan-north", "name": {"zh-TW": "北海道・東北・北陸", "zh-HK": "北海道・東北・北陸", "zh-CN": "北海道・东北・北陆", "en": "Hokkaido, Tohoku & Hokuriku"}},
@@ -400,6 +401,157 @@
       "cmaAreas": ["460204"],
       "runways": [
         {"id": "08/26", "headings": [82.2, 262.2]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZYHB",
+      "iata": "HRB",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "哈爾濱", "zh-HK": "哈爾濱", "zh-CN": "哈尔滨", "en": "Harbin"},
+      "lat": 45.6234,
+      "lon": 126.25,
+      "warningSources": ["cma"],
+      "cmaAreas": ["230102"],
+      "runways": [
+        {"id": "05L/23R、05R/23L", "headings": [39.3, 219.3]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZYCC",
+      "iata": "CGQ",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "長春", "zh-HK": "長春", "zh-CN": "长春", "en": "Changchun"},
+      "lat": 43.9962,
+      "lon": 125.685,
+      "warningSources": ["cma"],
+      "cmaAreas": ["220113"],
+      "runways": [
+        {"id": "06/24", "headings": [48.8, 228.8]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZYBS",
+      "iata": "NBS",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "長白山", "zh-HK": "長白山", "zh-CN": "长白山", "en": "Changbaishan"},
+      "lat": 42.0669,
+      "lon": 127.6022,
+      "warningSources": ["cma"],
+      "cmaAreas": ["220621"],
+      "runways": [
+        {"id": "01/19", "headings": [5.0, 185.0]}
+      ],
+      "runwaySource": "computed"
+    },
+    {
+      "icao": "ZYTX",
+      "iata": "SHE",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "瀋陽", "zh-HK": "瀋陽", "zh-CN": "沈阳", "en": "Shenyang"},
+      "lat": 41.6398,
+      "lon": 123.4837,
+      "warningSources": ["cma"],
+      "cmaAreas": ["210112"],
+      "runways": [
+        {"id": "06/24", "headings": [49, 229]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZBAA",
+      "iata": "PEK",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "北京首都", "zh-HK": "北京首都", "zh-CN": "北京首都", "en": "Beijing Capital"},
+      "lat": 40.0773,
+      "lon": 116.5967,
+      "warningSources": ["cma"],
+      "cmaAreas": ["110113", "110105"],
+      "runways": [
+        {"id": "01/19、18L/36R、18R/36L", "headings": [173, 353]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZBAD",
+      "iata": "PKX",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "北京大興", "zh-HK": "北京大興", "zh-CN": "北京大兴", "en": "Beijing Daxing"},
+      "lat": 39.5013,
+      "lon": 116.414,
+      "warningSources": ["cma"],
+      "cmaAreas": ["110115", "131003"],
+      "runways": [
+        {"id": "01L/19R、17L/35R、17R/35L", "headings": [173, 353]},
+        {"id": "11L/29R", "headings": [103, 283]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZBTJ",
+      "iata": "TSN",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "天津", "zh-HK": "天津", "zh-CN": "天津", "en": "Tianjin"},
+      "lat": 39.1244,
+      "lon": 117.346,
+      "warningSources": ["cma"],
+      "cmaAreas": ["120110"],
+      "runways": [
+        {"id": "16L/34R、16R/34L", "headings": [155, 335]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZYTL",
+      "iata": "DLC",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "大連", "zh-HK": "大連", "zh-CN": "大连", "en": "Dalian"},
+      "lat": 38.9657,
+      "lon": 121.5385,
+      "warningSources": ["cma"],
+      "cmaAreas": ["210211"],
+      "runways": [
+        {"id": "10/28", "headings": [95.6, 275.6]}
+      ],
+      "runwaySource": "ourairports"
+    },
+    {
+      "icao": "ZSYT",
+      "iata": "YNT",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "煙台", "zh-HK": "煙台", "zh-CN": "烟台", "en": "Yantai"},
+      "lat": 37.6597,
+      "lon": 120.9781,
+      "warningSources": ["cma"],
+      "cmaAreas": ["370614"],
+      "runways": [
+        {"id": "05/23", "headings": [42.2, 222.2]}
+      ],
+      "runwaySource": "computed"
+    },
+    {
+      "icao": "ZSQD",
+      "iata": "TAO",
+      "tz": "Asia/Shanghai",
+      "region": "north-china",
+      "name": {"zh-TW": "青島", "zh-HK": "青島", "zh-CN": "青岛", "en": "Qingdao"},
+      "lat": 36.362,
+      "lon": 120.0882,
+      "warningSources": ["cma"],
+      "cmaAreas": ["370281"],
+      "runways": [
+        {"id": "16/34、17/35", "headings": [162.4, 342.4]}
       ],
       "runwaySource": "ourairports"
     },

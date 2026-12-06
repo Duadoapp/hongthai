@@ -6,8 +6,8 @@
 
 ## 這個 repo 做什麼
 
-用公開氣象資料，每天四次算 **63 個機場、十個地區**（台灣 10、華東 8、華南・港澳 8、沖繩 3、日本 6、
-北海道・東北・北陸 12、韓國 6、越南 5、菲律賓 3、關島・帛琉 2；H9 起 41 個、HD3 起 51 個、HD52 起 63 個，名單見
+用公開氣象資料，每天四次算 **73 個機場、十一個地區**（台灣 10、華東 8、華南・港澳 8、華北・東北 10、沖繩 3、日本 6、
+北海道・東北・北陸 12、韓國 6、越南 5、菲律賓 3、關島・帛琉 2；H9 起 41 個、HD3 起 51 個、HD52 起 63 個、HD53 起 73 個，名單見
 README「機場」）未來 120 小時、
 每 6 小時一格的**強風停飛風險**（低／中／高），
 輸出一份 `latest.json` 發布在 GitHub Pages：<https://duadoapp.github.io/hongthai/latest.json>。
@@ -513,6 +513,12 @@ README「機場」）未來 120 小時、
   大邱、清州 `["kma"]`，`official.warnings` 都是 `true`）；**沒有新的 `warnings[].kind`**；`typhoons.json` 的 `bounds`
   北界 47.8 → 50.5（網頁 HW15 用同一組）；`sources.openmeteo` 等過每分鐘上限時多 `waitedS`（秒，網頁不用顯示）；
   AI 燈 `error: "daily_cap"` 會比以前常見（每日上限 160 → 10）
+- HD53（冬季北方機場第二批，73 個機場）給網頁的（只加值，`schema` 維持 `1`）：`regions` 多 `north-china`
+  （華北・東北／华北・东北／North & Northeast China），接在 `south-china-hkmo` 之後、`okinawa` 之前；`airports[]` 變 73 個
+  （十個都是 `warningSources: ["cma"]`、`official.warnings: true`；長白山、煙台沒有 TAF 也沒有 METAR）；
+  `warnings[].kind` 多 `cma_blizzard_<red|orange|yellow>`、`cma_road_icing_<red|orange|yellow>`、
+  `cma_cold_wave_<red|orange|yellow>`（暴雪、道路結冰、寒潮，`level` 都是 `low`，要四語名稱）；
+  `typhoons.json` 的 `bounds` 北界 50.5 → 50.7；`north-china` 有 WN3（不在排除地區）
 
 - HD8（第五階段天氣種類）加的欄位：`slots[].causes`、`slots[].official.wx`、`slots[].model.ec`／`gfs` 的雨量、降水型態、
   能見度、三類等級，`warnings[].kind` 的 `rainstorm_black`／`rainstorm_red`／`thunderstorm`／`cwa_heavy_rain`，
@@ -565,7 +571,7 @@ README「機場」）未來 120 小時、
 2. `ci`（`.github/workflows/ci.yml`）：ruff check、ruff format --check、pytest；全部不連網（用 `tests/fixtures/`）
 3. 主對話審 PR → 回 Shawn「可以合併」→ Shawn 合併（或開 auto-merge）
 4. `build`（`.github/workflows/build.yml`）排程每天 UTC 01:05、08:25、13:05、20:25 跑
-   `python -m hongthai.build`，結果推 `data` 分支、發布 GitHub Pages；`publish()` 之後畫 63 張分享預覽圖
+   `python -m hongthai.build`，結果推 `data` 分支、發布 GitHub Pages；`publish()` 之後畫 73 張分享預覽圖
    `public/og/<iata>.png`（HD1，只在 Pages、不進 `data` 分支；畫不出來只 log，`history/timing/` 有 `og` 那行）。
    寫檔前跑 AI 對決（HD5，`history/timing/` 有 `ai` 那行，`calls` 是兩個模型的呼叫次數）
 5. 改了來源或格式的 PR，合併後請 Shawn 到 **Actions → build → Run workflow** 手動跑一次，
@@ -580,9 +586,9 @@ Settings → Secrets and variables → Actions 新增 `CWA_API_KEY`（氣象署�
 | --- | --- | --- |
 | ECMWF 開放資料（經 AWS／Google 鏡像） | HRES 10 米陣風與 10 米風（側風的風向）、系集陣風機率；HD8 起 HRES 總降水、降水型態、2 米溫度與系集 24 小時雨量機率 | CC BY 4.0（要標示 © ECMWF） |
 | NOAA GFS（AWS 開放資料鏡像 `noaa-gfs-bdp-pds`，NOMADS 備援；H10） | 地面陣風、10 米風；HD8 起 6 小時降水、類別降水、地面能見度 | 美國政府公有領域 |
-| AviationWeather.gov Data API | 63 個機場的 TAF、METAR（一個請求帶全部；8 個沒有 TAF，見 README「機場」；HD3 的十個都有、HD52 的稚內沒有） | 美國政府公有領域 |
-| OurAirports（`airports.csv`、`runways.csv`；H9、HD3、HD52） | 新增 58 個機場的座標與跑道真北方位 | 公有領域（Unlicense） |
-| OpenStreetMap（跑道 way 114511749；HD3） | 石垣跑道兩端座標（算真北方位） | ODbL，© OpenStreetMap contributors |
+| AviationWeather.gov Data API | 73 個機場的 TAF、METAR（一個請求帶全部；10 個沒有 TAF，見 README「機場」；HD3 的十個都有、HD52 的稚內沒有、HD53 的長白山與煙台 TAF、METAR 都沒有） | 美國政府公有領域 |
+| OurAirports（`airports.csv`、`runways.csv`；H9、HD3、HD52、HD53） | 新增 68 個機場的座標與跑道真北方位（長白山、煙台的跑道方位用 OpenStreetMap 算） | 公有領域（Unlicense） |
+| OpenStreetMap（跑道 way 114511749；HD3。HD53 加 way 183942900、395921775） | 石垣、長白山、煙台跑道兩端座標（算真北方位） | ODbL，© OpenStreetMap contributors |
 | 美國國家氣象局 api.weather.gov（`/alerts/active?zone=GUZ001`；HD3） | 颱風／熱帶風暴警報與守視（關島）。帛琉查過不接，見下面 | 美國政府公有領域 |
 | 中央氣象署開放資料（`W-C0034-001`；HD8 起加 `W-C0033-001`；HD13 起加 `O-A0003-001`） | 颱風警報（台灣十個機場，每個機場一組警戒區關鍵字）；天氣特報（大豪雨、超大豪雨、濃霧）；金門、馬祖局屬站觀測（當 METAR） | 政府資料開放授權條款；要授權碼 |
 | 香港天文台開放數據（warnsum） | 熱帶氣旋信號（香港）；HD8 起加暴雨警告信號、雷暴警告 | data.gov.hk 使用條款 |

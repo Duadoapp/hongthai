@@ -148,6 +148,17 @@ HD34d（颱風名稱表自動更新）：三個機關的官方名單頁，2026-1
   `table#typhoonNameTable`（含每格隱藏的 `div.meaning`，81 KB）
 - 解析合併後和 repo 的 `typhoon_names.json` 的 140 筆完全一樣
 
+HD53（中國北方機場、冬天三種中國氣象局預警）：`swic_cn_winter/`，2026-12-05 23Z 前後從 WMO SWIC 原樣抓的
+（`tests/test_sources_hd53.py`）：
+- CAP 原文（`https://severeweather.wmo.int/v2/cap-alerts/<url>`，每則 2–4 KB）：`blizzard-kangbao-yellow.xml`
+  （河北康保縣暴雪黃色，`Blizzard`／`暴雪`）、`icy-road-youyu-yellow.xml`（山西右玉縣道路結冰黃色，`Icy Road`／
+  `道路结冰`，沒有 `expires`）、`road-ice-snow-jiutai-blue.xml`（長春九台區道路冰雪藍色，`Road ice and snow`／
+  `道路冰雪`，長春機場所在）、`road-ice-snow-baishan-yellow.xml`（白山市台道路冰雪黃色，只發渾江區 220602）、
+  `cold-wave-qilian-yellow.xml`（青海祁連縣寒潮黃色，`cold wave`／`寒潮`）、`gale-penglai-yellow.xml`（煙台蓬萊區
+  大風黃色，煙台機場所在，`msgType` `Update`）
+- `wmo_all-north-china.json`：同一時間 `json/wmo_all.json` 裡發布台在新機場的地市（前 4 碼）或省台的 37 則
+  （15 KB，`itemCount`、`lastUpdated` 照原檔）
+
 HD57（發布 job 的允許清單）：
 - `hd57_data_commits.json`：`data` 分支 13 個真實 commit 的變更清單（每筆只有舊模式、新模式、狀態、路徑，沒有內容；
   `git diff-tree -r --root --raw -z --no-renames <commit>`）。三支流程各幾種：`data`（一般的一報、事件期間含
