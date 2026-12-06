@@ -1239,6 +1239,7 @@ def test_full_build_from_fixtures(workspace, monkeypatch, airports):
         "seconds": out["sources"]["openmeteo"]["seconds"],
         "bytes": 2_300_000,
         "calls": 397.8,
+        "parts": {"forecast": True, "ensemble": True},  # HD58
     }
     assert (out["runs"]["icon"], out["runs"]["jma"], out["runs"]["wn2-ens"]) == (
         "2026-10-18T00:00:00Z",
@@ -1791,8 +1792,17 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
     for line in lines[3:5]:  # HD14：aifs、aigfs 也記 mirror
         assert set(line) == {"run", "source", "ok", "error", "seconds", "bytes", "mirror"}
     om_line = lines[5]  # HD16：openmeteo 記加權呼叫次數（失敗是 null）
-    assert set(om_line) == {"run", "source", "ok", "error", "seconds", "bytes", "calls"}
+    assert set(om_line) == {
+        *("run", "source", "ok", "error", "seconds", "bytes", "calls"),
+        *("parts", "attempts", "limit"),  # HD58
+    }
     assert (om_line["ok"], om_line["calls"]) == (False, None)
+    # 假的 fetch 一個請求也沒送（`attempts` 是 `openmeteo.fetch` 記的）
+    assert (om_line["parts"], om_line["attempts"], om_line["limit"]) == (
+        {"forecast": False, "ensemble": False},
+        None,
+        None,
+    )
     assert [(r["source"], r["ok"]) for r in lines[12:14]] == [
         ("cwaTyphoon", True),
         ("jmaTyphoon", True),
@@ -2517,40 +2527,6 @@ def test_openmeteo_failure_drops_three_votes(airports):
             assert s["model"]["vote"]["total"] <= 5
             # 前五筆和有 Open-Meteo 時一模一樣
             assert es[:5] == t["model"]["models"][:5]
-
-
-def test_openmeteo_not_reused(workspace, monkeypatch, airports):
-    """Open-Meteo 失敗不沿用：上一份有 ICON、WN2 的數字，這一報那三筆照樣是 null、沒有
-    `reusedFrom`。ECMWF 沿用時（`_rescore` 重組 `models[]`）也不會把舊的抄回來。"""
-    _, gf, *_ = sample_inputs(airports)
-    prev = _prev(
-        "2026-10-18T02:10:00Z",
-        {
-            "ecmwf": "2026-10-18T00:00:00Z",
-            "ecmwfEns": None,
-            "gfs": None,
-            "icon": "2026-10-18T00:00:00Z",
-        },
-        ec={"hresGustKt": 50.0, "crosswindKt": 12.5},
-    )
-    prev["sources"] = {"ecmwf": {"ok": True}, "openmeteo": {"ok": True}}
-    prev["airports"][0]["slots"][0]["model"]["models"] = [
-        _entry("icon", "2026-10-18T00:00:00Z", gustKt=60.0),
-        {**_entry("wn2-ens", None, gustKt=55.0), "p49Kt": 0.9, "windKt": 39.0},
-    ]
-    _write_hist(workspace, prev, ok={"ecmwf": True, "openmeteo": True})
-    _write_prev(workspace, prev)
-    _fail_all_but(monkeypatch, gfs=lambda *a, **k: gf)
-    assert build.main([]) == 0
-    out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
-    assert out["sources"]["ecmwf"]["reusedFrom"] == "2026-10-18T02:10:00Z"
-    src = out["sources"]["openmeteo"]
-    assert src["ok"] is False and "reusedFrom" not in src
-    assert out["runs"]["icon"] is None
-    by = {e["id"]: e for e in _airport(out, "VHHH")["slots"][0]["model"]["models"]}
-    assert by["ifs"]["gustKt"] == 50.0  # ECMWF 照沿用
-    for i in ("icon", "jma", "wn2-ens"):
-        assert by[i]["gustKt"] is None and by[i]["level"] is None and by[i]["p49Kt"] is None
 
 
 def test_rescore_keeps_this_runs_openmeteo_entries(airports):

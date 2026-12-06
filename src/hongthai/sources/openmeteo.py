@@ -16,8 +16,9 @@ Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款�
   時間點），**只要 `wind_speed_10m`**（WN2 只投風的高、不算側風、不投雨，提示詞列的風向、雨量
   用不到，而且會讓這個請求超過每分鐘上限，見下面），64 個成員：成員 0 是不帶後綴的
   `wind_speed_10m`，其他是 `wind_speed_10m_member01`…`63`
-- 不用金鑰；`User-Agent` 是 HongThai 與 repo 網址（`sources.USER_AGENT`）；逾時 60 秒、**不重試**：
-  失敗就是這一報沒有這三票（`build.py` 不沿用舊資料，見 README）。用同一個 `requests.Session`
+- 不用金鑰；`User-Agent` 是 HongThai 與 repo 網址（`sources.USER_AGENT`）；逾時 60 秒、只有 429
+  才可能重試一次（HD58，見下面）；兩個請求各自成功、各自失敗，失敗的那一半由 `build.py` 沿用上一報
+  （HD58，見 README）。用同一個 `requests.Session`
   （兩個主機各一條連線，metadata 和資料共用）：雲端開發機 2026-10-20 連 Open-Meteo 時 TLS 建立偶爾
   逾時或被斷（4 次裡 2 次），少握手一次是一次
 
@@ -65,6 +66,23 @@ HD52（63 個機場，2026-12-05）：預報 3.5 × 63 ＝ 220.5、系集 6.4 ×
 預報 255.5＋系集 467.2 ＝ 722.7（一樣要等），一天 4 × 722.7＋遠期 467.2 ＝ 約 3,358；
 單一請求最大的是系集 467.2，還在 600 以內（要到約 94 個機場才要把座標分批）
 
+HD58（429 的診斷與部分成功，2026-12-06）：63 個機場之後 3 報有 2 報第一個請求就 429，R3 推測是
+GitHub runner 共用出口 IP 的每日額度被別人用掉（回應 86 bytes，和 Open-Meteo 原始碼「Daily API
+request limit exceeded」的 JSON 一樣長），但當時沒記 `reason`：
+- 每次資料請求（含成功的）在 log 印一行：端點、第幾次、估的加權、HTTP 狀態、429 回應 JSON 的
+  `reason`、額度相關的標頭（`Retry-After`、`X-RateLimit-*`、`RateLimit-*`，有回傳才印；`_attempt`）。
+  公開的紀錄（`attempts`，`build.Timing` 的 `openmeteo` 那行）只放固定代碼：`reason` 歸成
+  `minutely`／`hourly`／`daily`／`monthly`／`concurrent`／`unknown`（`limit_code`），不放回應原文
+- 重試（`_retry_wait`）：每日、每小時、每月額度不重試（等了也沒用）；每分鐘、同時連線過多、讀不出
+  `reason` 照 #202 等一下再試一次：有 `Retry-After` 就照它等，沒有就等 `RETRY_429_WAIT_S`。一次
+  `fetch` 只重試一次；等完加上 `RETRY_RESERVE_S` 會超過來源的預算（`budget_s`）就不重試——
+  `Retry-After` 超過預算時也是放棄，不改等 62 秒（伺服器說了那之前不收，62 秒後再送也是 429，
+  還會吃掉另一半的時間）。重試前照 `Throttle.wait` 登記（#202 的重試沒登記，重試成功後系集可能
+  馬上接著送、兩個加起來超過每分鐘 600）
+- 預報、系集各自成功、各自失敗（`forecast_error`／`ensemble_error`）：兩個都失敗才丟
+  `OpenMeteoError`（`code` 是預報的；`fields` 帶 `parts`）。系集前要等 `Throttle` 等到超過預算時
+  不送（`budget`）、metadata 也一樣（`skipped`），免得整個來源被預算砍掉、連已經拿到的那一半都丟了
+
 起報時間：資料的回應裡沒有。Open-Meteo 有 metadata API（`META_URLS`，文件「Model Updates」頁），
 `last_run_initialisation_time` 是最近一報的起報時間（Unix 秒）。兩個資料請求**之後**才問（每個
 模式一個約 600 bytes 的小請求、不算呼叫次數、逾時 5 秒，最多多花 15 秒，不會把 90 秒的預算吃掉）；
@@ -87,15 +105,18 @@ HD52（63 個機場，2026-12-05）：預報 3.5 × 63 ＝ 220.5、系集 6.4 ×
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
+from email.utils import parsedate_to_datetime
 
 import requests
 
+from .. import budget
 from ..config import Airport
 from . import SourceError, http_get
 
@@ -150,6 +171,23 @@ META_DEADLINE_S = 60
 MINUTE_LIMIT = 600
 MINUTE_WINDOW_S = 62
 RETRY_429_WAIT_S = MINUTE_WINDOW_S  # 資料請求回 429 時等多久再試一次（`_get_data`）
+# HD58：等完再送一次（或送系集、問 metadata）之後還要留給請求本身的秒數；等完加上這個會超過來源的
+# 預算就不等（`_fits`）。實測一個資料請求 1–2 秒、三個主要模式的 metadata 各 1 秒內
+RETRY_RESERVE_S = 10
+# HD58：429 的 `reason` → 固定代碼（`limit_code`）。Open-Meteo 原始碼的字串：
+# 「Minutely／Hourly／Daily／Monthly API request limit exceeded…」「Too many concurrent requests」
+LIMIT_CODES = (
+    ("concurrent", "concurrent"),
+    ("minutely", "minutely"),
+    ("hourly", "hourly"),
+    ("daily", "daily"),
+    ("monthly", "monthly"),
+)
+NO_RETRY_LIMITS = frozenset({"hourly", "daily", "monthly"})  # 等 62 秒也不會恢復
+# 記下來的額度標頭（小寫比對；實際名稱照收到的記）
+RATE_HEADER = re.compile(r"^(retry-after|x-ratelimit-.*|ratelimit(-.*)?)$", re.IGNORECASE)
+RATE_HEADER_MAX = 64  # 標頭值最多留幾個字
+ENDPOINT_LABELS = {"forecast": "預報", "ensemble": "系集"}
 SNOW_CM_PER_MM = 0.7  # Open-Meteo：降雪公分 ÷ 0.7 ＝ 水當量毫米
 NO_PRECIP_MM = 0.1  # 6 小時總降水小於這個 → `none`（同 AIFS）
 # WMO 天氣碼（Open-Meteo 的 `weather_code`）
@@ -159,7 +197,9 @@ _MEMBER = re.compile(r"^wind_speed_10m(?:_member(\d+))?$")
 
 
 class OpenMeteoError(SourceError):
-    pass
+    """`fields`（HD58）：兩個資料請求都失敗時帶 `parts`，`build._call` 併進 `sources.openmeteo`。"""
+
+    fields: dict[str, object] | None = None
 
 
 @dataclass
@@ -198,6 +238,21 @@ class OpenMeteoData:
     # HD33b：丟掉的旁觀模式 → 原因（`bad_units`、`missing`、`http_400`）
     model_errors: dict[str, str] = field(default_factory=dict)
     waited_s: float = 0.0  # HD52：為了每分鐘上限等了幾秒（`sources.openmeteo.waitedS`）
+    # HD58：失敗的那一半的錯誤碼（`http_429`、`timeout`……；成功是 None）。失敗的那一半
+    # `hourly` 各模式是 {}／`ensemble` 是 {}、`runs` 是 None、`raw` 那一份是 None
+    forecast_error: str | None = None
+    ensemble_error: str | None = None
+    attempts: list[dict] = field(default_factory=list)  # 每次資料請求（`_attempt` 的公開欄位）
+    limit: str | None = None  # 最後一次 429 的 `reason` 代碼（`limit_code`）
+
+    @property
+    def ok(self) -> bool:
+        return self.forecast_error is None and self.ensemble_error is None
+
+    @property
+    def parts(self) -> dict[str, bool]:
+        """`sources.openmeteo.parts`（HD58）：哪一半是這一報自己抓到的。"""
+        return {"forecast": self.forecast_error is None, "ensemble": self.ensemble_error is None}
 
 
 def weighted_calls(n_vars: int, n_models: int, days: float, n_locations: int) -> float:
@@ -230,6 +285,17 @@ class Throttle:
         self.limit, self.window, self.clock, self.sleep = limit, window, clock, sleep
         self.sent: list[tuple[float, float]] = []  # (送出時間, 加權次數)
         self.waited = 0.0
+
+    def pause(self, weight: float) -> float:
+        """現在送 `weight` 要先等幾秒（不睡、不登記；HD58 用來判斷等完會不會超過預算）。"""
+        now = self.clock()
+        sent = [(t, w) for t, w in self.sent if now - t < self.window]
+        total, until = sum(w for _, w in sent), now
+        while sent and total + weight > self.limit:
+            t, w = sent.pop(0)
+            total -= w
+            until = t + self.window
+        return max(0.0, until - now)
 
     def wait(self, weight: float) -> None:
         while True:
@@ -420,80 +486,270 @@ def _get_json(
         raise OpenMeteoError(f"Open-Meteo {label} 回傳不是 JSON", "bad_json") from e
 
 
+def limit_code(reason: object) -> str:
+    """429 回應的 `reason` → 固定代碼（`LIMIT_CODES`）；讀不出來是 `unknown`。"""
+    text = reason.lower() if isinstance(reason, str) else ""
+    return next((code for key, code in LIMIT_CODES if key in text), "unknown")
+
+
+def _reason(body: str | None) -> str | None:
+    """429 回應的 JSON（`{"error": true, "reason": "..."}`）裡的 `reason`；不是 JSON 是 None。"""
+    try:
+        doc = json.loads(body or "")
+    except ValueError:
+        return None
+    reason = doc.get("reason") if isinstance(doc, dict) else None
+    return reason if isinstance(reason, str) else None
+
+
+def _rate_headers(headers: object) -> dict[str, str]:
+    """額度相關的標頭（`RATE_HEADER`），名稱照收到的、值最多 `RATE_HEADER_MAX` 個字。"""
+    if not hasattr(headers, "items"):
+        return {}
+    return {
+        str(k): str(v)[:RATE_HEADER_MAX]
+        for k, v in headers.items()  # type: ignore[union-attr]
+        if RATE_HEADER.match(str(k))
+    }
+
+
+def _retry_after(headers: dict[str, str]) -> float | None:
+    """`Retry-After`：秒數或 HTTP 日期 → 秒（不會是負的）；沒有或看不懂是 None。"""
+    v = next((v for k, v in headers.items() if k.lower() == "retry-after"), None)
+    if v is None:
+        return None
+    try:
+        return max(0.0, float(v))
+    except ValueError:
+        pass
+    try:
+        when = parsedate_to_datetime(v)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return max(0.0, (when - datetime.now(UTC)).total_seconds())
+
+
+def _attempt(
+    endpoint: str,
+    n: int,
+    weight: float,
+    status: int | None,
+    headers: object = None,
+    body: str | None = None,
+    error: str | None = None,
+) -> dict:
+    """一次資料請求 → 公開的紀錄，並印一行 log（HD58；429 的 `reason` 原文只進 log）。
+
+    公開的紀錄（`build.Timing` 的 `attempts`）：`endpoint`（`forecast`／`ensemble`）、`try`、
+    `weight`、`status`（HTTP 狀態，逾時或連不上是 None）、`error`（錯誤碼，成功是 None）、`reason`
+    （只有 429 才有，`limit_code` 的代碼）、`retryAfter`（秒）、`rateLimit`（額度標頭，有回傳
+    才有）。原文只進 log。"""
+    rate = _rate_headers(headers)
+    reason = _reason(body) if status == 429 else None
+    rec: dict[str, object] = {
+        "endpoint": endpoint,
+        "try": n,
+        "weight": weight,
+        "status": status,
+        "error": error,
+        "reason": limit_code(reason) if status == 429 else None,
+        "retryAfter": _retry_after(rate),
+    }
+    if rate:
+        rec["rateLimit"] = rate
+    (log.info if error is None else log.warning)(
+        "Open-Meteo %s 第 %d 次：加權 %.1f、HTTP %s%s、reason %r（%s）、額度標頭 %s",
+        ENDPOINT_LABELS[endpoint],
+        n,
+        weight,
+        status if status is not None else "—",
+        f"（{error}）" if error else "",
+        reason,
+        rec["reason"] or "—",
+        rate or "無",
+    )
+    return rec
+
+
+def _fits(deadline: float | None, wait: float) -> bool:
+    """等 `wait` 秒之後還留得下 `RETRY_RESERVE_S` 秒給請求本身（`deadline` 是 None 就不管）。"""
+    return deadline is None or time.monotonic() + wait + RETRY_RESERVE_S <= deadline
+
+
+def _retry_wait(rec: dict, deadline: float | None) -> float | None:
+    """429 之後等幾秒再試；不重試是 None（每日、每小時、每月額度；等完會超過預算）。"""
+    label = ENDPOINT_LABELS[rec["endpoint"]]
+    if rec["reason"] in NO_RETRY_LIMITS:
+        log.warning("Open-Meteo %s 是 %s 額度用完，不等、不重試", label, rec["reason"])
+        return None
+    after = rec["retryAfter"]
+    wait = float(RETRY_429_WAIT_S) if after is None else after
+    if not _fits(deadline, wait):
+        log.warning(
+            "Open-Meteo %s 回 429，要等 %.0f 秒（%s）會超過來源的預算，不重試",
+            label,
+            wait,
+            "Retry-After" if after is not None else "預設",
+        )
+        return None
+    return wait
+
+
 def _get_data(
     url: str,
     params: dict[str, object],
-    label: str,
+    endpoint: str,
+    weight: float,
     session: requests.Session,
     throttle: Throttle,
     retry: list[bool],
+    attempts: list[dict],
+    deadline: float | None = None,
 ) -> tuple[object, int]:
-    """資料請求；回 HTTP 429（GitHub runner 的共用 IP 被別人用到上限，2026-12-05 遇到）就等
-    `RETRY_429_WAIT_S` 秒再試一次。一次 `fetch` 只重試一次（`retry` 是共用的旗標），再 429 照丟——
-    等兩次會超過 `BUDGET_S["openmeteo"]`。等的秒數算進 `throttle.waited`。"""
-    try:
-        return _get_json(url, params, label, session)
-    except OpenMeteoError as e:
-        if e.code != "http_429" or retry[0]:
-            raise
-    retry[0] = True
-    log.warning("Open-Meteo %s 回 429，等 %d 秒再試一次", label, RETRY_429_WAIT_S)
-    throttle.sleep(RETRY_429_WAIT_S)
-    throttle.waited += RETRY_429_WAIT_S
-    return _get_json(url, params, label, session)
+    """資料請求（送之前要先 `throttle.wait(weight)`）。每次嘗試記進 `attempts`（HD58，`_attempt`）。
+    回 HTTP 429（GitHub runner 的共用 IP 被別人用到上限，2026-12-05 遇到）時照 `_retry_wait` 決定等
+    多久再試一次；一次 `fetch` 只重試一次（`retry` 是共用的旗標），再 429 照丟。等的秒數算進
+    `throttle.waited`；重試送出前 `throttle.wait(weight)` 登記（HD58）。"""
+    label = ENDPOINT_LABELS[endpoint]
+    n = 1
+    while True:
+        try:
+            r = http_get(
+                url,
+                session=session,
+                params=params,
+                retries=1,
+                timeout=TIMEOUT_S,
+                error=OpenMeteoError,
+            )
+        except OpenMeteoError as e:
+            rec = _attempt(endpoint, n, weight, e.status, e.headers, e.body, e.code)
+            attempts.append(rec)
+            if e.code == "http_429":
+                budget.note(limit=rec["reason"])
+            if e.code != "http_429" or retry[0]:
+                raise
+            wait = _retry_wait(rec, deadline)
+            if wait is None:
+                raise
+            retry[0] = True
+            log.warning("Open-Meteo %s 回 429，等 %.0f 秒再試一次", label, wait)
+            throttle.sleep(wait)
+            throttle.waited += wait
+            throttle.wait(weight)  # HD58：重試也登記，下一個請求才會照每分鐘上限等
+            n += 1
+            continue
+        rec = _attempt(
+            endpoint, n, weight, getattr(r, "status_code", 200), getattr(r, "headers", None)
+        )
+        attempts.append(rec)
+        try:
+            return r.json(), len(r.content)
+        except ValueError as e:
+            raise OpenMeteoError(f"Open-Meteo {label} 回傳不是 JSON", "bad_json") from e
 
 
-def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMeteoData:
-    """抓全部機場的 ICON、JMA GSM、HD33b 的三個旁觀模式與 WeatherNext 2 系集。任何一個資料請求失敗
-    就整個丟 `OpenMeteoError`（這一報沒有這三票）——只有預報請求回 HTTP 400 時先只帶 ICON、JMA 再試
-    一次（旁觀模式的名字失效不連累兩票，HD33b）；metadata 問不到只是那個模式的 `run` 是 None。"""
+def fetch(
+    airports: list[Airport], throttle: Throttle | None = None, budget_s: float | None = None
+) -> OpenMeteoData:
+    """抓全部機場的 ICON、JMA GSM、HD33b 的三個旁觀模式與 WeatherNext 2 系集。HD58：預報、系集各自
+    成功、各自失敗（失敗的那一半記在 `forecast_error`／`ensemble_error`），兩個都失敗才丟
+    `OpenMeteoError`。預報請求回 HTTP 400 時先只帶 ICON、JMA 再試一次（旁觀模式的名字失效不連累
+    兩票，HD33b）；metadata 問不到只是那個模式的 `run` 是 None。`budget_s` 是
+    `build.BUDGET_S["openmeteo"]`（HD58：等 429、等每分鐘上限、問 metadata 前先看會不會超過，
+    None 是不管）。"""
     t0 = time.monotonic()
+    deadline = None if budget_s is None else t0 + budget_s
     icaos = [a.icao for a in airports]
     points = [(a.lat, a.lon) for a in airports]
     model_errors: dict[str, str] = {}
     throttle = throttle or Throttle()
     retried = [False]  # 這次 fetch 已經因為 429 重試過了沒有
-    with requests.Session() as session:
-        models = tuple(FORECAST_MODELS)
-        try:
-            throttle.wait(forecast_calls(len(points), len(models)))
-            fc, fc_size = _get_data(
-                FORECAST_URL, forecast_params(points), "預報", session, throttle, retried
-            )
-        except OpenMeteoError as e:
-            if e.code != "http_400":
-                raise
-            log.warning("Open-Meteo 預報帶旁觀模式回 400，只帶 ICON、JMA 再試一次")
-            models = CORE_FORECAST_MODELS
-            model_errors.update(dict.fromkeys(OBSERVER_MODELS, "http_400"))
-            throttle.wait(forecast_calls(len(points), len(models)))
-            fc, fc_size = _get_data(
-                FORECAST_URL, forecast_params(points, models), "預報", session, throttle, retried
-            )
-        hourly = parse_forecast(fc, icaos, models, model_errors)
-        throttle.wait(ensemble_calls(len(points)))  # HD52：和預報同一分鐘會超過 600 就等
-        ens, ens_size = _get_data(
-            ENSEMBLE_URL, ensemble_params(points), "系集", session, throttle, retried
+    attempts: list[dict] = []
+    budget.note(attempts=attempts)  # HD58：逾時被放棄也記得到（`build.Timing`）
+    hourly: dict[str, dict[str, list[OmHour]]] = {mid: {} for mid in FORECAST_MODELS}
+    ensemble: dict[str, list[EnsStep]] = {}
+    fc: object = None
+    ens: object = None
+    fc_size = ens_size = members = 0
+    fc_error: OpenMeteoError | None = None
+    ens_error: OpenMeteoError | None = None
+    models = tuple(FORECAST_MODELS)
+
+    def get(url: str, params: dict[str, object], endpoint: str, weight: float):
+        return _get_data(
+            url, params, endpoint, weight, session, throttle, retried, attempts, deadline
         )
-        ensemble, members = parse_ensemble(ens, icaos)
-        runs: dict[str, datetime | None] = {}
+
+    with requests.Session() as session:
+        try:
+            try:
+                weight = forecast_calls(len(points), len(models))
+                throttle.wait(weight)
+                fc, fc_size = get(FORECAST_URL, forecast_params(points), "forecast", weight)
+            except OpenMeteoError as e:
+                if e.code != "http_400":
+                    raise
+                log.warning("Open-Meteo 預報帶旁觀模式回 400，只帶 ICON、JMA 再試一次")
+                models = CORE_FORECAST_MODELS
+                model_errors.update(dict.fromkeys(OBSERVER_MODELS, "http_400"))
+                weight = forecast_calls(len(points), len(models))
+                throttle.wait(weight)
+                fc, fc_size = get(FORECAST_URL, forecast_params(points, models), "forecast", weight)
+            hourly = parse_forecast(fc, icaos, models, model_errors)
+        except OpenMeteoError as e:
+            log.warning(
+                "Open-Meteo 預報失敗（%s）：%s；這一報 ICON 等五個模式沒有新資料", e.code, e
+            )
+            fc_error, fc, fc_size = e, None, 0
+            hourly, model_errors = {mid: {} for mid in FORECAST_MODELS}, {}
+        try:
+            weight = ensemble_calls(len(points))
+            pause = throttle.pause(weight)
+            if not _fits(deadline, pause):
+                raise OpenMeteoError(
+                    f"Open-Meteo 系集要等 {pause:.0f} 秒才能送，會超過來源的預算", "budget"
+                )
+            throttle.wait(weight)  # HD52：和預報同一分鐘會超過 600 就等
+            ens, ens_size = get(ENSEMBLE_URL, ensemble_params(points), "ensemble", weight)
+            ensemble, members = parse_ensemble(ens, icaos)
+        except OpenMeteoError as e:
+            log.warning("Open-Meteo 系集失敗（%s）：%s；這一報 WeatherNext 2 沒有新資料", e.code, e)
+            ens_error, ens, ens_size, ensemble, members = e, None, 0, {}, 0
+        limit = next((a["reason"] for a in reversed(attempts) if a["status"] == 429), None)
+        if fc_error is not None and ens_error is not None:
+            err = OpenMeteoError(str(fc_error), fc_error.code)
+            err.fields = {"parts": {"forecast": False, "ensemble": False}}
+            raise err from fc_error
+        wanted = [
+            *(mid for mid in models if fc_error is None),
+            *((ENSEMBLE_ID,) if ens_error is None else ()),
+        ]
+        runs: dict[str, datetime | None] = dict.fromkeys(META_URLS)
         meta_errors: dict[str, str] = {}
-        for mid in META_URLS:
+        for mid in (m for m in META_URLS if m in wanted):
             active = time.monotonic() - t0 - throttle.waited
-            if mid in OBSERVER_MODELS and active > META_DEADLINE_S:
-                runs[mid] = None
+            late = mid in OBSERVER_MODELS and active > META_DEADLINE_S
+            # HD58：剩不到一個 metadata 的逾時就不問，免得整個來源被預算砍掉
+            short = deadline is not None and time.monotonic() + META_TIMEOUT_S > deadline
+            if late or short:
                 meta_errors[mid] = "skipped"
                 continue
             try:
                 runs[mid] = _meta_run(mid, session)
             except OpenMeteoError as e:
                 log.warning("Open-Meteo %s 的起報時間問不到：%s", mid, e)
-                runs[mid] = None
                 meta_errors[mid] = e.code
-    calls = round(forecast_calls(len(points), len(models)) + ensemble_calls(len(points)), 1)
+    calls = round(
+        (forecast_calls(len(points), len(models)) if fc_error is None else 0)
+        + (ensemble_calls(len(points)) if ens_error is None else 0),
+        1,
+    )
     log.info(
         "Open-Meteo：預報 %d bytes、系集 %d bytes（%d 個成員）、加權 %.1f 次，%.1f 秒；起報 %s；"
-        "丟掉的模式 %s",
+        "丟掉的模式 %s；失敗的 %s",
         fc_size,
         ens_size,
         members,
@@ -501,6 +757,7 @@ def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMete
         time.monotonic() - t0,
         {k: v.isoformat() if v else None for k, v in runs.items()},
         model_errors or "無",
+        {k: e.code for k, e in (("forecast", fc_error), ("ensemble", ens_error)) if e} or "無",
     )
     return OpenMeteoData(
         waited_s=round(throttle.waited, 1),
@@ -513,6 +770,10 @@ def fetch(airports: list[Airport], throttle: Throttle | None = None) -> OpenMete
         members=members,
         meta_errors=meta_errors,
         model_errors=model_errors,
+        forecast_error=fc_error.code if fc_error else None,
+        ensemble_error=ens_error.code if ens_error else None,
+        attempts=attempts,
+        limit=limit,
     )
 
 
