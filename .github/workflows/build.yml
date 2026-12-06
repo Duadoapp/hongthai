@@ -46,6 +46,9 @@ jobs:
     timeout-minutes: 55 # 「產生 latest.json」45 分鐘＋其他步驟（2026-10-25 前 42、HD15 前 40、HD16 前 38、HD21 前 35、HD14 前 30、HD12 前 28）；HD45 起推 data 與 Pages 在 publish（另外 15 分鐘）；排程間隔至少 4.5 小時，不會重疊
     permissions:
       contents: read
+    # 來源與 AI 的金鑰放在 `sources` 這個 environment（Settings → Environments，只准 main 分支用）：手動觸發時選別的分支，
+    # 這個 job 會被擋下、拿不到金鑰（R2 審查，2026-12-06）。environment 裡還沒有的金鑰照舊讀 repo 層級的
+    environment: sources
     env:
       PYTHONPATH: src # S1 M5：不 pip install 專案本身
     outputs:

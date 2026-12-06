@@ -42,7 +42,8 @@ def test_top_level_permissions_are_read_only():
 def test_build_job_has_secrets_but_read_only_token():
     job = JOBS["build"]
     assert job["permissions"] == {"contents": "read"}
-    assert "environment" not in job  # github-pages 環境（與它的保護規則、OIDC）只在 publish
+    # 金鑰的 environment（只准 main 分支用）；github-pages 環境（與它的保護規則、OIDC）只在 publish
+    assert job["environment"] == "sources"
     text = yaml.safe_dump(job)
     assert "secrets.ANTHROPIC_API_KEY" in text
     assert "git push" not in text and "push_data.sh" not in text
