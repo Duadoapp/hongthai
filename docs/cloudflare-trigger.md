@@ -86,6 +86,22 @@ npx wrangler secret put GITHUB_TOKEN
   GitHub 自己的排程後來也到了的話，那一筆 collect job 的「產生 longrange.json」印「基準日 … 已經出過，跳過」、
   「包 data 分支的變更」印「沒有新檔案」，「上傳 data 變更」與 publish job 是灰的（HD54 起拆成 collect／publish
   兩個 job，和 events 同一種做法）
+- HD57 起三支的 publish job 不照單全收 collect／build 給的 artifact，日誌裡多幾行、紅的時候這樣看：
+  - 「還原 data 分支的變更」（`tools/restore_data.sh`）：`base` 要在遠端 `data` 的歷史上。紅在
+    「artifact 的 base 不在 data 分支的歷史上」「遠端已經有 data 分支，artifact 的 base 卻是空的」表示 artifact 不對勁，
+    不要重跑，先看 collect／build job 的日誌
+  - 「推 data 分支」（`tools/push_data.sh`）：正常會印兩次「允許清單（data／events／longrange）：N 個變更都符合」
+    （commit 之前、rebase 之後各一次）。紅在「…不在 … 的允許清單裡」時上面會列出每個路徑與原因（不能刪除、只能新增、
+    只能往後加、symlink、`.gitattributes` 不能動…），那次什麼都沒推、Pages 也沒發布。程式新寫了一種檔才會這樣：
+    到 `tools/check_data_changes.py` 的 `RULES` 加一條（`tests/test_check_data_changes.py` 會對），不是的話就是收集端有問題
+  - 印「這份 artifact 已經推過…不重推」：同一份 artifact 重跑（例如 Pages 那一步失敗後按 Re-run failed jobs），
+    `data` 上已經有同一個 `Artifact: <tree>@<base>` 的 commit，直接成功、不會多出重複的行
+  - 印「遠端已經有（先到先贏，保留遠端那份）：history/events/<id>/tracks/…」：例行 build 與 `events` 的
+    backfill-tracks 同時新增同一個颱風路徑檔，保留先推上去的那份、其餘照推
+  - build 多兩步 Pages 檢查（`tools/check_pages.py`）：build job「檢查 Pages 目錄」（上傳之前）、publish job
+    「下載 Pages artifact（發布前檢查用）」「檢查 Pages artifact」（推 `data` 之前）。Pages 只能有 `latest.json`、
+    `typhoons.json`、`longrange.json`、`airports/*.json`、`history/<時間>.json`、`og/*.png`；多了別的檔就紅、不推也不發布
+  - `events` 的 `concurrency` 加了 `queue: max`：手動補抓跑很久時，排隊的整點 run 一個一個接著跑，不再被後到的取代
 - `data` 分支 `history/timing/<YYYY-MM>.jsonl`：每報 `start` 那行有 `trigger`、`slot`（排定時間）、`startedAt`
   （job 開始）、`delayMinutes`，看 Worker 準不準；跳過的是 `source: "skip"` 那行
 
