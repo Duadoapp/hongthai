@@ -15,7 +15,8 @@
 ## 下一個
 
 0. **冬季北方機場接續**（Shawn 12/4）：HD52、HD53 12/6 合併（73 個機場）；Duado HW28 網頁新地區（**現在可以開**；含颱風地圖範圍北界 50.5）；北方機場「下雪的低能見度算成霧」怎麼處理（pending）
-2. **改名 HongTai＋搬到 `hongtai.app`**（Duado spec 第 16 節「改名與獨立網域」）：**Shawn 11/11 決定先不買網域，往後排**。順序：
+2. **改名「行雲」／Hsingyun＋搬到 `hsingyun.com`**（Duado spec 第 16 節「改名與獨立網域」；**Shawn 12/6 定案**，取代 HongTai／`hongtai.app`；網域他已經有）：
+   HD57～HD59 合併、發布穩定後開工（12/6 三支流程都實跑過一輪）；開工前先問對外文字的清單（pending）；商標「行雲及圖」教練在查展延。順序：
    HW25（前置）→ Duado 總指揮加建置目標與轉送 → 改名、副標題（HW，編號到時再排）、canonical、sitemap、隱私頁 → HD48 分享圖上的名稱與網址 →
    `duado.app/hongthai/...` 301 → Search Console、送 sitemap
 3. **回測之後的校準**：HD46 的報告 11/11 出來了；要不要調門檻在 pending（主對話建議先不調，等下一個颱風）
