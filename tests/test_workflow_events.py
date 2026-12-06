@@ -3,7 +3,10 @@
 - collect：拿來源的 secrets，token 只能讀（沒有 `contents: write`）
 - publish：拿可寫的 token，不引用任何 `secrets.`、不裝套件、不跑 Python
 - 沒有變更就不包、publish 不起來；觸發方式、手動輸入、各步驟的 `if:` 照舊
-- 打包與還原那兩段 shell 拿本機的 git repo 實際跑一遍（git 的輔助函式用 `test_workflow_build` 的）
+- 打包那段 shell 與 publish 的 `tools/restore_data.sh`、`tools/push_data.sh` 拿本機的 git repo
+  實際跑一遍（git 的輔助函式用 `test_workflow_build` 的）
+- HD57：publish 不照單全收 artifact（允許清單、`base` 的祖先檢查；攻擊的前後對照在
+  `tests/test_publish_validation.py`）；`concurrency` 加 `queue: max`
 
 action 釘完整 commit SHA 的檢查在 `test_workflow_build.test_actions_are_pinned_to_full_sha`
 （四支 workflow 都看）。
@@ -32,7 +35,9 @@ def _step(job: str, name: str) -> dict:
 
 def test_top_level_permissions_are_read_only():
     assert DOC["permissions"] == {"contents": "read"}
-    assert DOC["concurrency"] == {"group": "events", "cancel-in-progress": False}
+    # HD57：queue: max——排隊中的 run 不被後到的取代（預設 single 只留一個在等）；
+    # 不能和 cancel-in-progress: true 併用
+    assert DOC["concurrency"] == {"group": "events", "cancel-in-progress": False, "queue": "max"}
     assert list(JOBS) == ["collect", "publish"]
     for job in JOBS.values():  # concurrency 掛在整個 run，不是各 job 自己一組
         assert "concurrency" not in job
@@ -128,13 +133,14 @@ def test_publish_job_has_no_secrets_and_runs_no_python():
     assert "vars." not in text
     assert "env" not in job
     for step in job["steps"]:
-        run = step.get("run", "")
-        assert not re.search(r"\b(python3?|pip3?|pytest)\b", run), step.get("name")
-        assert "setup-python" not in step.get("uses", "")
-        assert "PYTHONPATH" not in step.get("env", {})
+        wb.assert_no_repo_python(step)
+        assert "python" not in step.get("run", "")  # 檢查腳本由 tools/push_data.sh 呼叫
         assert "if" not in step and "continue-on-error" not in step
     uses = [s["uses"].split("@")[0] for s in job["steps"] if "uses" in s]
     assert uses == ["actions/checkout", "actions/download-artifact"]
+    restore = _step("publish", "還原 data 分支的變更")
+    assert restore["run"].strip() == 'tools/restore_data.sh events "$IN"'
+    assert restore["env"] == {"IN": "${{ runner.temp }}/data-changes"}
     assert _step("publish", "推 data 分支")["run"].strip() == "../tools/push_data.sh events"
     assert job["timeout-minutes"] <= 10
 
@@ -152,6 +158,9 @@ def test_same_action_versions_as_build():
 # ---- 兩段 shell 實際跑一遍 ----
 
 
+WN3 = b'{"model":"wn3","x":"' + bytes(range(32, 127)).replace(b'"', b"'") * 60 + b'"}\r\n'
+
+
 def _collect_side(tmp: Path, bare: Path, *, change: bool) -> tuple[Path, str]:
     repo = wb._checkout(tmp, bare, "collect")
     wb._git(repo, "fetch", "-q", "--depth=1", "origin", "data:data")  # 同「取出 data 分支」
@@ -160,12 +169,13 @@ def _collect_side(tmp: Path, bare: Path, *, change: bool) -> tuple[Path, str]:
     if change:
         ev = data / "history" / "events" / "29W"
         (ev / "metar").mkdir(parents=True)
+        (ev / "wn3").mkdir()
+        (data / "history" / "wn3").mkdir()
         (ev / "metar" / "2026-11-13.jsonl").write_text('{"icao":"RCTP"}\n')
-        (ev / "wn3 有空白.json").write_text('{"名":"值"}')  # 結尾沒換行
-        with (data / "history" / "timing" / "m.jsonl").open("a") as f:
+        (ev / "wn3" / "20261108T0000Z.json").write_text('{"名":"值"}')  # 結尾沒換行
+        (data / "history" / "wn3" / "20261108T0000Z.json").write_bytes(WN3)
+        with (data / wb.CALLS).open("a") as f:
             f.write('{"n":"events"}\n')
-        (data / "og.png").write_bytes(bytes(reversed(range(256))) * 9)
-        (data / "history" / "old.json").unlink()
     out = tmp / "artifact"
     r = wb._bash(
         repo,
@@ -182,7 +192,7 @@ def _publish_side(tmp: Path, bare: Path, artifact: Path) -> subprocess.Completed
     r = wb._bash(repo, _step("publish", "還原 data 分支的變更")["run"], IN=str(artifact))
     if r.returncode != 0:
         return r
-    return wb._bash(repo / "data", _step("publish", "推 data 分支")["run"])
+    return wb._bash(repo / "data", _step("publish", "推 data 分支")["run"], PATH=wb._fast_path(tmp))
 
 
 @wb.needs_git
@@ -194,26 +204,33 @@ def test_events_changes_roundtrip_while_build_pushed(tmp_path: Path):
     # collect 之後、publish 之前，build 推了 data：同一個 .jsonl 多一行、latest.json 換新
     b = tmp_path / "b"
     wb._git(tmp_path, "clone", "-q", "-b", "data", bare.as_uri(), str(b))
-    with (b / "history" / "timing" / "m.jsonl").open("a") as f:
-        f.write('{"n":"build"}\n')
+    for name in (wb.TIMING, wb.CALLS):
+        with (b / name).open("a") as f:
+            f.write('{"n":"build"}\n')
     (b / "latest.json").write_text('{"generatedAt":"new"}\n')
     wb._commit_all(b, "data: x")
     wb._git(b, "push", "-q", "origin", "data")
 
     r = _publish_side(tmp_path, bare, artifact)
     assert r.returncode == 0, r.stdout + r.stderr
+    assert "允許清單（events）：4 個變更都符合" in r.stdout
     files = wb._files(bare)
-    assert "history/old.json" not in files
+    assert files[wb.KEEP] == b'{"keep":true}\n'
     assert files["history/events/29W/metar/2026-11-13.jsonl"] == b'{"icao":"RCTP"}\n'
-    assert files["history/events/29W/wn3 有空白.json"] == '{"名":"值"}'.encode()
-    assert files["og.png"] == bytes(reversed(range(256))) * 9
+    assert files["history/events/29W/wn3/20261108T0000Z.json"] == '{"名":"值"}'.encode()
+    assert files["history/wn3/20261108T0000Z.json"] == WN3
     assert files["latest.json"] == b'{"generatedAt":"new"}\n'  # build 推的還在
-    lines = files["history/timing/m.jsonl"].decode().splitlines()
-    assert sorted(lines) == sorted(['{"n":1}', '{"n":"events"}', '{"n":"build"}'])
+    assert files[wb.TIMING] == b'{"n":1}\n{"n":"build"}\n'
+    # union：遠端（build）的行在前、這次的在後，都只有一份
+    assert files[wb.CALLS] == b'{"n":1}\n{"n":"build"}\n{"n":"events"}\n'
     assert wb._git(bare, "rev-list", "--count", "data") == "3"  # data 0、build、events（線性）
     # 一次 run 一個 commit，訊息和以前一樣是 `events: <UTC 時間>`
     assert re.fullmatch(
         r"events: \d{4}-\d\d-\d\dT\d\d:\d\dZ", wb._git(bare, "log", "-1", "--format=%s", "data")
+    )
+    base, tree = (artifact / "base").read_text().strip(), (artifact / "tree").read_text().strip()
+    assert wb._git(bare, "log", "-1", "--format=%B", "data").splitlines()[-1] == (
+        f"Artifact: {tree}@{base}"
     )
 
 

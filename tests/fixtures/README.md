@@ -158,3 +158,10 @@ HD53（中國北方機場、冬天三種中國氣象局預警）：`swic_cn_wint
   大風黃色，煙台機場所在，`msgType` `Update`）
 - `wmo_all-north-china.json`：同一時間 `json/wmo_all.json` 裡發布台在新機場的地市（前 4 碼）或省台的 37 則
   （15 KB，`itemCount`、`lastUpdated` 照原檔）
+
+HD57（發布 job 的允許清單）：
+- `hd57_data_commits.json`：`data` 分支 13 個真實 commit 的變更清單（每筆只有舊模式、新模式、狀態、路徑，沒有內容；
+  `git diff-tree -r --root --raw -z --no-renames <commit>`）。三支流程各幾種：`data`（一般的一報、事件期間含
+  颱風路徑檔、月初新建 `.jsonl`、跳過時只有 timing 一行）、`events`（每小時、JTWC 原文、WN3 搬家、各種補抓、
+  第一次建 `history/tdx/.gitattributes`）、`longrange`（每天、第一次）。`tests/test_check_data_changes.py`
+  確認它們都符合 `tools/check_data_changes.py` 的清單
