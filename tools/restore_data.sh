@@ -5,7 +5,7 @@
 # artifact 的三個檔（base、tree、data.patch）都是收集端給的，只當資料（HD57）：
 # - base、tree 先檢查格式（40 位十六進位；base 只有 build 在還沒有 data 分支時可以是空的）
 # - base 要在遠端 data 的歷史上：就是遠端的 data，或是它的祖先。base 先用深度 1 抓（和以前一樣）；不是遠端
-#   最新的那個時，再不限深度抓一次 data——伺服器只送 base 之後的 commit（正常是 0 到幾個），接得上 base 才算。
+#   最新的那個時，再不限深度抓一次 data——base 先記在 refs/hd57/base，伺服器才只送 base 之後的東西（正常是 0 到幾個 commit），接得上 base 才算。
 #   base 不在 data 的歷史上時這一步會把整條 data 抓下來（2026-12 整個 repo 約 100 MB），所以加了時間上限；
 #   抓完接不上、或逾時，都失敗
 # - 遠端已經有 data 分支時 base 不能是空的（不然等於拿一棵全新的樹去蓋）；遠端沒有時 base 不能有值
@@ -37,6 +37,9 @@ if [ -z "$base" ]; then
 else
   [ -n "$remote" ] || fail "遠端沒有 data 分支，artifact 卻有 base"
   git fetch -q --depth=1 origin "$base" || fail "抓不到 artifact 的 base"
+  # base 要落在一個 ref 上，下面抓 data 時 git 才會把它當成「已經有的」、只要 base 之後的東西；
+  # 只在 FETCH_HEAD 時伺服器會把之後每個 commit 的整棵樹再送一次（2026-12 約 90 MB）
+  git update-ref refs/hd57/base "$base"
   if [ "$remote" != "$base" ]; then
     timeout 300 git fetch -q origin data || fail "抓遠端的 data 失敗或逾時"
     if ! git merge-base --is-ancestor "$base" FETCH_HEAD; then

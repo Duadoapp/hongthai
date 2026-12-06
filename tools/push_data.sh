@@ -33,7 +33,10 @@ fi
 base=$(git rev-parse --verify --quiet HEAD || true)
 tree=$(git write-tree)
 id="Artifact: ${tree}@${base:-none}"
-git "${bot[@]}" commit -q -m "$flow: $(date -u +%Y-%m-%dT%H:%MZ)" -m "$id"
+git "${bot[@]}" commit -q -m "$flow: $(date -u +%Y-%m-%dT%H:%MZ)" -m "$id" || {
+  echo "::error::commit 失敗"
+  exit 1
+}
 
 # 遠端 base 之後的 commit 有沒有同一個識別（tip 是剛抓的遠端 data；restore_data.sh 確認過 base 是它的祖先）
 already_pushed() {
