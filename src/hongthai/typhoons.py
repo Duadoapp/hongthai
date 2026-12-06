@@ -26,7 +26,7 @@
   1. 兩邊都有英文名：名稱相同（不分大小寫、忽略非英數字，`IN-FA` ＝ `In-fa`）才算
   2. 其他（有一邊沒有英文名，例如熱帶性低氣壓）：目前位置相距 `MATCH_KM` 公里內、定位時間相差
      `MATCH_HOURS` 小時內才算（只拿來配對，不輸出）
-- **範圍**（`in_range`）：目前位置或任一預報點落在 `BOUNDS`（63 個機場的經緯度外擴 5 度，往外
+- **範圍**（`in_range`）：目前位置或任一預報點落在 `BOUNDS`（73 個機場的經緯度外擴 5 度，往外
   取到 0.1 度；`tests/test_typhoons.py` 檢查和 `airports.json` 一致）內才算；過去路徑不算。
   範圍外的不放進 `storms`，只在 `outOfRange` 記編號與來源
 - **資料舊**：`issuedAt` 早於產生時間 `STALE_HOURS`（12）小時就 `stale: true`
@@ -97,9 +97,9 @@ log = logging.getLogger("hongthai")
 
 SCHEMA = 1
 FILENAME = "typhoons.json"
-# 63 個機場（airports.json，HD52）的緯度 7.367–45.4042（稚內）、經度 103.9935–144.7973，外擴 5 度、
-# 往外取到 0.1 度（HD52 以前 51 個機場北界 47.8）
-BOUNDS = {"south": 2.3, "north": 50.5, "west": 98.9, "east": 149.8}
+# 73 個機場（airports.json，HD53）的緯度 7.367–45.6234（哈爾濱）、經度 103.9935–144.7973，
+# 外擴 5 度、往外取到 0.1 度（HD52 以前 51 個機場北界 47.8、HD52 稚內 50.5）
+BOUNDS = {"south": 2.3, "north": 50.7, "west": 98.9, "east": 149.8}
 MARGIN_DEG = 5
 # 「台灣附近」（Shawn 2026-10-25）：氣象署那份的過去路徑或目前位置進過這裡的颱風整個生命期用氣象署
 TAIWAN_NEAR = {"south": 18, "north": 30, "west": 112, "east": 130}

@@ -61,9 +61,12 @@ AI 失敗不影響 `latest.json` 其他內容：頂層 `ai`、每個機場的 `a
 才退回上一份 `latest.json`（`previous_latest`，H7 的做法）。`sources.<名稱>.ok` 維持 `false`，另加
 `reusedFrom`（那一份的 `generatedAt`）；`runs` 用那一份的（舊預報的真實時次）。模式時次超過 24 小時
 就不沿用（系集與 HRES 各自判斷），所以連續失敗時 24 小時後自然停掉。TAF、METAR、警報不沿用。
-Open-Meteo 的三個模式（`openmeteo`，HD16）也**不沿用**：失敗那一報 `models[]` 那三筆全是 null、不算
-分母，等級照其他五票算（避免把 24 小時前的 WeatherNext 2 當今天的票）。別的模式沿用時 `_rescore`
-重組 `models[]`，這三筆用的是這一報自己的數字。
+Open-Meteo（`openmeteo`，HD16）HD58 起也沿用，兩半各自判斷（`OPENMETEO_PARTS`）：預報（ICON、
+JMA GSM、三個旁觀模式）或系集（WeatherNext 2）失敗的那一半，當成來源 `openmeteo.forecast`／
+`openmeteo.ensemble` 照上面的規則找（`sources.openmeteo.ok` 是 true 或 `parts.<那一半>` 是 true
+的才算），`models[]` 同 `id` 那筆的數字抄過來、各模式的 `runs.<id>` 各自判斷 24 小時；
+`sources.openmeteo` 加 `reusedFrom` 與 `reusedParts`。HD58 以前失敗那一報 `models[]` 那幾筆
+全是 null。
 
 颱風路徑（HD21，`tracks.py`）：有事件在期間內時，GFS、AIGFS、AIFS 多抓海平面氣壓（`mslp=True`），
 四個模式抓完後跑來源 `tracks`（`BUDGET_S["tracks"]`）：IFS／系集抓 ECMWF 路徑產品、另外三個從氣壓場
@@ -218,7 +221,8 @@ BUDGET_S: dict[str, float] = {
     "aigfs": 120,  # HD14：NOAA AIGFS，只有 AWS
     # HD16：ICON、JMA GSM、WeatherNext 2 系集，兩個請求各 60 秒逾時、不重試；HD33b 的三個旁觀模式
     # 併在預報那個請求（請求數不變，回應約 0.6 → 1.6 MB）。HD52（63 個機場）：兩個請求加起來 623.7
-    # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150
+    # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150。
+    # HD53（73 個機場）：722.7，一樣只等一次，預算不變
     "openmeteo": 150,
     # HD15：WeatherNext 3，BigQuery 一個查詢（失敗退 GCS Zarr）＋事件期間的海平面氣壓；核准前每報
     # 幾秒就 `http_403`。`report-only`（預設）只在 5 天前那一報落在事件期間時才跑。HD49 加 90 秒：
@@ -247,10 +251,12 @@ BUDGET_S: dict[str, float] = {
     # `write_typhoons` 裡平行抓三個機關（天文台中英文兩頁）各逾時 15 秒、不重試，最壞約 30 秒
     # （天文台當年 404 再抓前一年），不算進總和
     "ai": 240,  # HD5：AI 對決，兩個模型平行，每報最多 20 個機場、單次請求 60 秒；HD12 180 → 240
-    "og": 60,  # HD1：分享預覽圖（HD52 起 63 張），publish() 之後畫（本機約 3 秒）
+    "og": 60,  # HD1：分享預覽圖（HD52 起 63 張、HD53 起 73 張），publish() 之後畫（本機約 4 秒）
 }
 
 REUSE_MAX_AGE = timedelta(hours=24)
+# HD58：Open-Meteo 的兩半（`sources.openmeteo.parts` 的鍵）→ 沿用時的來源名稱（`REUSE_FIELDS` 的鍵）
+OPENMETEO_PARTS = {"forecast": "openmeteo.forecast", "ensemble": "openmeteo.ensemble"}
 # GitHub Pages 的 `history/` 只放最近幾天（H9：41 個機場每份約 515 KB）；`data` 分支全部保留
 PAGES_HISTORY_DAYS = 7
 # 模式來源 → (`model` 裡的鍵, [(`runs` 的鍵, 那一報決定的欄位)])；系集與 HRES 的時次各自判斷期限。
@@ -289,6 +295,24 @@ REUSE_FIELDS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     ),
     "aigfs": (
         ("models.aigfs", "aigfs", ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm")),
+    ),
+    # HD58：Open-Meteo 每個模式各自用自己的 `runs.<id>` 判斷 24 小時；第一個（ICON、WN2）的是
+    # `find_reuse_source` 判斷用的。估算陣風的（JMA、WN2）同 AIFS 由 `_rescore` 用這一報的 G 重算；
+    # WN2 的 `p49Kt`（成員比例）照抄
+    OPENMETEO_PARTS["forecast"]: tuple(
+        (
+            f"models.{mid}",
+            mid,
+            ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm", "ptype", "visibilityM"),
+        )
+        for mid in openmeteo.FORECAST_MODELS
+    ),
+    OPENMETEO_PARTS["ensemble"]: (
+        (
+            f"models.{openmeteo.ENSEMBLE_ID}",
+            openmeteo.ENSEMBLE_ID,
+            ("windKt", "gustKt", "gustFactor", "p49Kt"),
+        ),
     ),
 }
 # `models[].run` ← `runs` 的哪個鍵（HD14）
@@ -365,6 +389,11 @@ class Timing:
       `start`／`done`）
     - 每個來源：`{"run", "source", "ok", "error", "seconds", "bytes"}`，ecmwf、gfs、aifs、aigfs
       （HD14）多 `mirror`；openmeteo（HD16）多 `calls`（Open-Meteo 的加權呼叫次數，失敗是 null）；
+      HD58 再多 `parts`（同 `sources.openmeteo.parts`）、`attempts`（每次資料請求一筆：`endpoint`
+      `forecast`／`ensemble`、`try`、`weight`、`status`、`error`、`reason`（429 的原因代碼
+      `minutely`／`hourly`／`daily`／`monthly`／`concurrent`／`unknown`）、`retryAfter`、有額度
+      標頭才有 `rateLimit`；見 `openmeteo._attempt`）、`limit`（最後一次 429 的原因代碼，沒有 429
+      是 null）；
       wn3（HD15）多 `mode`、`via`（`bigquery`／`zarr`）、`estimateBytes`（BigQuery dry run）、
       `bytesBilled`、`stored`（HD15b `private`、HD43 `vote`：`written`／`exists`／`previous`）、
       `rain`／`rainError`（HD49：雨量有沒有讀到、讀不到的錯誤碼）
@@ -414,6 +443,10 @@ class Timing:
             fields["calls"] = st.get("calls")
             if st.get("waitedS"):  # HD52
                 fields["waitedS"] = st["waitedS"]
+        if name == "openmeteo":  # HD58：`openmeteo.fetch` 記在 `budget` 的 notes（逾時也有）
+            fields["parts"] = st.get("parts") or {"forecast": False, "ensemble": False}
+            fields["attempts"] = ctx.notes.get("attempts")
+            fields["limit"] = ctx.notes.get("limit")
         if name == "wn3":  # HD15；`stored`：HD15b `private`、HD43 `vote`
             keys = (
                 "mode",
@@ -503,8 +536,11 @@ def _download_extra(g: gfs.GfsData | aifs.AifsData | aigfs.AigfsData) -> dict:
 def _openmeteo_extra(om: openmeteo.OpenMeteoData) -> dict:
     """`sources.openmeteo`（HD16）：下載量、加權呼叫次數；起報時間問不到的模式記在 `runError`；
     HD33b：丟掉的旁觀模式記在 `modelError`（例如 `"cma:bad_units"`，其他模式照用）。HD52：為了每分鐘
-    上限等過才有 `waitedS`（秒）。"""
-    d: dict[str, object] = {"bytes": om.bytes_downloaded, "calls": om.calls}
+    上限等過才有 `waitedS`（秒）。HD58：`parts`（哪一半是這一報自己抓到的）；只有一半成功時 `ok`
+    照實是 false、`error` 是失敗那一半的錯誤碼（`calls` 只算成功的那一半）。"""
+    d: dict[str, object] = {"bytes": om.bytes_downloaded, "calls": om.calls, "parts": om.parts}
+    if not om.ok:
+        d["ok"], d["error"] = False, om.forecast_error or om.ensemble_error
     if om.waited_s:
         d["waitedS"] = om.waited_s
     if om.meta_errors:
@@ -624,10 +660,37 @@ def _history_files(archive: Path) -> list[tuple[datetime, Path]]:
     return sorted(out, reverse=True)
 
 
+def _source_ok(doc: dict, name: str) -> bool:
+    """`doc` 的 `sources.<name>.ok` 是 true。HD58：`openmeteo.<半>` 是 `sources.openmeteo.ok` 或
+    `parts.<半>` 是 true（那一半是那一報自己抓到的；自己也在沿用的是 false）。"""
+    source, _, part = name.partition(".")
+    sources = doc.get("sources")
+    src = sources.get(source) if isinstance(sources, dict) else None
+    if not isinstance(src, dict):
+        return False
+    parts = src.get("parts")
+    return src.get("ok") is True or (
+        bool(part) and isinstance(parts, dict) and parts.get(part) is True
+    )
+
+
+def openmeteo_failed(status: dict) -> list[str]:
+    """這一報 Open-Meteo 沒抓到的那幾半（`OPENMETEO_PARTS` 的來源名稱，HD58）。沒有 `parts`
+    （逾時、例外）時看 `ok`。"""
+    st = status.get("openmeteo") or {}
+    parts = st.get("parts") if isinstance(st.get("parts"), dict) else {}
+    return [
+        name
+        for part, name in OPENMETEO_PARTS.items()
+        if not (st.get("ok") is True or parts.get(part) is True)
+    ]
+
+
 def find_reuse_source(archive: Path, name: str, now: datetime) -> dict | None:
     """由新到舊找第一份 `sources.<name>.ok` 是 `true`、`runs.<主要的鍵>` 在 24 小時內的結果。
 
     主要的鍵是 `REUSE_FIELDS[name]` 第一個的 `runs` 鍵（ecmwf 是 HRES 的 `ecmwf`，gfs 是 `gfs`）。
+    HD58：`openmeteo.<半>` 看 `_source_ok`。
     一份結果的 `runs` 不會晚於它的 `generatedAt`，所以檔名早於 `now - REUSE_MAX_AGE` 就不用
     再往前找。
     """
@@ -644,9 +707,7 @@ def find_reuse_source(archive: Path, name: str, now: datetime) -> dict | None:
             continue
         if not isinstance(doc, dict) or not isinstance(doc.get("generatedAt"), str):
             continue
-        sources = doc.get("sources")
-        src = sources.get(name) if isinstance(sources, dict) else None
-        if not isinstance(src, dict) or src.get("ok") is not True:
+        if not _source_ok(doc, name):
             continue
         run_t = _run_time(doc, run_key)
         if run_t is not None and now - run_t <= REUSE_MAX_AGE:
@@ -662,12 +723,15 @@ def reuse_models(
     airports: list[Airport],
     factors: dict[str, assess.GustFactor] | None = None,
 ) -> None:
-    """失敗的模式來源（`ecmwf`／`gfs`／`aifs`／`aigfs`）從 `prev[來源名稱]` 那一份抄同一機場、
-    同一 `from` 的值。
+    """失敗的模式來源（`ecmwf`／`gfs`／`aifs`／`aigfs`；HD58 加 Open-Meteo 的兩半
+    `openmeteo.forecast`／`openmeteo.ensemble`）從 `prev[來源名稱]` 那一份抄同一機場、同一 `from`
+    的值。
 
     每個來源可以抄不同份（`find_reuse_source` 各自找）。`runs.<鍵>` 離 `now` 超過 `REUSE_MAX_AGE`
     的那一報不抄（系集與 HRES 各自判斷）；有抄到的才把 `runs` 換成那一份的、在 `sources.<名稱>` 加
     `reusedFrom`。`ok`／`error` 不動。`factors` 是這一報每個機場的估算陣風係數（HD18，`_rescore`）。
+    Open-Meteo 的一半記在 `sources.openmeteo`：`reusedParts.<半>` 是那一份的 `generatedAt`、
+    `reusedFrom` 是兩半裡舊的那份（HD58）。
     """
 
     def slots_of(doc: dict) -> dict[tuple[object, object], dict]:
@@ -726,7 +790,12 @@ def reuse_models(
         factor = None if factors is None else factors.get(icao, assess.DEFAULT_GUST_FACTOR)
         _rescore(s, th[icao], by_model, factor)
     for name, generated_at in reused_from.items():
-        latest["sources"][name]["reusedFrom"] = generated_at
+        source, _, part = name.partition(".")
+        entry = latest["sources"][source]
+        if part:  # HD58：Open-Meteo 的一半；`reusedFrom` 是兩半裡舊的那份
+            entry.setdefault("reusedParts", {})[part] = generated_at
+            generated_at = min(entry.get("reusedFrom") or generated_at, generated_at)
+        entry["reusedFrom"] = generated_at
         log.info("%s 失敗，沿用 %s 那份的模式資料（runs：%s）", name, generated_at, runs)
 
 
@@ -1044,11 +1113,17 @@ def _window_days(now: datetime) -> set[str]:
 def native_3h(status: dict) -> frozenset[str]:
     """這一報 0–72 小時真的有 3 小時資料的模式（HD35）：`Model.three_hourly`、而且它的來源
     `sources.<名稱>.ok` 是 true（失敗、沿用舊資料的不算，那時用 6 小時格的值）。"""
-    return frozenset(
-        m.id
-        for m in MODELS
-        if m.three_hourly and (status.get(MODEL_SOURCES.get(m.id, "openmeteo")) or {}).get("ok")
-    )
+    return frozenset(m.id for m in MODELS if m.three_hourly and _model_fetched(status, m.id))
+
+
+def _model_fetched(status: dict, model_id: str) -> bool:
+    """這個模式的資料是這一報自己抓到的（`native_3h`）。Open-Meteo 的模式看它那一半
+    （`parts.forecast`／`parts.ensemble`，HD58：只有一半成功時那一半照算）。"""
+    source = MODEL_SOURCES.get(model_id)
+    if source is not None:
+        return bool((status.get(source) or {}).get("ok"))
+    part = "ensemble" if model_id == openmeteo.ENSEMBLE_ID else "forecast"
+    return OPENMETEO_PARTS[part] not in openmeteo_failed(status)
 
 
 def airport_doc(
@@ -1359,7 +1434,15 @@ def run(
         timing,
         _download_extra,
     )
-    om = _call("openmeteo", lambda: openmeteo.fetch(airports), status, timing, _openmeteo_extra)
+    om = _call(
+        "openmeteo",
+        lambda: openmeteo.fetch(airports, budget_s=BUDGET_S["openmeteo"]),
+        status,
+        timing,
+        _openmeteo_extra,
+    )
+    if om is None:  # HD58：逾時或兩半都失敗
+        status["openmeteo"].setdefault("parts", {"forecast": False, "ensemble": False})
     wn_mode = wn3_mode()
     # HD15b `private`、HD43 `vote`：在算完 G 之後才跑（下面）
     private = wn_mode in ("private", "vote")
@@ -1455,6 +1538,7 @@ def run(
     if wn is not None and wn_events and not private:
         wn3_files(history, wn_events, wn, airports, factors, wn_mode, workdir / "wn3")
     failed = [n for n, d in (("ecmwf", ec), ("gfs", gf), ("aifs", af), ("aigfs", ag)) if d is None]
+    failed += openmeteo_failed(status)  # HD58：Open-Meteo 失敗的那一半
     if failed:
         sources: dict[str, dict | None] = {n: find_reuse_source(archive, n, now) for n in failed}
         if any(d is None for d in sources.values()):

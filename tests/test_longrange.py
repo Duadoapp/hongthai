@@ -373,16 +373,16 @@ def test_openmeteo_longrange_request_and_calls(monkeypatch, airports):
 
 
 def test_openmeteo_usage_budget():
-    """HD52（63 個機場）：一天一次 403.2 次（11 天沒超過 14 天，和 6 天一樣算）；加上
-    build 每天 4 報仍遠低於每日 5,000。"""
-    n = 63
+    """HD53（73 個機場）：一天一次 467.2 次（11 天沒超過 14 天，和 6 天一樣算）；加上
+    build 每天 4 報仍遠低於每日 5,000（HD52 63 個時 403.2、一天 2,898）。"""
+    n = 73
     one = openmeteo.longrange_calls(n, date(2026, 11, 1), date(2026, 11, 11))
-    assert one == 403.2 < 600  # 單一請求也在每分鐘上限內
+    assert one == 467.2 < 600  # 單一請求也在每分鐘上限內
     per_build = openmeteo.forecast_calls(n) + openmeteo.ensemble_calls(n)
-    assert round(per_build, 1) == 623.7  # 超過 600：build 那邊靠 openmeteo.Throttle 排隊
-    assert round(4 * per_build + one, 1) == 2898.0 < 5000
-    # 對照：用 forecast_days=15 抓整段會是 432.0 次
-    assert openmeteo.weighted_calls(1, 64, 15, n) == 432.0
+    assert round(per_build, 1) == 722.7  # 超過 600：build 那邊靠 openmeteo.Throttle 排隊
+    assert round(4 * per_build + one, 1) == 3358.0 < 5000
+    # 對照：用 forecast_days=15 抓整段會是 500.6 次
+    assert openmeteo.weighted_calls(1, 64, 15, n) == 500.6
 
 
 # ---- 組合、失敗與沿用 ----
@@ -432,7 +432,7 @@ def test_run_one_source_fails_others_still_out(monkeypatch, airports, tmp_path):
     assert doc["sources"]["gefs"]["ok"] is False and doc["sources"]["gefs"]["error"] == "http_503"
     assert doc["sources"]["ifsEns"]["ok"] is True and doc["sources"]["wn2Ens"]["calls"] == 326.4
     assert [w["day"] for w in doc["windows"]] == list(range(6, 16))
-    assert set(doc["airports"]) == {a.icao for a in airports} and len(doc["airports"]) == 63
+    assert set(doc["airports"]) == {a.icao for a in airports} and len(doc["airports"]) == 73
     row = doc["airports"]["RCTP"][0]
     assert row["from"] == "2026-11-01T00:00:00Z" and row["to"] == "2026-11-02T00:00:00Z"
     assert row["ifsEns"] == {"p29": 0.5, "p49": 0.25, "members": 51}
@@ -475,7 +475,7 @@ def test_gefs_gets_default_g_without_factor_file(monkeypatch, airports, tmp_path
 
     monkeypatch.setattr(gefs, "fetch", spy)
     longrange.run(utc(2026, 10, 27, 11, 47), tmp_path, airports, tmp_path)
-    assert len(got) == 63 and set(got.values()) == {1.4}
+    assert len(got) == 73 and set(got.values()) == {1.4}
 
 
 def test_source_timeout_recorded(monkeypatch, airports, tmp_path):

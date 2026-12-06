@@ -60,15 +60,20 @@ def test_list_filter_real_sample(ap):
     assert cities == {
         "3101", "3301", "3302", "3303", "3501", "3502", "3505",
         "4452", "4403", "4401", "4404", "4601", "4602",
+        # HD53：中國北方 10 個機場的地市
+        "2301", "2201", "2206", "2101", "1101", "1310", "1201", "2102", "3706", "3702",
     }  # fmt: skip
     assert {"310000", "330000", "350000", "440000", "460000", "000000"} <= issuers
+    assert {"230000", "220000", "210000", "110000", "130000", "120000", "370000"} <= issuers
     picked = [i for i in wmo_all()["items"] if swic._wanted(i, cities, issuers, NOW)]
     by = {}
     for i in picked:
         by.setdefault(i["mid"], []).append(i)
-    # 中國：浙江沿海那排大風（溫州市台與轄下縣市台、寧波北侖、象山）；廣德大霧（安徽）不抓
+    # 中國：浙江沿海那排大風（溫州市台與轄下縣市台、寧波北侖、象山）；廣德大霧（安徽）不抓。
+    # HD53 起多抓哈爾濱、白山、北京轄下的大風藍色 5 則（藍色不列，但要抓來蓋掉較舊的）
     assert {i["id"][:6] for i in by["001"]} == {
         "330300", "330327", "330326", "330305", "330381", "330383", "330382", "330206", "330225",
+        "230183", "230124", "230129", "220623", "110107",
     }  # fmt: skip
     assert {i["event"] for i in by["001"]} == {"gale"}
     assert GUANGDE not in {i["url"] for i in picked}
@@ -184,9 +189,9 @@ def test_cn_lift_expired_cancel_not_actual(ap):
     assert cancel.kind is None
     # 演習、測試
     assert parse(WENZHOU_XML.replace("<status>Actual", "<status>Exercise"), "cma") is None
-    # 其他種類（寒潮）不要
-    other = WENZHOU_XML.replace("<event>大风</event>", "<event>寒潮</event>")
-    assert parse(other.replace("<event>gale</event>", "<event>cold wave</event>"), "cma") is None
+    # 其他種類（霜凍）不要（寒潮 HD53 起收，見 test_sources_hd53.py）
+    other = WENZHOU_XML.replace("<event>大风</event>", "<event>霜冻</event>")
+    assert parse(other.replace("<event>gale</event>", "<event>Frost</event>"), "cma") is None
 
 
 def test_cn_same_family_latest(ap):
@@ -358,7 +363,7 @@ def test_ph_rainfall_red_guess(ap):
 
 def test_all_kinds_low_and_causes():
     assert set(swic.KINDS.values()) == {"low"}
-    assert len(swic.KINDS) == 4 + 3 + 2 + 2 + 6 + 5 + 1
+    assert len(swic.KINDS) == 4 + 3 + 2 + 2 + 3 + 3 + 3 + 6 + 5 + 1  # HD53 加冬天三種各 3 色
     rain = {"cma_rainstorm_red", "cma_rainstorm_orange", "kma_heavy_rain_warning"}
     for k in swic.KINDS:
         want = (
@@ -367,7 +372,7 @@ def test_all_kinds_low_and_causes():
             else "fog"
             if k.startswith("cma_fog")
             else "snow"
-            if k == "kma_heavy_snow_warning"
+            if k == "kma_heavy_snow_warning" or k.startswith(("cma_blizzard", "cma_road_icing"))
             else "wind"
         )
         assert assess.warning_cause(k) == want, k
@@ -404,12 +409,13 @@ def test_fetch_with_samples(ap, monkeypatch):
     monkeypatch.setattr(swic, "http_get", fake_http(caps, calls=calls))
     airports = list(ap.values())
     data = swic.fetch(airports, NOW)
-    # 中國 9 則＋韓國 1＋菲律賓 6，每個 URL 一次；沒有原文的那幾則記在 cap_errors
-    assert data.caps == 16
-    assert len(calls) == 17 and len({u for u, _ in calls}) == 17
+    # 中國 14 則（HD53 起多 5 則北方的大風藍色）＋韓國 1＋菲律賓 6，每個 URL 一次；沒有原文的
+    # 那幾則記在 cap_errors
+    assert data.caps == 21
+    assert len(calls) == 22 and len({u for u, _ in calls}) == 22
     assert calls[0] == (swic.URL, swic.LIST_TIMEOUT)
     assert {t for _, t in calls[1:]} == {swic.CAP_TIMEOUT}
-    assert set(data.cap_errors) == set(data.raw["capErrors"]) and len(data.cap_errors) == 13
+    assert set(data.cap_errors) == set(data.raw["capErrors"]) and len(data.cap_errors) == 18
     assert sorted(a.kind for a in data.alerts) == [
         "cma_gale_yellow",
         "kma_strong_wind_advisory",
@@ -444,6 +450,6 @@ def test_build_call_records_failure(ap, monkeypatch):
     assert sw is not None
     assert (status["swic"]["ok"], status["swic"]["caps"], status["swic"]["capErrors"]) == (
         True,
-        16,
-        15,
+        21,
+        20,
     )
