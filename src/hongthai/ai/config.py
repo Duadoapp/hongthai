@@ -201,8 +201,8 @@ WN3_NAME_PATTERNS = (
 
 # ---- 來源代號（HD40）----
 # 每句短評的 `src`：精簡文字（`prompt.airport_text`）每一段前面的 `[代號]`。官方四個、給 AI 看的模式
-# （`Model.ai`；`wn3` 只在 `observe` 模式）、多模式綜合（HD43 `vote`：WeatherNext 3 那段的代號，
-# 不寫模式名）、投票、規則燈。網頁上標的名稱四語在 `SOURCE_NAMES`
+# （`Model.ai`；`wn3` 一律不是，HD56 拿掉 `observe`）、多模式綜合（HD43 `vote`：WeatherNext 3 那段
+# 的代號，不寫模式名；HD56 起只有等級）、投票、規則燈。網頁上標的名稱四語在 `SOURCE_NAMES`
 OFFICIAL_SOURCES = ("taf", "metar", "warning", "confirmed")
 DERIVED_SOURCES = ("vote", "rule")
 MODEL_SOURCES = tuple(m.id for m in WEATHER_MODELS if m.ai)

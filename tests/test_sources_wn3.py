@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -33,7 +34,7 @@ def _airports(airports, *icaos):
 def test_switches_default_and_env():
     assert config.wn3_mode({}) == "vote"  # HD43：投一票、數值不公開
     assert config.wn3_mode({"WN3_MODE": "private"}) == "private"  # HD15b：隱形旁觀
-    assert config.wn3_mode({"WN3_MODE": "observe"}) == "observe"
+    assert "observe" not in config.WN3_MODES  # HD56：數值公開的模式拿掉了
     assert config.wn3_mode({"WN3_MODE": "report-only"}) == "report-only"
     assert config.wn3_mode({"WN3_MODE": "public"}) == "vote"  # 不認得 → 預設
     assert config.wn3_voting({}) is True  # HD43：預設投
@@ -595,6 +596,18 @@ def test_report_run_is_cc_by_window():
     assert wn3report.report_run(utc(2026, 10, 25, 0, 59)) == utc(2026, 10, 19, 18)
 
 
+def test_observe_mode_removed_falls_back_to_vote(monkeypatch, caplog):
+    """HD56：`WN3_MODE=observe`（數值公開）拿掉了：退回預設 `vote`，印一行警告（一個行程一次）。"""
+    monkeypatch.setattr(config, "_warned_removed", set())
+    caplog.set_level(logging.WARNING, logger="hongthai")
+    assert config.wn3_mode({"WN3_MODE": "observe"}) == "vote"
+    assert config.wn3_mode({"WN3_MODE": " observe "}) == "vote"
+    warns = [r.getMessage() for r in caplog.records if "已經移除" in r.getMessage()]
+    assert warns == ["WN3_MODE=observe 這個模式已經移除（HD56），改用預設 vote"]
+    assert config.wn3_mode({"WN3_MODE": "private"}) == "private"  # 其他模式照舊
+    assert config.wn3_mode({"WN3_MODE": "report-only"}) == "report-only"
+
+
 def _data(airports, wind=30.0):
     return wn3.Wn3Data(RUN, {a.icao: hours(wind=wind) for a in airports}, "bigquery")
 
@@ -628,10 +641,8 @@ def test_report_doc_and_write_event_files(tmp_path, airports):
         tmp_path, [EV], data, aps, f, "report-only", tmp_path / "w", with_tracks=False
     )
     assert again.written == [] and again.skipped == 1
-    observe = wn3report.report_doc(data, aps, f, "observe")
-    assert (
-        observe["license"] == wn3.TERMS_URL and "experimental modelling" in observe["attribution"]
-    )
+    vote = wn3report.report_doc(data, aps, f, "vote")  # 私人 bucket 那份：即時資料的條款
+    assert vote["license"] == wn3.TERMS_URL and "experimental modelling" in vote["attribution"]
 
 
 def test_write_event_files_tracks_need_seed_and_mslp(tmp_path, airports, monkeypatch):
@@ -676,8 +687,8 @@ def test_saved_factors(tmp_path):
 
 
 def test_env_switches_at_import():
-    """`MODELS` 在載入時看環境變數：`WN3_MODE` 是 `vote`（預設）或 `observe` 才有 wn3，
-    `WN3_VOTING=0` 才不投；`vote` 時藏值、不當一般模式給 AI。"""
+    """`MODELS` 在載入時看環境變數：`WN3_MODE` 是 `vote`（預設）才有 wn3，`WN3_VOTING=0` 才不投；
+    一律藏值、不當一般模式給 AI。HD56：`observe` 拿掉了，設了退回 `vote`（藏值）並印一行警告。"""
     import os
     import subprocess
     import sys
@@ -695,13 +706,17 @@ def test_env_switches_at_import():
         out = subprocess.run(
             [sys.executable, "-c", code], env={**base, **env}, capture_output=True, text=True
         )
-        return out.stdout.split()
+        return out.stdout.split(), out.stderr
 
-    assert run() == ["12", "wn3", "True", "True", "False"]  # HD43：8 票＋3 個旁觀＋WN3
-    assert run(WN3_MODE="private") == ["11", "cma", "False", "False", "False"]  # HD33b
-    assert run(WN3_VOTING="0") == ["12", "wn3", "False", "True", "False"]
-    assert run(WN3_MODE="observe") == ["12", "wn3", "True", "False", "True"]
-    assert run(WN3_MODE="observe", WN3_VOTING="0") == ["12", "wn3", "False", "False", "True"]
+    assert run()[0] == ["12", "wn3", "True", "True", "False"]  # HD43：8 票＋3 個旁觀＋WN3
+    assert run(WN3_MODE="private")[0] == ["11", "cma", "False", "False", "False"]  # HD33b
+    assert run(WN3_VOTING="0")[0] == ["12", "wn3", "False", "True", "False"]
+    # HD56：`observe` 當不認得的值 → 預設 `vote`（藏值、不給 AI），印一次警告
+    out, err = run(WN3_MODE="observe")
+    assert out == ["12", "wn3", "True", "True", "False"]
+    assert err.count("WN3_MODE=observe 這個模式已經移除") == 1
+    assert run(WN3_MODE="observe", WN3_VOTING="0")[0] == ["12", "wn3", "False", "True", "False"]
+    assert "已經移除" not in run(WN3_MODE="public")[1]  # 單純不認得的值照舊不印
 
 
 def test_budget_and_workflow_timeout():

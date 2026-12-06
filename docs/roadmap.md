@@ -11,6 +11,7 @@
 | --- | --- | --- | --- |
 | HD56 | WN3 即時數值的三道保險（R2）：拿掉 `observe`、上傳前檢查、AI 的多模式綜合只給等級、公開的 AI 錯誤只留代碼 | Opus 高 | `config.py`、`ai/`、`build.yml` 一步、測試 |
 | HD57 | 發布 job 驗證收集端的 patch（R2）：`base` 在歷史上、路徑與檔案類型清單、重跑不重複、衝突不整批丟 | Fable 5.2 高 | 三支 workflow 的 publish、`tools/` |
+| HD58 | Open-Meteo 429：記診斷、預報與系集各自成敗、失敗的沿用上一報（R3） | Opus 高 | `sources/openmeteo.py`、`build.py`、測試 |
 | HD53 | 北方機場第二批：中國北方 10 個（63 → 73，`north-china`） | Opus 高 | `airports.json`、`config.py`、README、測試 |
 | （擬稿） | 颱風薔琵驗證頁與 FB 貼文：Shawn 逐句看稿中；定稿後開 HW27（`duado.app/hongthai/report/29w`） | — | — |
 

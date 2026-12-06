@@ -1,5 +1,6 @@
 """HD30：AI 呼叫失敗時記下錯誤訊息——`AiError.message` 的取法與清理（≤ 200 字、換行改空白、
 遮金鑰樣式）、戰績的 `message`、`timing/` 的 `errorMessages`；`latest.json` 的 `sources.ai` 不變。
+HD56：戰績與 `timing/` 是公開的（`data` 分支），兩個欄位的值改成錯誤代碼，供應商回的文字不放。
 
 全部不連網：SDK 的例外用真的類別建、`Duel` 的模型換成假的 `evaluate`。
 """
@@ -222,16 +223,18 @@ def _rows(tmp_path) -> dict[str, dict]:
 
 def test_duel_records_messages(tmp_path):
     """Claude 3 個全部 400（餘額不足）：每筆記 `message`、`errorMessages` 只一則；Gemini 成功沒有
-    `message`。`latest.json` 的 `sources.ai` 照舊只有代碼。"""
+    `message`。`latest.json` 的 `sources.ai` 照舊只有代碼。HD56：`message`／`errorMessages` 的值
+    是代碼，供應商的訊息原文不進任何輸出。"""
     ev = {"claude": msg_model(("http_400", CREDIT_MESSAGE)), "gemini": fake_model()}
     res = ai_run.evaluate_all(duel_doc(3, 1), None, NOW, tmp_path, evaluators=ev)
     rows = _rows(tmp_path)
     for icao in ("RC00", "RC01", "RC02"):
         assert rows[icao]["claude"]["detail"] == "http_400:-:-"
-        assert rows[icao]["claude"]["message"] == CREDIT_MESSAGE
+        assert rows[icao]["claude"]["message"] == "http_400"
         assert "message" not in rows[icao]["gemini"]
     assert "message" not in rows["ZZ00"]["claude"]  # skipped
-    assert res["errorMessages"] == {"claude": CREDIT_MESSAGE, "gemini": None}
+    assert res["errorMessages"] == {"claude": "http_400", "gemini": None}
+    assert "credit" not in json.dumps(res) and "credit" not in json.dumps(rows)
     src = res["source"]
     assert src["errors"] == {"claude": "http_400"}
     assert "errorMessages" not in src and "message" not in json.dumps(src)
@@ -240,7 +243,7 @@ def test_duel_records_messages(tmp_path):
 
 
 def test_duel_retry_message(tmp_path):
-    """503 重試後 429：戰績記第二次的訊息，`errorMessages` 是第一則（重試前那次）。"""
+    """503 重試後 429：戰績記第二次的代碼，`errorMessages` 是第一則（重試前那次）的代碼。"""
     ge = msg_model(
         ("http_503", "UNAVAILABLE: overloaded"), ("http_429", "RESOURCE_EXHAUSTED: quota")
     )
@@ -248,8 +251,8 @@ def test_duel_retry_message(tmp_path):
         duel_doc(1, 0), None, NOW, tmp_path, evaluators={"claude": fake_model(), "gemini": ge}
     )
     g = _rows(tmp_path)["RC00"]["gemini"]
-    assert g["detail"] == "http_429:-:-:retried" and g["message"] == "RESOURCE_EXHAUSTED: quota"
-    assert res["errorMessages"] == {"claude": None, "gemini": "UNAVAILABLE: overloaded"}
+    assert g["detail"] == "http_429:-:-:retried" and g["message"] == "http_429"
+    assert res["errorMessages"] == {"claude": None, "gemini": "http_503"}
 
 
 def test_duel_retry_then_ok_keeps_first_message(tmp_path):
@@ -259,7 +262,7 @@ def test_duel_retry_then_ok_keeps_first_message(tmp_path):
     )
     g = _rows(tmp_path)["RC00"]["gemini"]
     assert g["status"] == "ok" and "message" not in g and "detail" not in g
-    assert res["errorMessages"]["gemini"] == "DEADLINE_EXCEEDED: x"
+    assert res["errorMessages"]["gemini"] == "http_504"
 
 
 def test_duel_content_error_no_message(tmp_path):
@@ -271,7 +274,8 @@ def test_duel_content_error_no_message(tmp_path):
 
 
 def test_run_ai_timing_error_messages(tmp_path, monkeypatch):
-    """`timing/` 的 `ai` 那行多 `errorMessages`；`latest.json` 的 `sources.ai` 不加。"""
+    """`timing/` 的 `ai` 那行多 `errorMessages`（HD56：值是代碼）；`latest.json` 的 `sources.ai`
+    不加。"""
     monkeypatch.setattr(
         ai_run,
         "EVALUATORS",
@@ -282,7 +286,8 @@ def test_run_ai_timing_error_messages(tmp_path, monkeypatch):
     build.run_ai(latest, None, NOW, tmp_path / "history", timing)
     line = json.loads(timing.path.read_text("utf-8").splitlines()[-1])
     assert line["source"] == "ai"
-    assert line["errorMessages"] == {"claude": CREDIT_MESSAGE, "gemini": None}
+    assert line["errorMessages"] == {"claude": "http_400", "gemini": None}
+    assert CREDIT not in timing.path.read_text("utf-8")
     src = latest["sources"]["ai"]
     assert src["errors"] == {"claude": "http_400"} and "errorMessages" not in src
     assert set(src) == {"ok", "seconds", "calls", "errors"}
@@ -297,3 +302,57 @@ def test_run_ai_fallback_timing_error_messages_null(tmp_path, monkeypatch):
     build.run_ai(duel_doc(1, 0), None, NOW, tmp_path / "history", timing)
     line = json.loads(timing.path.read_text("utf-8").splitlines()[-1])
     assert line["errorMessages"] is None
+
+
+# ---- HD56：有多模式綜合那段的機場，日誌只印代碼與 trace() ----
+
+
+PROMPT_ECHO = "invalid_request_error: prompt too long near '[multi] 多模式綜合 等級 high'"
+
+
+def test_blend_airport_logs_only_code_and_trace(tmp_path, caplog, airports):
+    """供應商回的錯誤文字可能帶著提示的片段（例如多模式綜合那段）：有那段的機場，非內容錯誤也只印
+    代碼與 `trace()`；戰績、`errorMessages`、日誌都沒有那段文字。沒有那段的機場照舊印訊息。"""
+    import logging
+
+    from test_wn3_vote import _assemble, _data
+
+    aps = [a for a in airports if a.icao == "RCTP"]
+    doc = _assemble(aps, _data(aps))
+    caplog.set_level(logging.DEBUG)
+    ev = {"claude": msg_model(("http_400", PROMPT_ECHO)), "gemini": fake_model()}
+    res = ai_run.Duel(doc, None, NOW, tmp_path, evaluators=ev).run()
+    assert res["airports"]["RCTP"]["claude"]["error"] == "http_400"
+    assert res["errorMessages"]["claude"] == "http_400"
+    logs = "\n".join(r.getMessage() for r in caplog.records)
+    assert "AI claude RCTP 失敗：http_400［http_400:-:-］" in logs
+    rows = (tmp_path / "ai").glob("*.json")
+    for text in [logs, json.dumps(res, ensure_ascii=False), *(p.read_text("utf-8") for p in rows)]:
+        assert "prompt too long" not in text and "多模式綜合 等級" not in text
+    # 沒有那段的機場（這裡把 WN3 那筆拿掉）：日誌照舊印訊息（公開的檔一樣只有代碼）
+    for s in doc["airports"][0]["slots"]:
+        s["model"]["models"] = [e for e in s["model"]["models"] if e["id"] != "wn3"]
+    caplog.clear()
+    res = ai_run.Duel(doc, None, NOW, tmp_path / "b", evaluators=ev).run()
+    assert "prompt too long" in "\n".join(r.getMessage() for r in caplog.records)
+    assert "prompt too long" not in json.dumps(res, ensure_ascii=False)
+
+
+def test_blend_airport_unexpected_exception_logs_class_only(tmp_path, caplog, airports):
+    """有那段的機場：SDK 沒預期的例外只印類別（不印例外文字與 traceback）。"""
+    import logging
+
+    from test_wn3_vote import _assemble, _data
+
+    aps = [a for a in airports if a.icao == "RCTP"]
+    doc = _assemble(aps, _data(aps))
+
+    def evaluate(text, *, client=None, timeout=60):
+        raise ValueError("echo: [multi] 多模式綜合 等級 high")
+
+    caplog.set_level(logging.DEBUG)
+    ev = {"claude": SimpleNamespace(make_client=object, evaluate=evaluate), "gemini": fake_model()}
+    res = ai_run.Duel(doc, None, NOW, tmp_path, evaluators=ev).run()
+    assert res["airports"]["RCTP"]["claude"]["error"] == "network"
+    assert "沒預期的例外 ValueError" in caplog.text
+    assert "多模式綜合 等級" not in caplog.text and all(r.exc_info is None for r in caplog.records)

@@ -227,11 +227,13 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
     那筆是完整的（投票、模式沿用的重算、3 小時格、AI 都用），寫出去之前才換掉（`build.hide_wn3`、
     `assess.public_slots`）。`WN3_PUBLIC_LEVEL=0`（repo Variable）關掉：那筆回到只有 `{"id", "valuesHidden"}`、
     頂層沒有 `levelPublic`，和 HD43 一樣
-  - AI 拿得到 WN3（「多模式綜合」那段，`ai/prompt.py`），但不准寫出數值、不准歸因（程式檢查＋重生，下面「AI 對決」）
+  - AI 拿得到 WN3 的等級（「多模式綜合」那段，`ai/prompt.py`；HD56 起只有等級、沒有數值），不准歸因（程式檢查＋重生，下面「AI 對決」）
   - 起報超過 121 小時（任何讀法下都是 CC BY 4.0）照舊每天搬進 `data` 分支的 `history/wn3/`
   `WN3_VOTING=0`：照樣藏值、只旁觀。`private`（HD15b）：只寫私人 bucket、`latest.json` 只有 `sources.wn3` 的
   中繼資料、不投票。`report-only`：只在事件期間抓 5 天前那一報寫 `history/events/<id>/wn3/` 與路徑檔。`observe`
-  會**公開數值**，要 Google 書面同意才能切（目前不能用）。HD15c 的 R2 旁觀等級 HD43 拿掉了。三個開關都是環境變數
+  （**公開數值**）HD56 拿掉了：`WN3_MODE=observe` 當不認得的值、退回 `vote` 並印一行警告；`build.yml` 上傳 artifact
+  之前另外跑 `tools/check_wn3_public.py`（公開的檔裡 `wn3` 那筆多了 `id`／`valuesHidden`／`level` 以外的鍵就失敗、
+  不上傳）。HD15c 的 R2 旁觀等級 HD43 拿掉了。三個開關都是環境變數
   （Actions 的 repo Variables `WN3_MODE`、`WN3_VOTING`、`WN3_PUBLIC_LEVEL`），預設值在 `src/hongthai/config.py`；**repo Variable
   `WN3_MODE` 要沒設或設 `vote`**
 - **Open-Meteo 失敗或逾時**：這一報沒有這三票（三筆全 `null`、不算分母，其他照 5 票算），`sources.openmeteo.ok:
@@ -421,7 +423,7 @@ Shawn 2026-10-23、2026-10-25 00:35 定案（Duado spec 第 16 節「颱風期�
   | `icon` | Open-Meteo 逐時，ICON global 0–78 小時原生 1 小時 | `false` |
   | `jma` | Open-Meteo 逐時，但雨量是每 6 小時一個值平均攤到 6 個小時、風是內插的（metadata `jma_gsm` 的 `temporal_resolution_seconds` 21600） | `true` |
   | `wn2-ens` | Open-Meteo `temporal_resolution=native`，每 6 小時 | `true` |
-  | `wn3`（`observe` 才有） | 風只讀 6 小時整的步長（`wn3.STEP_H`）；雨量逐時（HD49），但整筆照 6 小時格放 | `true` |
+  | `wn3`（`vote` 才有，寫出去之前藏起來） | 風只讀 6 小時整的步長（`wn3.STEP_H`）；雨量逐時（HD49），但整筆照 6 小時格放 | `true` |
   | `gem`、`arpege`（HD33b 旁觀） | Open-Meteo 逐時，原生 1 小時（metadata `cmc_gem_gdps_15km`、`meteofrance_arpege_world025` 的 `temporal_resolution_seconds` 3600；ARPEGE 約 102 小時後沒有） | `false` |
   | `cma`（HD33b 旁觀） | Open-Meteo 逐時，原生 3 小時（metadata `cma_grapes_global` 10800；3 小時格各有一個原生值） | `false` |
 
@@ -783,8 +785,8 @@ H10（2026-10-18）之後：
   AI 對決；`bytes` 是 0、`calls` 是這一報每個模型呼叫了幾次；HD26 起多 `usage`——兩家這一報的 token 合計，鍵同
   戰績的 `usage` 再加 `calls`（有回應的次數），都沒數字的鍵是 `null`——與估計費用 `costUsd`
   `{"claude": 美元, "gemini": 美元}`，算不出來是 `null`；HD30 起多 `errorMessages`
-  `{"claude": 字串或 null, "gemini": 字串或 null}`——各模型這一報**第一則**錯誤的訊息（同一報 20 個都一樣也只記
-  一則；沒有 HTTP、逾時、網路錯誤是 `null`，AI 步驟整個壞掉時整欄是 `null`）；見「AI 對決」）、`og`（HD1 起，分享預覽圖；改發布上一份時
+  `{"claude": 字串或 null, "gemini": 字串或 null}`——各模型這一報**第一則** HTTP、逾時、網路錯誤的**代碼**（HD56
+  前是訊息原文；同一報 20 個都一樣也只記一則；沒有這類錯誤是 `null`，AI 步驟整個壞掉時整欄是 `null`）；見「AI 對決」）、`og`（HD1 起，分享預覽圖；改發布上一份時
   也有）、`airports3h`（HD35，機場頁的 3 小時格；在 `flights` 之後、`ai` 之前；多 `files`（發了幾個機場檔）與
   `mismatches`（3 小時與 6 小時等級不一致的格數），`bytes` 是全部機場檔不縮排的總大小，有機場算不出來時
   `ok: false`、`error` 是那幾個 IATA 用 `,` 接，整步壞掉是 `*`）、`done`（照執行順序）
@@ -999,8 +1001,8 @@ HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 
       | `vote` | 每格模式層的等級、投票結果、歐洲與美國模式是否一致 | 模式投票 | 模式投票 | 模式投票 | Model vote |
       | `rule` | 每格的等級、依據、`causes`、落差，與規則燈門檻說明 | 規則燈 | 規則燈 | 规则灯 | Rule-based light |
 
-      模式代號就是 `models[].id`，只有給 AI 看的模式（`Model.ai`）才有；`WN3_MODE=observe` 時多 `wn3`
-      （Google 的新一代 AI 系集／Google next-generation AI ensemble）。HD33b 的三個旁觀模式不給 AI，沒有代號。
+      模式代號就是 `models[].id`，只有給 AI 看的模式（`Model.ai`）才有；`wn3` 一律不是代號（HD56 拿掉
+      `observe` 之前，那個模式時多 `wn3`）。HD33b 的三個旁觀模式不給 AI，沒有代號。
       `multi`（HD43）只在 `WN3_MODE=vote` 時有；`vote` 時 `wn3` 不是代號（不寫模式名）
 - `sources.ai`：`{ "ok": <兩個模型至少一個有成功>, "seconds", "calls": { "claude": n, "gemini": n },
   "errors": { "<模型>": "<代碼>" }, "geminiLocation" }`；`calls` 是這一報的呼叫次數，`errors` 只列有失敗的模型（那個模型
@@ -1793,7 +1795,7 @@ WN2 這一個請求（HD52 起 63 個機場）：1 個變數 × 64 個成員 ÷ 
   - **WeatherNext 3**（HD15，`wn3`）：同 GFS 那套找中心（`tracks.grid_field` 把任何規則經緯網格換成 `Field`，
     GFS／AIGFS／AIFS 的 GRIB 也改經過它，結果不變），用統計 Zarr 的**平均**海平面氣壓
     `mean_sea_level_pressure_mean`（0.1°，每 6 小時），存 `tracks/<起報>-wn3.json`（格式同 GFS）。
-    `report-only` 時是 5 天前那一報（下一條），`observe` 時是這一報、由來源 `tracks` 一起抽；`private`
+    `report-only` 時是 5 天前那一報（下一條）；`private`
     （預設，HD15b）build 不抽，只有補抓（下一條）寫，點只到「現在 − 1 小時」
 - **WeatherNext 3 事件檔**（HD15，`src/hongthai/wn3report.py`）`wn3/<起報 YYYYMMDDTHHMM>Z.json`：51 個機場
   從起報起算的 20 格（`leadHours` 6–120），每格的數字同 `models[]` 的 `wn3` 那筆（`windKt`、估算 `gustKt`、
@@ -1809,7 +1811,7 @@ WN2 這一個請求（HD52 起 63 個機場）：1 個變數 × 64 個成員 ÷ 
                           "windKtP90": 29.8, "levels": {…}, "level": "low"}, …], …}}
   ```
 
-  `observe`、`private` 時 `license` 是條款網址、`attribution` 是條款要的那段固定標註。**補報**（HD15b 改）：
+  `vote`、`private`（私人 bucket 那份）時 `license` 是條款網址、`attribution` 是條款要的那段固定標註。**補報**（HD15b 改）：
   `events` workflow 勾 `backfill-tracks` 時接著補 WN3：`--from` 以後、事件期間**每個已發布的主報**都抓，但
   **公開寫進 `data` 分支的只留有效時間已經過了 1 小時的部分**——每格的 `to` ≤ 現在 − 1 小時才寫、路徑檔的點
   `validAt` ≤ 同一個時間（查詢也只查到那裡）；截過的檔多 `"clippedAt": "<截到的時間>"`，路徑檔的 `stop` 是
@@ -2135,8 +2137,11 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   - 估計（11/01–11/09 重建）：Claude 每次 input 18,600 → 16,400、快取讀 3,300 → 4,300、命中 15% → 20%、每次
     US$0.106 → 0.098（約 −7%）；Gemini 每次 input 16,600 → 15,900、US$0.042 → 0.040（約 −4%，促銷價）
 - **錯誤訊息**（HD30，2026-10-22 01:05Z 那報 Claude 20 個全部 `http_400`，紀錄只有 `http_400:-:-`，到 Console
-  才知道是餘額不足）：HTTP、逾時、網路錯誤時記下 API 回的錯誤訊息（`AiError.message`），**只進戰績與
-  `timing/`**，`latest.json` 的 `sources.ai.errors` 照舊只有代碼；提示詞、模型、參數都沒動
+  才知道是餘額不足）：HTTP、逾時、網路錯誤時記下 API 回的錯誤訊息（`AiError.message`），~~只進戰績與
+  `timing/`~~，`latest.json` 的 `sources.ai.errors` 照舊只有代碼；提示詞、模型、參數都沒動。**HD56 起公開的檔只放
+  代碼**：戰績與 `timing/` 都在公開的 `data` 分支，供應商回的文字可能帶著提示的片段，所以戰績的 `message` 與
+  `errorMessages` 欄位名不變、值改成那次錯誤的代碼（例如 `http_400`）；訊息原文只在記憶體與沒有多模式綜合那段的
+  機場的 log
   - Claude：`anthropic.APIStatusError` 的 `body`（`{"type": "error", "error": {"type", "message"}}`）→
     `"<type>: <message>"`（例如 `"invalid_request_error: Your credit balance is too low ..."`），取不到用 `str(e)`
   - Gemini：`google.genai.errors.APIError` 的 `status`／`message` → `"<status>: <message>"`（例如
@@ -2147,29 +2152,31 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
     `Bearer ` 後面、長度 ≥ 32 的英數字串，含 `_`、`-`），再把換行與連續空白改成一個空白、只留前 200 字
     （`parse.MAX_MESSAGE_CHARS`）。不記請求內容與回應內文；`bad_format`、`bad_wording`、`refusal`、`no_api_key`
     沒有訊息
-  - log 那行照樣印，訊息接在代碼後面：`AI claude RCTP 失敗：http_400: invalid_request_error: Your credit balance
-    is too low ...［http_400:-:-］（0.4 秒）`
+  - log 那行照樣印，訊息接在代碼後面：`AI claude RJTT 失敗：http_400: invalid_request_error: Your credit balance
+    is too low ...［http_400:-:-］（0.4 秒）`；HD56 起有多模式綜合那段的機場（日韓以外）只印
+    `AI claude RCTP 失敗：http_400［http_400:-:-］（0.4 秒）`
 - **WeatherNext 3：多模式綜合與洩漏檢查**（HD43，2026-10-28 Shawn 定案）：
   - `WN3_MODE=vote` 時，日本、南韓以外、這一報有 WN3 資料的機場，精簡文字最後多一段 `[multi] 多模式綜合`
-    （`prompt.multi_lines`）：每格一行平均風、估算陣風、側風、6 小時雨量、等級——**這是送給 AI 的內部輸入**，
-    不寫模式名（不出現 WeatherNext、WN3、Google 的新一代 AI）；那段的說明與系統提示第 10 條都寫明「只能影響整體
-    判斷，不能引用這段的任何數字、不能說是哪個模式說的；用到這段的句子 `src` 寫 `multi`」。投票句照 `model.vote`
+    （`prompt.multi_lines`）：每格一行整體等級與四個分項等級（風、雨、雪、霧；HD56 起**只有等級、沒有任何數值**，
+    HD43 原本還給平均風、估算陣風、側風、6 小時雨量），不寫模式名（不出現 WeatherNext、WN3、Google 的新一代
+    AI）；那段的說明與系統提示第 10 條都寫明「只能影響整體判斷、不能說是哪個模式說的；用到這段的句子 `src` 寫
+    `multi`」。投票句照 `model.vote`
     （含 WN3 那票），規則說明多一句「另有一個模式也投一票」。WN3 不是一般的模式明細（`Model.ai=False`）
   - **程式檢查**（不只靠提示詞）：格式通過後先查名字（`parse.check_wn3_names`，在一般用字檢查之前）：四語任一語
-    出現 `WeatherNext`／`Weather Next`／`WN3`（不分大小寫）或白話名（新一代 AI、next-generation AI）→ 違規；
-    再查數字（`parse.check_wn3`）：那段的數值四捨五入到整數，扣掉精簡文字其他段落出現過的所有整數（門檻、其他
-    模式、格的編號、日期時間……），剩下的是 **WN3 獨有的數字**（`prompt.wn3_numbers`）；每語每句的數字（全形先轉
-    半形）四捨五入後落在裡面 → 違規。和其他來源同值的數字不算
-  - 違規（`parse.Wn3Leak`，代碼 `bad_wording`、標記 `wn3/name`／`wn3/number`）→ **同一段文字重生一次**；再違規 →
+    出現 `WeatherNext`／`Weather Next`／`WN3`（不分大小寫）或白話名（新一代 AI、next-generation AI）→ 違規。
+    HD43 的數字檢查（`prompt.wn3_numbers`：那段獨有的整數）HD56 拿掉了：那段沒有數字可擋，而且整數比對擋不住
+    小數（23.4）與和其他模式同整數的值；`parse.check_wn3` 只剩「沒給那段卻用 `multi`」（`bad_format`）
+  - 違規（`parse.Wn3Leak`，代碼 `bad_wording`、標記 `wn3/name`；HD56 前還有 `wn3/number`）→ **同一段文字重生一次**；再違規 →
     **這個機場這一報拿掉那段重生**（`airport_text(..., wn3=False)`；這次 `src` 用 `multi` 是 `bad_format`）；第三次
     照一般的流程（還是違規就是 `bad_wording`、`detail` 尾巴 `wn3/…`）。重生同 HD17 的重試：算一次呼叫、要有剩餘
     預算；被丟掉那幾次的 token 數加進 `usage` 合計（費用照算）。沒有那段的機場（日韓、這一報沒有 WN3）照舊，名字
     違規直接 `bad_wording`、不重生
-  - 紀錄：`sources.ai` 的 `wn3Retries`、`wn3Dropped` 只有次數；log 只印標記（`wn3/number`），不印違規的句子或數字；
-    戰績（`history/ai/`）照舊只存等級與格，**提示詞（含 WN3 數值）不存檔**
-  - 誤判：數字檢查只看「WN3 獨有」的整數，最常見的誤判是模型剛好寫了一個和 WN3 獨有值相同、但出自別處推算的數字
-    （例如自己加總）——規則本來就不准自己算，重生一次的代價可以接受；名字檢查的 `WN 3` 要前後不是英數字才算
-  - 成本：那段每個機場約 2,300 字（20 格；2026-10-28 用假資料量），約 1,800–2,300 token。每報最多 20 個機場、兩個
+  - 紀錄：`sources.ai` 的 `wn3Retries`、`wn3Dropped` 只有次數；log 只印標記（`wn3/name`），不印違規的句子；
+    戰績（`history/ai/`）照舊只存等級與格，**提示詞（含 WN3 等級）不存檔**。HD56：有那段的機場，任何錯誤的 log
+    都只印代碼與 `trace()`（HD43 只擋內容錯誤），沒預期的例外只印類別
+  - 誤判：名字檢查的 `WN 3` 要前後不是英數字才算
+  - 成本：那段每個機場約 2,300 字（20 格；2026-10-28 用假資料量），約 1,800–2,300 token；HD56 只給等級之後約
+    1,300 字（下面的估計是 HD43 的，現在約少四成）。每報最多 20 個機場、兩個
     模型 → Claude 約 4.6 萬 token × US$4／百萬 ≈ **US$0.18**、Gemini 約 4.6 萬 × US$2（促銷，12/1 起 4）≈
     **US$0.09**；一報合計約 US$0.27（一天 4 報約 US$1.1）。每次重生是整個機場再評一次（Claude 約 US$0.08、Gemini
     約 US$0.04）
@@ -2281,12 +2288,12 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
               "usage": { "input": 11800, "output": 880, "thinking": 1100, "cacheRead": null } }
   ```
 - `claude`／`gemini` 因 HTTP、逾時、網路錯誤失敗時多一個 `message`（HD30，`latest.json` 不加；只在有錯誤時）：
-  API 回的錯誤訊息，清理過、≤ 200 字（見上面「AI 對決」的「錯誤訊息」）；重試過的是第二次的。內容錯誤
-  （`bad_format`、`bad_wording`、`refusal`）沒有
+  HD56 起是那次錯誤的代碼（之前是 API 回的錯誤訊息原文；見上面「AI 對決」的「錯誤訊息」）；重試過的是第二次的。
+  內容錯誤（`bad_format`、`bad_wording`、`refusal`）沒有
 
   ```json
   "claude": { "status": "error", "level": null, "detail": "http_400:-:-", "seconds": 0.4, "usage": null,
-              "message": "invalid_request_error: Your credit balance is too low to access the Anthropic API. ..." }
+              "message": "http_400" }
   ```
 
 ## 分享預覽圖
@@ -2385,17 +2392,12 @@ HD15（2026-10-20，Google WeatherNext 3；`schema` 維持 `1`，**只加值**�
   "estimateBytes", "bytesProcessed", "bytesBilled", "rain"}`，BigQuery 失敗退到 Zarr 時多 `bqError`、氣壓讀不到時
   多 `mslpError`、雨量讀不到時多 `rainError`（HD49）；失敗時 `ok: false`、`error`（核准前 `http_403`）、`mode`。頂層 `models`、`runs`、每格
   `models[]` 都**沒有** `wn3`
-- **`WN3_MODE=observe`**（**公開數值**，Google 書面同意公開數值後才能切；欄位到時再經 Shawn 轉 Duado）：
-  - 頂層 `models[]` 多第 9 筆 `{"id": "wn3", "name": {四語都是 "Google WeatherNext 3"}, "voting": false}`
-    （`WN3_VOTING=1` 時 `true`）
-  - `slots[].model.models[]` 每格多 `wn3` 那筆：`windKt`（p50 平均風，格內最大）、`gustKt`（估算，
-    `gustEstimated: true`、`gustFactor`、`gustFactorBasis`）、`crosswindKt`、`rain6hMm`、`ptype`（一律 `null`）、
-    `visibilityM`（`null`）、`p49Kt`（`null`）、`levels`（`snow`、`fog` 永遠 `null`）、`level`，**另外多一個鍵
-    `windKtP90`**（節，一位小數；格內最大的 p90 平均風，不乘 G；只有這筆有這個鍵）
-  - 頂層 `runs.wn3`（ISO 或 `null`）；`sources.wn3` 同上（`mode: "observe"`）
-  - 旁觀時 `vote.total` 不含它；失敗那一報那筆全是 `null`（不沿用）
-- 大小：`observe` 時每格多一筆約 280 bytes × 1,020 格 ≈ 多 290 KB；`vote` 每格多 33 bytes × 720 格 ≈ 多 24 KB；
-  `report-only`、`private` 不變
+- ~~`WN3_MODE=observe`~~（**公開數值**）HD56 拿掉了：設了也退回 `vote`（印一行警告），`latest.json` 不會再有帶數值的
+  `wn3` 那筆。`build.yml` 上傳 artifact 之前的獨立檢查（`tools/check_wn3_public.py`）：公開的檔（`public/` 與 `data`
+  這次新增、修改的 JSON）裡 `id` 是 `wn3` 的每一筆只能有 `id`、`valuesHidden`、`level`（`level` 只能是等級或
+  `null`），頂層 `models[]` 那筆只能有 `id`、`name`、`voting`、`votesOnlyHigh`、`valuesHidden`、`levelPublic`；多了
+  就讓 build job 失敗、不上傳（錯誤只印檔名與鍵名）
+- 大小：`vote` 每格多 33 bytes × 720 格 ≈ 多 24 KB；`report-only`、`private` 不變
 
 #### WeatherNext 3 旁觀等級（R2，HD15c）——HD43 停用
 
@@ -2416,7 +2418,8 @@ HD43 改成 WN3 投一票（上面 `vote`），**等級不再單獨公開**，R2
      **Settings → Secrets and variables → Actions → Variables** 設 `WN3_BQ_TABLE`＝完整的
      `專案.資料集.weathernext_3_0_0_0p1deg`）
    - 服務帳號在那個專案要有 BigQuery Job User（跑查詢）；讀 GCS 統計 Zarr 要 allowlist 有含這個服務帳號
-   - 開關（Variables，不是 secret）：`WN3_MODE`（`vote`／`private`／`report-only`／`observe`，沒設＝`vote`；
+   - 開關（Variables，不是 secret）：`WN3_MODE`（`vote`／`private`／`report-only`，沒設＝`vote`；HD56 拿掉的
+     `observe` 設了也是 `vote`；
      **HD43 起要讓它沒設或設 `vote`**——之前設成 `private` 的要刪掉或改掉，不然不投票）、`WN3_VOTING`
      （`0` 只旁觀，沒設＝投票）
    - 隱形旁觀（HD15b）與投票（HD43，另存 `points/<起報>.json`）：私人 bucket **`<GOOGLE_CLOUD_PROJECT>-wn3-private`**（us-central1、公開存取封鎖），
@@ -2524,7 +2527,7 @@ GitHub 自己的排程延遲太嚴重（2026-10-20～21 實測：build 13:05Z �
 | [Open-Meteo](https://open-meteo.com/)（[預報 API](https://open-meteo.com/en/docs) `models=icon_global,jma_gsm`、[系集 API](https://open-meteo.com/en/docs/ensemble-api) `models=google_weathernext2_ensemble`；HD16） | DWD ICON global 與 JMA GSM 的逐時 10 米風、風向、陣風（ICON）、雨量、降雪、天氣碼；Google WeatherNext 2 系集 64 個成員的 10 米風（6 小時一點；HD42 起每天另抓一次第 6–15 天，只進 `longrange.json`） | **CC BY 4.0**（Open-Meteo 的資料授權；原始模式 © DWD、JMA、Google）。**免費版只限非商業**、每日 10,000／每月 300,000 次（加權）：**一旦 HongThai 或 Duado 收費、訂閱或放廣告，必須改買 Open-Meteo 商業方案或拿掉這三個模式**。（贊助，2026-10-21 Shawn 定案）照 [Open-Meteo 條款](https://open-meteo.com/en/terms)，自願捐款（tip jar）屬於非商業：網頁頁尾連到 duado.app/support（Ko-fi，只收單次自由贊助）。**之後不能開 Ko-fi 的 Memberships 或月費、不能放廣告或贊助商 logo**，否則要改買 Open-Meteo 商業方案或拿掉這三個模式。網頁與資料來源標「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款，Open-Meteo 的授權來源查不到（上面「已知的保守假設」） |
 | [Open-Meteo](https://open-meteo.com/) [Previous Runs API](https://open-meteo.com/en/docs/previous-runs-api)（HD33a，**只存進 `data` 分支給驗證報告比，不進 `latest.json`**） | UK Met Office Global 10 km（`ukmo_global_deterministic_10km`）、ECCC GEM Global（`gem_global`；文件現在寫 `cmc_gem_gdps`，實測是同一份資料的別名）、Météo-France ARPEGE World（`meteofrance_arpege_world`）、CMA GRAPES Global（`cma_grapes_global`）提前 0–5 天的逐時 10 米風、風向、陣風、雨量 | Open-Meteo（CC BY 4.0）・UK Met Office・ECCC GEM・Météo-France ARPEGE・CMA GRAPES。Open-Meteo [授權頁](https://open-meteo.com/en/licence)列的原始資料條款：UK Met Office **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en)**（Open-Meteo UKMO 頁：衍生產品要用相同或相容的授權再散布，所以 `backfill/openmeteo-ukmo.jsonl` 與用到 UKMO 數字的報告標 CC BY-SA 4.0）、加拿大 CMC（[ECCC 開放資料授權](https://eccc-msc.github.io/open-data/licence/readme_en/)）、Météo-France（[開放資料授權](https://donneespubliques.meteofrance.fr/?fond=dossier&id_dossier=1)）、中國氣象局 CMA（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。免費版只限非商業，條件同上一列 Open-Meteo |
 | [Open-Meteo](https://open-meteo.com/)（預報 API 同上一列的請求，HD33b 加 `cmc_gem_gdps`、`meteofrance_arpege_world`、`cma_grapes_global`） | 三個旁觀模式（不投票）的逐時 10 米風、風向、陣風、雨量、降雪、天氣碼 | Open-Meteo 的 [授權頁](https://open-meteo.com/en/licence) 逐一列原始資料的條款：Canadian Meteorological Centre（ECCC 開放資料授權）；Météo-France（Météo-France 公共資料授權）；China Meteorological Administration（CC BY 4.0）。非商業條款同上一列。網頁與資料來源標「Open-Meteo（CC BY 4.0）・ECCC・Météo-France・CMA」。**UK Met Office 不進 `latest.json`**：Open-Meteo 的 UKMO 資料是 **CC BY-SA 4.0**（UKMO 文件頁：衍生產品要用相同或相容的授權再發布），放進來整份 `latest.json` 與網頁都要跟著 ShareAlike；2026-10-25 Shawn 定案只用在 HD33a 的 29W 報告比對 |
-| [Google WeatherNext 3](https://developers.google.com/weathernext)（BigQuery `weathernext_3_0_0_0p1deg`，備援 GCS `gs://weathernext3_statistics_spatial/`；HD15，要 allowlist） | 64 成員統計（p50、平均、p90）的逐時 10 米風、平均 u／v、1 小時雨量、2 米溫度；平均海平面氣壓（颱風路徑） | **有效時間在 1 小時以前：CC BY 4.0**（© Google LLC）；**1 小時內或未來：[GDM Real-Time Weather Forecasting Experimental Data Terms of Use](https://storage.googleapis.com/weathernext-public/terms-of-use.pdf)**——不能公開未修改的數字、日本是限制國家（下面「WeatherNext 3 的條款」）。所以預設 `private`（HD15b）：即時的只放私人 bucket，公開的只有有效時間過了 1 小時的部分（補抓）與起報超過 121 小時的報（`history/wn3/`），都標 CC BY 4.0 |
+| [Google WeatherNext 3](https://developers.google.com/weathernext)（BigQuery `weathernext_3_0_0_0p1deg`，備援 GCS `gs://weathernext3_statistics_spatial/`；HD15，要 allowlist） | 64 成員統計（p50、平均、p90）的逐時 10 米風、平均 u／v、1 小時雨量、2 米溫度；平均海平面氣壓（颱風路徑） | **有效時間在 1 小時以前：CC BY 4.0**（© Google LLC）；**1 小時內或未來：[GDM Real-Time Weather Forecasting Experimental Data Terms of Use](https://storage.googleapis.com/weathernext-public/terms-of-use.pdf)**——不能公開未修改的數字、日本是限制國家（下面「WeatherNext 3 的條款」）。所以預設 `vote`（HD43；HD15b 的 `private` 也可以切）：即時的數值只放私人 bucket，公開的只有每格的整體等級（HD48）、有效時間過了 1 小時的部分（補抓）與起報超過 121 小時的報（`history/wn3/`），後兩者標 CC BY 4.0。會公開數值的 `observe` HD56 拿掉了，上傳 artifact 前另有獨立檢查（`tools/check_wn3_public.py`） |
 | [AviationWeather.gov Data API](https://aviationweather.gov/data/api/) | TAF、METAR | 美國政府公有領域 |
 | [OurAirports](https://ourairports.com/data/)（`airports.csv`、`runways.csv`） | 新增 46 個機場（H9 的 36 個、HD3 的 10 個）的座標與跑道真北方位、ICAO／IATA 核對 | 公有領域（Unlicense） |
 | [OpenStreetMap](https://www.openstreetmap.org/way/114511749)（跑道 way 114511749 的兩端座標，HD3） | 石垣跑道真北方位（用座標算出的一個數字） | © OpenStreetMap contributors，[ODbL](https://www.openstreetmap.org/copyright) |
@@ -2714,9 +2717,9 @@ HD15 WeatherNext 3（2026-10-20 查，**還沒核准、沒有實抓**；細節�
 - 能不能存：條款沒限制內部保存；被終止時要「delete and cease any use (including sharing)」（Section 5）。**公開的
   `data` 分支等於公開分享**，所以即時資料不能存進去；1 小時以前的部分是 CC BY 4.0，可以存、標「Google
   WeatherNext 3, © 2026 Google LLC, CC BY 4.0」
-- 結論：HD15 時預設 `report-only`，只存 CC BY 4.0 的部分（起報 ≤ 現在 − 121 小時那一報）。要改 `observe`（公開
-  即時數字或等級）要先拿到 Google 的書面同意（weathernext@google.com；條款說 email 就算書面），同意的範圍要涵蓋
-  日本機場與公開網頁
+- 結論：HD15 時預設 `report-only`，只存 CC BY 4.0 的部分（起報 ≤ 現在 − 121 小時那一報）。要公開即時數字要先拿到
+  Google 的書面同意（weathernext@google.com；條款說 email 就算書面），同意的範圍要涵蓋日本機場與公開網頁；當時留的
+  `observe` 模式 HD56 拿掉了（見最後一條）
 - **2026-10-26 核准後（HD15b）**：條款重讀沒變。「relates to a time less than 1 hour ago and the future」照比較嚴的
   讀法看**有效時間**（Google 回信前）：有效時間還沒過 1 小時的數值一律不出現在任何公開的地方——`latest.json`、
   GitHub Pages、`data` 分支、**Actions 的日誌與 artifact**（公開 repo 誰都看得到）、PR 說明與留言、測試 fixture。
@@ -2738,6 +2741,12 @@ HD15 WeatherNext 3（2026-10-20 查，**還沒核准、沒有實抓**；細節�
   照舊。主對話提醒過（10/28 記）：Google 回信明說可以的是「多個模式綜合成的等級」，單一模式的等級配上公開的門檻等於
   透露粗略範圍（例如陣風 ≥ 48 節），屬灰色地帶；Shawn 知情後決定顯示。做成開關 `WN3_PUBLIC_LEVEL`（預設開，repo
   Variable 設 `0` 關掉，輸出回到 HD43）
+- **2026-12-06 R2 審查後（HD56，三道保險）**：(1) 會公開數值的 `observe` 模式拿掉（repo Variable 誤設成 `observe`
+  會退回 `vote`、印一行警告），`build.yml` 在上傳任何 artifact 之前另跑獨立檢查 `tools/check_wn3_public.py`（不依賴
+  設定；公開的檔裡 `wn3` 那筆多了鍵就讓 job 失敗、不上傳）；(2) AI 的多模式綜合那段只給等級（整體與風、雨、雪、霧
+  四個分項），不再給數值——HD43 事後比對整數擋不住小數與和其他模式同整數的值；(3) 公開的 AI 錯誤紀錄（戰績的
+  `message`、`timing/` 的 `errorMessages`）只留錯誤代碼，供應商回的文字可能帶著提示的片段；有多模式綜合那段的
+  機場，日誌也只印代碼與 `trace()`
 - 另外的免責（disclaimers 頁）：「not official weather forecasts, watches, or warnings」；Google Cloud 上的模型
   另有「must not … develop a similar or competing product」（指模型與輸出，HongThai 只取用預報值）
 

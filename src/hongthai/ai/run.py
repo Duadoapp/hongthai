@@ -55,16 +55,20 @@
   沒拿到回應是 `null`；重試過的是第二次的）；`result()["usage"]` 是各模型這一報的合計（加
   `calls`：有回應的次數）、`result()["costUsd"]` 是估計費用，`build.run_ai` 寫進 `timing/` 的 `ai`
   那行，`latest.json` 不加
-- 錯誤訊息（HD30）：HTTP、逾時、網路錯誤時 API 回的錯誤訊息（`AiError.message`，清理過、≤ 200 字）；
-  戰績那筆失敗的模型多 `message`（重試過的是第二次的）；`result()["errorMessages"]` 是各模型這一報
-  **第一則**錯誤的 `message`（含重試前那次；沒有是 `None`），只進 `timing/` 的 `ai` 那行
+- 錯誤訊息（HD30；HD56 起只留代碼）：HTTP、逾時、網路錯誤時 API 回的錯誤訊息（`AiError.message`，
+  清理過、≤ 200 字）**只留在記憶體與非多模式綜合機場的日誌**，公開的檔不放供應商回的自由文字（可能
+  帶著提示的片段）：戰績那筆失敗的模型多 `message`，值是那次錯誤的代碼（`AiError.code`，重試過的是
+  第二次的）；`result()["errorMessages"]` 是各模型這一報**第一則**有訊息的錯誤的代碼（含重試前那次；
+  沒有是 `None`），只進 `timing/` 的 `ai` 那行。欄位名不變（HD30 起就有），值從訊息改成代碼。
+  日誌：有多模式綜合那段的機場，任何錯誤只印代碼與 `trace()`（HD43 只擋內容錯誤，HD56 擴大）
 - WeatherNext 3（HD43）：日本、南韓以外、這一報有 WN3 資料的機場，精簡文字多「多模式綜合」那段
-  （`prompt.multi_lines`）。回應通過格式與用字後再查 `parse.check_wn3`：寫出 WN3 的名字或它獨有的
-  數字（`parse.Wn3Leak`）→ **同一段文字重生一次**；再違規 → **拿掉那段重生**（`src` 不能再用
-  `multi`）；第三次的結果照一般的流程（還是違規就是 `bad_wording`、標記 `wn3/…`）。重生也算一次呼叫
-  （次數檔、`calls`、時間預算同 HD17 的重試）；被丟掉那次的 token 數加進 `usage` 合計。
+  （`prompt.multi_lines`，HD56 起只有等級）。回應通過格式與用字後再查 WN3：寫出 WN3 的名字
+  （`parse.Wn3Leak`；HD56 前還擋那段獨有的數字）→ **同一段文字重生一次**；再違規 → **拿掉那段
+  重生**（`src` 不能再用 `multi`）；第三次的結果照一般的流程（還是違規就是 `bad_wording`、標記
+  `wn3/…`）。重生也算一次呼叫（次數檔、`calls`、時間預算同 HD17 的重試）；被丟掉那次的 token
+  數加進 `usage` 合計。
   `sources.ai` 多 `wn3Retries`（各模型因 WN3 重生幾次）、`wn3Dropped`（其中拿掉那段的次數），
-  只記次數、**不記違規的內容**；這一報沒有機場有那段時沒有這兩個鍵。提示詞（含 WN3 數值）不存檔
+  只記次數、**不記違規的內容**；這一報沒有機場有那段時沒有這兩個鍵。提示詞（含 WN3 等級）不存檔
 """
 
 from __future__ import annotations
@@ -113,10 +117,9 @@ EVALUATORS: dict[str, ModuleType] = {"claude": claude, "gemini": gemini}
 
 @dataclass(frozen=True)
 class Wn3Input:
-    """一個機場的多模式綜合那段（HD43）：`numbers` 是那段獨有的整數，`plain` 是拿掉那段的
-    精簡文字。"""
+    """一個機場的多模式綜合那段（HD43）：`plain` 是拿掉那段的精簡文字（第二次重生用）。HD56：那段
+    只給等級，HD43 的 `numbers`（那段獨有的整數）拿掉了。"""
 
-    numbers: frozenset[int]
     plain: str
 
 
@@ -223,7 +226,8 @@ def record(
     """戰績一筆；`details` 是各模型呼叫失敗的 `AiError.trace()`（沒有就不出現 `detail`），
     `seconds` 是各模型那次呼叫花的秒數（沒送出就不出現 `seconds`，HD12），`usages` 是那次的
     token 數（沒送出的模型不在裡面、不出現 `usage`；送出但沒回應是 `None`，HD26），`messages`
-    是失敗時的 `AiError.message`（沒有就不出現 `message`，HD30）。"""
+    是失敗時（有 `AiError.message` 的）的錯誤代碼（沒有就不出現 `message`，HD30；HD56 起不放訊息
+    原文）。"""
     details = details or {}
     seconds = seconds or {}
     usages = usages or {}
@@ -393,8 +397,9 @@ class Duel:
         self.details: dict[str, dict[str, str]] = {k: {} for k in KEYS}  # 呼叫失敗的 trace
         self.seconds: dict[str, dict[str, float]] = {k: {} for k in KEYS}  # 送出的呼叫花幾秒
         self.usage: dict[str, dict[str, dict | None]] = {k: {} for k in KEYS}  # 送出的呼叫（HD26）
-        self.messages: dict[str, dict[str, str]] = {k: {} for k in KEYS}  # 失敗的錯誤訊息（HD30）
-        self.first_message: dict[str, str] = {}  # 各模型這一報第一則錯誤訊息（HD30）
+        # 失敗的錯誤代碼（HD30 的 `message`；HD56 起只放代碼）
+        self.messages: dict[str, dict[str, str]] = {k: {} for k in KEYS}
+        self.first_message: dict[str, str] = {}  # 各模型這一報第一則錯誤的代碼（HD30、HD56）
         self.model_errors: dict[str, str] = {}  # 整個模型不能用（no_api_key）
         self.regions: dict[str, Regions] = {}  # 有呼叫的模型（HD23）
         self.wn3: dict[str, Wn3Input] = {}  # HD43：有多模式綜合那段的機場
@@ -416,10 +421,7 @@ class Duel:
         texts = {a["icao"]: prompt.airport_text(a, self.run_at) for a, _ in self.selected}
         for a, _ in self.selected:  # HD43
             if prompt.has_blend(a):
-                self.wn3[a["icao"]] = Wn3Input(
-                    prompt.wn3_numbers(a, self.run_at),
-                    prompt.airport_text(a, self.run_at, wn3=False),
-                )
+                self.wn3[a["icao"]] = Wn3Input(prompt.airport_text(a, self.run_at, wn3=False))
         with ThreadPoolExecutor(len(KEYS), thread_name_prefix="ai") as ex:
             for f in [ex.submit(self._run_model, k, texts) for k in KEYS]:
                 f.result()
@@ -493,8 +495,8 @@ class Duel:
             return
         t0 = time.monotonic()
         wn3 = self.wn3.get(icao)
-        numbers = wn3.numbers if wn3 else None
-        light, err, backup, used, tag = self._try(key, mod, icao, text, numbers, timeout)
+        blend = wn3 is not None
+        light, err, backup, used, tag = self._try(key, mod, icao, text, blend, timeout)
         rounds = 0  # HD43：WN3 違規重生的次數（最多兩次：照原文、拿掉那段）
         while wn3 is not None and isinstance(err, Wn3Leak) and rounds < 2:
             retry = self._retry_timeout(key)
@@ -507,7 +509,7 @@ class Duel:
                 if rounds == 2:
                     self.wn3_dropped[key] += 1
             if rounds == 2:
-                text, numbers = wn3.plain, None
+                text, blend = wn3.plain, False
             log.info(
                 "AI %s %s 違規（%s），%s",
                 key,
@@ -515,9 +517,9 @@ class Duel:
                 err.tag,
                 "拿掉多模式綜合重生" if rounds == 2 else "重生",
             )
-            light, err, backup, used, tag = self._try(key, mod, icao, text, numbers, retry)
+            light, err, backup, used, tag = self._try(key, mod, icao, text, blend, retry)
         detail = f"{err.trace()}{tag}{':fallback' if backup else ''}" if err else None
-        message = err.message if err else None
+        message = err.code if err and err.message else None  # HD56：公開的戰績只放代碼
         seconds = time.monotonic() - t0  # 重試、重生時是全部合計
         self._set(key, icao, light, detail, seconds, used, message)
 
@@ -527,21 +529,21 @@ class Duel:
         mod: ModuleType,
         icao: str,
         text: str,
-        numbers: frozenset[int] | None,
+        blend: bool,
         timeout: float,
     ) -> tuple[dict, AiError | None, bool, dict | None, str]:
         """送一次（閘道快失敗時同一個請求重試一次，HD17、HD23；Gemini 的 429 等 20 秒重試最多兩次，
         還是失敗換 `ALT_MODEL` 評一次）→（燈, `AiError`, 備援, `usage`, `detail` 的尾巴
         `:slow`／`:retried`／`:alt`）。"""
         t0 = time.monotonic()
-        light, err, backup, used = self._send(key, mod, icao, text, timeout, numbers)
+        light, err, backup, used = self._send(key, mod, icao, text, timeout, blend)
         tag = ""
         if err and err.code in RETRY_CODES:  # 閘道沒回應（HD17）
             if time.monotonic() - t0 >= RETRY_FAST_FAIL_S:  # 閘道逾時：重試只會再卡一次（HD23）
                 tag = ":slow"
             elif (retry := self._retry_timeout(key)) is not None:  # 快失敗：同一個請求重試一次
                 log.info("AI %s %s %s，重試一次", key, icao, err.code)
-                light, err, backup, used = self._send(key, mod, icao, text, retry, numbers)
+                light, err, backup, used = self._send(key, mod, icao, text, retry, blend)
                 tag = ":retried"
         elif err and err.code == "http_429" and key in RETRY_429_WAIT_S:  # 2026-11-20
             sent = t0
@@ -554,7 +556,7 @@ class Duel:
                     break
                 log.info("AI %s %s http_429，等 %s 秒後重試", key, icao, RETRY_429_WAIT_S[key])
                 sent = time.monotonic()
-                light, err, backup, used = self._send(key, mod, icao, text, retry, numbers)
+                light, err, backup, used = self._send(key, mod, icao, text, retry, blend)
                 tag = ":retried"
                 if not (err and err.code == "http_429"):
                     break
@@ -569,7 +571,7 @@ class Duel:
             log.info("AI %s %s %s，改用 %s 評一次", key, icao, err.code, alt)
             with self.lock:  # 主要模型那次的 token（有回應的照樣計費）照 WN3 重生的做法加進合計
                 self.dropped_usage[key].append(used)
-            light, err, backup, used = self._send(key, mod, icao, text, retry, numbers, alt)
+            light, err, backup, used = self._send(key, mod, icao, text, retry, blend, alt)
             tag += ":alt"
         return light, err, backup, used, tag
 
@@ -580,14 +582,14 @@ class Duel:
         icao: str,
         text: str,
         timeout: float,
-        numbers: frozenset[int] | None = None,
+        blend: bool = False,
         model: str | None = None,
     ) -> tuple[dict, AiError | None, bool, dict | None]:
         """選區域、送一次、記結果 →（燈, 失敗時的 `AiError`, 是不是用備援區域, `usage`）。
         `model` 給了就用那個模型（`ALT_MODEL`），燈的 `model` 也寫它。"""
         regions = self.regions[key]
         client, backup = regions.pick()
-        light, err, used = self._call(key, mod, client, icao, text, timeout, backup, numbers, model)
+        light, err, used = self._call(key, mod, client, icao, text, timeout, backup, blend, model)
         if not model:  # 換模型那次的成敗不算主要模型的區域（HD23 的連續次數）
             regions.note(backup, light.get("error"))
         if model:
@@ -626,11 +628,11 @@ class Duel:
         text: str,
         timeout: float,
         backup: bool = False,
-        numbers: frozenset[int] | None = None,
+        blend: bool = False,
         model: str | None = None,
     ) -> tuple[dict, AiError | None, dict | None]:
-        """送一次請求 → (燈, 失敗時的 `AiError`, `usage`：沒拿到回應是 `None`)。`numbers`：多模式
-        綜合那段獨有的整數（HD43；None＝這次沒有那段，`check_wn3`）。"""
+        """送一次請求 → (燈, 失敗時的 `AiError`, `usage`：沒拿到回應是 `None`)。`blend`：這次的文字
+        有多模式綜合那段（HD43；沒有時 `src` 不能用 `multi`，`check_wn3`）。"""
         t0 = time.monotonic()
         where = f"（備援 {self.regions[key].backup}）" if backup else ""
         if model:
@@ -641,7 +643,7 @@ class Duel:
             else:
                 res = mod.evaluate(text, client=client, timeout=timeout)
             try:
-                check_wn3(res["sentences"], numbers)
+                check_wn3(res["sentences"], blend)
             except AiError as e:
                 e.usage = res.get("usage")
                 raise
@@ -651,9 +653,10 @@ class Duel:
             )
             return light, None, res.get("usage")
         except AiError as e:
-            # HD43：有多模式綜合那段的機場，回應內容的錯（`bad_format` 會帶回應的前 80 字）只印
-            # 代碼，免得模型寫出的 WN3 數字進到公開的 Actions 日誌
-            hide = icao in self.wn3 and e.code in CONTENT_ERRORS
+            # HD43：有多模式綜合那段的機場只印代碼，免得模型寫出的 WN3 資料（`bad_format` 會帶
+            # 回應的前 80 字）或供應商回的診斷文字（可能帶著提示的片段，HD56）進到公開的 Actions
+            # 日誌；HD56 起不只內容錯誤，任何錯誤都這樣
+            hide = icao in self.wn3
             log.warning(
                 "AI %s %s%s 失敗：%s［%s］（%.1f 秒）",
                 key,
@@ -663,13 +666,17 @@ class Duel:
                 e.trace(),
                 time.monotonic() - t0,
             )
-            if e.message:
+            if e.message:  # HD56：公開的 `errorMessages` 只放代碼，不放訊息
                 with self.lock:
                     if not self.stop.is_set():
-                        self.first_message.setdefault(key, e.message)
+                        self.first_message.setdefault(key, e.code)
             return error(key, e.code), e, e.usage
-        except Exception:  # SDK 內部沒預期的錯：記成 network，不讓其他機場停掉
-            log.exception("AI %s %s 失敗（沒預期的例外）", key, icao)
+        except Exception as e:  # SDK 內部沒預期的錯：記成 network，不讓其他機場停掉
+            if icao in self.wn3:  # HD56：例外的文字與 traceback 可能帶著提示，只印類別
+                name = type(e).__name__
+                log.error("AI %s %s 失敗（沒預期的例外 %s）［network］", key, icao, name)
+            else:
+                log.exception("AI %s %s 失敗（沒預期的例外）", key, icao)
             return error(key, "network"), None, None
 
     def result(self, timed_out: bool = False) -> dict:

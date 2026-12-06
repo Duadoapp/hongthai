@@ -85,8 +85,9 @@ WeatherNext 3（HD15，`sources/wn3.py`、`wn3report.py`）：模式由 `config.
 HD15c 的 R2 等級檔 HD43 拿掉了。
 `report-only`：`latest.json` 沒有 WN3（只有 `sources.wn3`），
 只在「5 天前那一報」（`wn3report.report_run`，資料已經是 CC BY 4.0）的起報時間落在事件期間時跑
-來源 `wn3`，寫 `history/events/<id>/wn3/` 與路徑檔；`observe`：每報抓最新一報進 `models[]`
-（`voting` 看 `WN3_VOTING`），事件期間也寫事件檔、路徑由來源 `tracks` 一起抽。不沿用舊資料。
+來源 `wn3`，寫 `history/events/<id>/wn3/` 與路徑檔。不沿用舊資料。`observe`（數值公開）HD56
+拿掉了：`WN3_MODE=observe` 當不認得的值、退回 `vote`（`config.wn3_mode`）；`build.yml` 上傳
+artifact 之前另外跑 `tools/check_wn3_public.py`，公開的檔裡 `wn3` 那筆多了鍵就不上傳。
 核准前 `sources.wn3` 是 `ok: false`（`http_403` 之類），是預期的。
 
 排程與跳過（HD25）：`build.yml` 由 Cloudflare 排程 Worker（`cloudflare/trigger/`，主）與
@@ -927,7 +928,7 @@ def assemble(
 ) -> dict:
     """純組裝：各來源結果（失敗的是 None）→ `latest.json` 的 dict。`factors` 是每個機場估算陣風的
     係數（HD18；沒有的機場用 1.4、`default`）。`om` 是 Open-Meteo 的三個模式（HD16）。`wn` 是
-    WeatherNext 3（HD15）：只有 `MODELS` 裡有 `wn3`（`vote`、`observe` 模式）才寫進 `runs` 與
+    WeatherNext 3（HD15）：只有 `MODELS` 裡有 `wn3`（`vote` 模式）才寫進 `runs` 與
     `models[]`（`vote` 時每格那筆在寫出去之前才藏起來，`hide_wn3`）。`fs` 是航班統計（HD38：
     `flight_stats`、`tdx_stats`，失敗的是 None）：有資料的機場 `slots[].flights`、
     `airports[].flightSources`。"""
@@ -1356,34 +1357,22 @@ def run(
     wn_mode = wn3_mode()
     # HD15b `private`、HD43 `vote`：在算完 G 之後才跑（下面）
     private = wn_mode in ("private", "vote")
-    wn_run, wn_events = (None, []) if private else wn3_targets(wn_mode, now, events_path, history)
+    wn_run, wn_events = (None, []) if private else wn3_targets(now, events_path, history)
     wn: wn3.Wn3Data | None = None
-    if wn_run is not None:
-        observe = wn_mode == "observe"
-        if observe:
-            wn_start, wn_end = slot0, slot0 + timedelta(hours=wn3.SPAN_H)
-        else:
-            wn_start, wn_end = wn3report.report_window(wn_run)
+    if wn_run is not None:  # `report-only`：5 天前那一報（CC BY 4.0）
+        wn_start, wn_end = wn3report.report_window(wn_run)
         wn = _call(
             "wn3",
-            lambda: wn3.fetch(
-                airports,
-                wn_run,
-                wn_start,
-                wn_end,
-                mslp=bool(wn_events),
-                retry_previous=observe,
-            ),
+            lambda: wn3.fetch(airports, wn_run, wn_start, wn_end, mslp=bool(wn_events)),
             status,
             timing,
             _wn3_extra,
             {"mode": wn_mode},
         )
     if tracked:
-        wn_grid = wn if wn_mode == "observe" else None
         _call(
             "tracks",
-            lambda: run_tracks(history, tracked, ec, gf, af, ag, workdir / "tracks", wn_grid),
+            lambda: run_tracks(history, tracked, ec, gf, af, ag, workdir / "tracks"),
             status,
             timing,
             lambda n: {"bytes": n},
@@ -1592,7 +1581,7 @@ def track_events(events_path: Path | None, now: datetime) -> list[Event]:
 
 
 def wn3_targets(
-    mode: str, now: datetime, events_path: Path | None, history: Path
+    now: datetime, events_path: Path | None, history: Path
 ) -> tuple[datetime | None, list[Event]]:
     """這一報 WeatherNext 3（HD15）要抓哪一報、寫進哪些事件（`wn3report.targets`）。`report-only`
     時沒有事件、或每個事件那一報的事件檔與路徑檔都寫過了，就回 `(None, [])`（不跑來源 `wn3`，
@@ -1602,9 +1591,7 @@ def wn3_targets(
     except Exception:  # 保險：事件設定壞了不能讓 build 失敗
         log.exception("events.json 讀不了，WeatherNext 3 不寫事件檔")
         evs = []
-    run, targets = wn3report.targets(mode, now, evs)
-    if mode == "observe":
-        return run, targets
+    run, targets = wn3report.targets(now, evs)
     todo = [
         e
         for e in targets
@@ -1625,12 +1612,10 @@ def wn3_files(
     mode: str,
     workdir: Path,
 ) -> None:
-    """事件檔 `history/events/<id>/wn3/`（HD15，`wn3report`）；`report-only` 時路徑也在這裡抽
-    （`observe` 的路徑由來源 `tracks` 抽）。失敗只 log，不讓 build 失敗。"""
+    """事件檔 `history/events/<id>/wn3/`（HD15，`wn3report`）與路徑檔（`report-only`）。失敗只
+    log，不讓 build 失敗。"""
     try:
-        res = wn3report.write_event_files(
-            history, evs, wn, airports, factors, mode, workdir, with_tracks=mode != "observe"
-        )
+        res = wn3report.write_event_files(history, evs, wn, airports, factors, mode, workdir)
         log.info(
             "WeatherNext 3 事件檔：寫了 %d 份、已經有 %d、失敗 %s",
             len(res.written),
@@ -1649,18 +1634,15 @@ def run_tracks(
     af: aifs.AifsData | None,
     ag: aigfs.AigfsData | None,
     workdir: Path,
-    wn: wn3.Wn3Data | None = None,
 ) -> int:
-    """來源 `tracks`（HD21）：回傳下載量；有模式抽不出來時寫完其他的再丟 `partial`。`wn` 是
-    `observe` 模式的 WeatherNext 3（HD15，平均海平面氣壓網格）。"""
+    """來源 `tracks`（HD21）：回傳下載量；有模式抽不出來時寫完其他的再丟 `partial`。WeatherNext 3
+    的路徑不在這裡（`report-only` 的在 `wn3_files`；HD56 拿掉 `observe` 之前這裡也抽）。"""
     mslp = {
         name: (d.run, d.mslp_files)
         for name, d in (("gfs", gf), ("aigfs", ag), ("aifs", af))
         if d is not None
     }
-    # 沒有 WN3 時照 HD21 的呼叫方式（不帶 `grids`）
-    grids = {"grids": {"wn3": (wn.run, wn3report.grid_fields(wn))}} if wn is not None else {}
-    res = tracks.build_tracks(history, evs, ec.run if ec else None, mslp, workdir, **grids)
+    res = tracks.build_tracks(history, evs, ec.run if ec else None, mslp, workdir)
     log.info(
         "颱風路徑：寫了 %d 份、已經有 %d、沒有起點 %d、失敗 %s",
         len(res.written),
