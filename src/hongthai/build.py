@@ -217,7 +217,8 @@ BUDGET_S: dict[str, float] = {
     "aigfs": 120,  # HD14：NOAA AIGFS，只有 AWS
     # HD16：ICON、JMA GSM、WeatherNext 2 系集，兩個請求各 60 秒逾時、不重試；HD33b 的三個旁觀模式
     # 併在預報那個請求（請求數不變，回應約 0.6 → 1.6 MB）。HD52（63 個機場）：兩個請求加起來 623.7
-    # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150
+    # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150。
+    # HD53（73 個機場）：722.7，一樣只等一次，預算不變
     "openmeteo": 150,
     # HD15：WeatherNext 3，BigQuery 一個查詢（失敗退 GCS Zarr）＋事件期間的海平面氣壓；核准前每報
     # 幾秒就 `http_403`。`report-only`（預設）只在 5 天前那一報落在事件期間時才跑。HD49 加 90 秒：
@@ -246,7 +247,7 @@ BUDGET_S: dict[str, float] = {
     # `write_typhoons` 裡平行抓三個機關（天文台中英文兩頁）各逾時 15 秒、不重試，最壞約 30 秒
     # （天文台當年 404 再抓前一年），不算進總和
     "ai": 240,  # HD5：AI 對決，兩個模型平行，每報最多 20 個機場、單次請求 60 秒；HD12 180 → 240
-    "og": 60,  # HD1：分享預覽圖（HD52 起 63 張），publish() 之後畫（本機約 3 秒）
+    "og": 60,  # HD1：分享預覽圖（HD52 起 63 張、HD53 起 73 張），publish() 之後畫（本機約 4 秒）
 }
 
 REUSE_MAX_AGE = timedelta(hours=24)

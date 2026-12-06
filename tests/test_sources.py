@@ -66,8 +66,9 @@ def test_taf_fetch_one_request_for_all_and_204(monkeypatch, airports):
     data = taf.fetch(airports)
     assert len(calls) == 2
     ids = calls[0][1]["ids"].split(",")
-    assert ids == [a.icao for a in airports] and len(ids) == 63
-    assert len(calls[0][1]["ids"]) < 320  # 網址長度沒問題（HD52：63 站 314 字元，網址約 370 字元）
+    assert ids == [a.icao for a in airports] and len(ids) == 73
+    # 網址長度沒問題（HD52：63 站 314 字元；HD53：73 站 364 字元，網址約 420 字元）
+    assert len(calls[0][1]["ids"]) < 380
     assert data.metars == {} and data.raw["metar"] == []
     assert "RCYU" not in data.tafs and "RCTP" in data.tafs
 
@@ -462,7 +463,8 @@ def test_gfs_nomads_one_box(airports):
     """NOMADS 備援（H9）：一個框涵蓋全部機場（外接框 ±1°；HD3 起框變大，HD52 北界到稚內）。"""
     box = gfs.subregion(airports)
     assert float(box["bottomlat"]) == pytest.approx(6.37)  # 帛琉 7.367
-    assert float(box["toplat"]) == pytest.approx(46.40)  # 稚內 45.4042（HD52；以前新千歲 43.77）
+    # 哈爾濱 45.6234（HD53；HD52 稚內 46.40、以前新千歲 43.77）
+    assert float(box["toplat"]) == pytest.approx(46.62)
     assert float(box["leftlon"]) == pytest.approx(102.99)  # 富國島 103.9935
     assert float(box["rightlon"]) == pytest.approx(145.80)  # 關島 144.7973
     assert 6 <= float(box["bottomlat"]) and float(box["toplat"]) <= 47
@@ -480,9 +482,10 @@ def test_gfs_parse_one_box_all_airports(airports):
         assert p.wdir is not None and 0 <= p.wdir < 360
 
 
-def test_gfs_parse_one_box_63_airports_hd52(airports):
-    """HD52：2026-12-05 實抓 NOMADS 63 個機場的框（00Z f120，271 KB）：每個機場都在框內
-    （最近的格點離機場不到 0.25°）、都解析得到陣風、風向、降水型態與能見度。"""
+def test_gfs_parse_one_box_all_airports_hd52(airports):
+    """HD52：2026-12-05 實抓 NOMADS 63 個機場的框（00Z f120，271 KB，北界 46.40）：每個機場都在
+    框內（最近的格點離機場不到 0.25°）、都解析得到陣風、風向、降水型態與能見度。HD53 的 10 個
+    中國北方機場（最北哈爾濱 45.62°N）也在這個框裡，73 個都解析得到。"""
     import eccodes
 
     with open(FIXTURES / "gfs_all63_f120.grb2", "rb") as f:
@@ -493,7 +496,7 @@ def test_gfs_parse_one_box_63_airports_hd52(airports):
     assert max(north, south) >= max(a.lat for a in airports)  # 稚內 45.4042
     assert min(north, south) <= min(a.lat for a in airports)
     pts = gfs.parse_file(FIXTURES / "gfs_all63_f120.grb2", airports)
-    assert set(pts) == {a.icao for a in airports} and len(pts) == 63
+    assert set(pts) == {a.icao for a in airports} and len(pts) == 73
     for icao, ps in pts.items():
         (p,) = ps
         assert p.valid == utc(2026, 12, 10, 0)

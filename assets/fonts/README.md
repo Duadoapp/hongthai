@@ -8,8 +8,8 @@
 | --- | --- | --- | --- | --- | --- |
 | `SpaceGrotesk-Medium.subset.ttf` | Space Grotesk Medium（wght 500） | ASCII 與數字的小字（英文名、日期時間、時間軸日期、`duado.app/hongthai`、「Claude」「Gemini」） | [google/fonts](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) commit `47d54ca1`，`ofl/spacegrotesk/SpaceGrotesk[wght].ttf`，Version 2.000 | ASCII 可印字元 95 個，19 KB | `OFL-SpaceGrotesk.txt` |
 | `SpaceGrotesk-Bold.subset.ttf` | Space Grotesk Bold（wght 700） | 只給 IATA 大字 | 同上 | 同上，95 字，19 KB | `OFL-SpaceGrotesk.txt`（共用） |
-| `NotoSansTC-Regular.subset.ttf` | Noto Sans TC Regular（wght 400） | 中文小字（燈號小字、標籤、更新時間、「風颱」） | [google/fonts](https://github.com/google/fonts/tree/main/ofl/notosanstc) commit `47d54ca1`，`ofl/notosanstc/NotoSansTC[wght].ttf`，Version 2.004 | 168 字，47 KB（HD52 加 12 個機場名，149 → 168 字） | `OFL-NotoSansTC.txt` |
-| `NotoSansTC-Bold.subset.ttf` | Noto Sans TC Bold（wght 700） | 機場名、燈號色塊裡的字 | 同上 | 同上，168 字，47 KB | `OFL-NotoSansTC.txt`（共用） |
+| `NotoSansTC-Regular.subset.ttf` | Noto Sans TC Regular（wght 400） | 中文小字（燈號小字、標籤、更新時間、「風颱」） | [google/fonts](https://github.com/google/fonts/tree/main/ofl/notosanstc) commit `47d54ca1`，`ofl/notosanstc/NotoSansTC[wght].ttf`，Version 2.004 | 183 字，50 KB（HD52 加 12 個機場名，149 → 168 字；HD53 加中國北方 10 個機場名與地區名，168 → 183 字） | `OFL-NotoSansTC.txt` |
+| `NotoSansTC-Bold.subset.ttf` | Noto Sans TC Bold（wght 700） | 機場名、燈號色塊裡的字 | 同上 | 同上，183 字，50 KB | `OFL-NotoSansTC.txt`（共用） |
 
 - 兩套都是可變字型，用 fontTools `varLib.instancer` 固定 `wght` 產生靜態檔（產生的檔案一樣是 OFL）
 - 程式逐字選字型（`og.font_key`）：ASCII（含數字）→ Space Grotesk，其他字 → Noto Sans TC；粗細看那一行

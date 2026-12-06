@@ -73,6 +73,10 @@ def test_excluded_regions_are_the_27_japan_korea_airports(airports):
         assert not wn3_allowed(next(a for a in airports if a.icao == icao).region)
     assert all(a.tz in ("Asia/Tokyo", "Asia/Seoul") for a in out)
     assert all(a.tz not in ("Asia/Tokyo", "Asia/Seoul") for a in airports if wn3_allowed(a.region))
+    # HD53：中國北方（華北・東北）和華東一樣有 WN3（中國大陸不在 Google 的限制清單）
+    north = [a for a in airports if a.region == "north-china"]
+    assert len(north) == 10 and all(wn3_allowed(a.region) for a in north)
+    assert "north-china" not in WN3_EXCLUDED_REGIONS
 
 
 def test_public_entries_hide_values_and_drop_japan_korea():

@@ -74,6 +74,8 @@ SNOW_WARNING_KINDS = frozenset(
         "jma_snowstorm",
         "jma_snowstorm_emergency",
         "kma_heavy_snow_warning",
+        # HD53：中國氣象局暴雪、道路結冰（只列出）
+        *(f"cma_{t}_{c}" for t in ("blizzard", "road_icing") for c in ("red", "orange", "yellow")),
     }
 )
 ONLY_HIGH = frozenset(m.id for m in MODELS if m.votes_only_high)

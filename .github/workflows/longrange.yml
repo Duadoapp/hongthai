@@ -15,7 +15,7 @@ name: longrange
 # 2026-10-29：GitHub 排程 10/28 晚 5.5 小時、10/29 整天沒跑，改由 Cloudflare Worker（cloudflare/trigger/）
 # 同一時間用 workflow_dispatch 觸發（trigger: cloudflare）；這裡的 cron 留著當備援。兩邊都觸發時，後到的那個
 # 發現這個基準日已經出過就跳過（--skip-done）；Actions 頁面手動按的（manual）一律照跑。
-# Open-Meteo 用量：一天這一次 403.2 次加權（HD52 63 個機場；51 個時 326.4）（README「遠期關注」），和 build 不在同一分鐘。
+# Open-Meteo 用量：一天這一次 467.2 次加權（HD53 73 個機場；HD52 63 個時 403.2、51 個時 326.4）（README「遠期關注」），和 build 不在同一分鐘。
 on:
   schedule:
     - cron: "47 11 * * *"
