@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass
@@ -19,6 +20,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .timeutil import parse_time
+
+log = logging.getLogger("hongthai")
 
 
 @dataclass(frozen=True)
@@ -103,9 +106,10 @@ class Model:
 # - `report-only`：`latest.json` 完全沒有 WN3（頂層 `models`、每格 `models[]`、`runs` 都沒有）；
 #   只在事件期間抓「最後一個有效時間已經過了 1 小時」的那一報（起報 ≤ 現在 − 121 小時，資料是
 #   CC BY 4.0），寫 `history/events/<id>/wn3/` 與路徑檔，給颱風過後的報告比對
-# - `observe`：每報抓最新一報，**數值公開**進 `models[]` 與路徑檔（要 Google 書面同意公開數值才能
-#   切，目前不能用）；投不投票看 `WN3_VOTING`
-WN3_MODES = ("vote", "private", "observe", "report-only")
+# - `observe` 拿掉了（HD56，R2 審查）：數值公開進 `models[]`，Google 條款不准；只要 repo 的
+#   Variable 誤設就會公開，所以 `WN3_MODE=observe` 現在當不認得的值（退回預設、印一行警告）
+WN3_MODES = ("vote", "private", "report-only")
+REMOVED_WN3_MODES = frozenset({"observe"})
 WN3_MODE_DEFAULT = "vote"
 # HD43：預設投票（`vote` 模式）；`WN3_VOTING=0` 時照樣藏值、只旁觀
 WN3_VOTING_DEFAULT = True
@@ -119,11 +123,20 @@ WN3_PUBLIC_LEVEL_DEFAULT = True
 WN3_EXCLUDED_REGIONS = frozenset({"okinawa", "japan", "japan-north", "korea"})
 
 
+_warned_removed: set[str] = set()
+
+
 def wn3_mode(env: dict[str, str] | None = None) -> str:
-    """`WN3_MODE` 環境變數（`vote`／`private`／`observe`／`report-only`），沒設或不認得用
-    `WN3_MODE_DEFAULT`。"""
+    """`WN3_MODE` 環境變數（`vote`／`private`／`report-only`），沒設或不認得用
+    `WN3_MODE_DEFAULT`。已經移除的模式（`REMOVED_WN3_MODES`，HD56 的 `observe`）同不認得，
+    另外印一行警告（同一個值一個行程只印一次；載入時 logging 還沒設定也會印到 stderr）。"""
     v = (os.environ if env is None else env).get("WN3_MODE", "").strip()
-    return v if v in WN3_MODES else WN3_MODE_DEFAULT
+    if v in WN3_MODES:
+        return v
+    if v in REMOVED_WN3_MODES and v not in _warned_removed:
+        _warned_removed.add(v)
+        log.warning("WN3_MODE=%s 這個模式已經移除（HD56），改用預設 %s", v, WN3_MODE_DEFAULT)
+    return WN3_MODE_DEFAULT
 
 
 def wn3_voting(env: dict[str, str] | None = None) -> bool:
@@ -153,15 +166,16 @@ WN3_MODEL = Model(
     },
     gust_estimated=True,
     voting=wn3_voting(),
-    # HD43 `vote`：不當一般模式給 AI（AI 另外拿一段「多模式綜合」`multi`，`ai/prompt.py`）、
-    # 公開的檔不放數值與它自己的等級
-    ai=wn3_mode() == "observe",
-    values_hidden=wn3_mode() == "vote",
-    # HD48：公開的那筆多它自己的整體等級（只在 `vote`；`observe` 本來就全部公開）
-    level_public=wn3_mode() == "vote" and wn3_public_level(),
+    # HD43 `vote`：不當一般模式給 AI（AI 另外拿一段「多模式綜合」`multi`，只有等級，HD56，
+    # `ai/prompt.py`）、公開的檔不放數值與它自己的分項等級。HD56 起 `MODELS` 只有 `vote` 才有
+    # 這個模式，數值一律不公開
+    ai=False,
+    values_hidden=True,
+    # HD48：公開的那筆多它自己的整體等級（`WN3_PUBLIC_LEVEL` 可關）
+    level_public=wn3_public_level(),
 )
 
-# 之後加模式只改這裡＋一個來源檔（HD15 `wn3` 只在 `vote`、`observe` 模式才在這裡，見上面）
+# 之後加模式只改這裡＋一個來源檔（HD15 `wn3` 只在 `vote` 模式才在這裡，見上面）
 MODELS: tuple[Model, ...] = (
     Model(
         "ifs",
@@ -266,7 +280,7 @@ MODELS: tuple[Model, ...] = (
         # HD35：metadata `cma_grapes_global` 10800（原生 3 小時，3 小時格各一個原生值）
         three_hourly=True,
     ),
-    *((WN3_MODEL,) if wn3_mode() in ("vote", "observe") else ()),
+    *((WN3_MODEL,) if wn3_mode() == "vote" else ()),
 )
 
 

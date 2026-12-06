@@ -70,8 +70,8 @@ def test_switch_default_on_and_env_override():
 
 
 def test_switch_read_at_import():
-    """`MODELS` 在載入時看環境變數：`vote` 預設公開等級、`WN3_PUBLIC_LEVEL=0` 關；只有 `vote`
-    會開（`observe` 本來就全部公開、`level_public` 不用）。"""
+    """`MODELS` 在載入時看環境變數：`vote` 預設公開等級、`WN3_PUBLIC_LEVEL=0` 關。HD56：`observe`
+    拿掉了，設了照 `vote`（藏值、公開等級）。"""
     code = "from hongthai.config import MODELS; m = MODELS[-1]; print(m.id, m.level_public)"
 
     def run(**env):
@@ -84,7 +84,7 @@ def test_switch_read_at_import():
 
     assert run() == ["wn3", "True"]
     assert run(WN3_PUBLIC_LEVEL="0") == ["wn3", "False"]
-    assert run(WN3_MODE="observe") == ["wn3", "False"]
+    assert run(WN3_MODE="observe") == ["wn3", "True"]
 
 
 # ---- `public_entries` ----

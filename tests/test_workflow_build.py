@@ -75,7 +75,9 @@ def test_publish_keeps_old_conditions():
     build = JOBS["build"]
     assert _step("build", "產生 latest.json")["continue-on-error"] is True
     assert _step("build", "產生 latest.json")["timeout-minutes"] == 45
-    assert _step("build", "包 data 分支的變更")["if"] == "always()"
+    assert (
+        _step("build", "包 data 分支的變更")["if"] == "always() && steps.guard.outcome == 'success'"
+    )
     assert _step("build", "流程失敗時標紅")["if"] == "steps.build.outcome != 'success'"
     assert build["steps"][0]["name"] == "記開始時間"
     assert build["timeout-minutes"] + job["timeout-minutes"] <= 70
@@ -87,6 +89,27 @@ def test_artifacts_expire_after_one_day():
     # artifact 只有 data 的 patch 與 public/：都是本來就要公開的
     assert _step("build", "上傳 data 變更")["with"]["path"] == "${{ runner.temp }}/data-changes"
     assert _step("build", "上傳 Pages artifact")["with"]["path"] == "public"
+
+
+def test_wn3_guard_runs_before_any_artifact():
+    """HD56：WN3 公開檢查在包 patch 與兩個上傳之前；檢查失敗時三步都不跑。"""
+    steps = JOBS["build"]["steps"]
+    names = [s.get("name", s.get("uses")) for s in steps]
+    guard = _step("build", "檢查公開的檔沒有 WeatherNext 3 數值")
+    assert guard["id"] == "guard" and guard["if"] == "always()"
+    assert guard["run"].strip() == "python tools/check_wn3_public.py public --changed data"
+    assert "continue-on-error" not in guard
+    at = names.index(guard["name"])
+    assert names.index("產生 latest.json") < at
+    for name in (
+        "包 data 分支的變更",
+        "上傳 data 變更（artifact，留 1 天）",
+        "上傳 Pages artifact（留 1 天）",
+    ):
+        assert at < names.index(name), name
+        assert "steps.guard.outcome == 'success'" in _step("build", name)["if"], name
+    uploads = [i for i, s in enumerate(steps) if "upload" in s.get("uses", "")]
+    assert uploads and min(uploads) > at
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
