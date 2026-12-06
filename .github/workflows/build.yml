@@ -165,7 +165,7 @@ jobs:
       # airports/、history/、og/），symlink 與清單外的檔案類型都拒絕；不合就不上傳、job 標紅。這一步和產生 public/ 的
       # 程式在同一個 job，只擋得住意外；publish 在發布前會把打包好的 artifact 再驗一次
       - name: 檢查 Pages 目錄
-        if: hashFiles('public/latest.json') != ''
+        if: steps.guard.outcome == 'success' && hashFiles('public/latest.json') != ''
         run: python3 -I tools/check_pages.py dir public
 
       # 名稱 github-pages（deploy-pages 預設找這個）；這一步不需要 pages 權限，只是一般的 artifact
