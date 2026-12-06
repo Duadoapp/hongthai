@@ -5,8 +5,10 @@
 - publish：拿可寫的 token，不引用任何 `secrets.`、不裝套件、不跑 Python
 - `--skip-done` 跳過（沒有變更）時不包、publish 不起來；手動按的一律照跑（不帶 `--skip-done`）
 - python 失敗（改用上一份、標 stale）時照樣包、publish 照樣推，run 標紅
-- 打包與還原那兩段 shell 和 `events.yml` 的一樣，拿本機的 git repo 實際跑一遍
-  （git 的輔助函式用 `test_workflow_build` 的）
+- 打包那段 shell 和 `events.yml` 的一樣、還原與推送用同兩支 `tools/` 腳本，拿本機的 git repo
+  實際跑一遍（git 的輔助函式用 `test_workflow_build` 的）
+- HD57：publish 不照單全收 artifact（允許清單、`base` 的祖先檢查；攻擊的前後對照在
+  `tests/test_publish_validation.py`）
 
 action 釘完整 commit SHA 的檢查在 `test_workflow_build.test_actions_are_pinned_to_full_sha`
 （每支 workflow 都看）。
@@ -134,15 +136,17 @@ def test_only_artifact_is_the_data_patch_and_expires_after_one_day():
 
 
 def test_pack_and_restore_are_the_same_as_events():
-    # 同一種包法與還原：events.yml 那邊的實跑測試（刪檔、二進位、檔名、壞掉的 artifact）也涵蓋這裡
-    pairs = [
-        ("collect", "包 data 分支的變更"),
-        ("publish", "還原 data 分支的變更"),
-    ]
-    for job, name in pairs:
-        mine, theirs = _step(job, name), we._step(job, name)
-        assert mine["run"] == theirs["run"], name
-        assert mine["env"] == theirs["env"], name
+    # 同一種包法與還原：events.yml 那邊的實跑測試（壞掉的 artifact）也涵蓋這裡
+    mine, theirs = _step("collect", "包 data 分支的變更"), we._step("collect", "包 data 分支的變更")
+    assert mine["run"] == theirs["run"] and mine["env"] == theirs["env"]
+    # 還原是同一支腳本，只差流程的名字（各用各的允許清單）
+    mine, theirs = (
+        _step("publish", "還原 data 分支的變更"),
+        we._step("publish", "還原 data 分支的變更"),
+    )
+    assert mine["run"].strip() == 'tools/restore_data.sh longrange "$IN"'
+    assert theirs["run"].strip() == 'tools/restore_data.sh events "$IN"'
+    assert mine["env"] == theirs["env"]
 
 
 def test_publish_job_has_no_secrets_and_runs_no_python():
@@ -159,10 +163,8 @@ def test_publish_job_has_no_secrets_and_runs_no_python():
     assert "vars." not in text
     assert "env" not in job
     for step in job["steps"]:
-        run = step.get("run", "")
-        assert not re.search(r"\b(python3?|pip3?|pytest)\b", run), step.get("name")
-        assert "setup-python" not in step.get("uses", "")
-        assert "PYTHONPATH" not in step.get("env", {})
+        wb.assert_no_repo_python(step)
+        assert "python" not in step.get("run", "")  # 檢查腳本由 tools/push_data.sh 呼叫
         assert "if" not in step and "continue-on-error" not in step
     uses = [s["uses"].split("@")[0] for s in job["steps"] if "uses" in s]
     assert uses == ["actions/checkout", "actions/download-artifact"]
@@ -222,7 +224,7 @@ def _publish_side(tmp: Path, bare: Path, artifact: Path) -> subprocess.Completed
     r = wb._bash(repo, _step("publish", "還原 data 分支的變更")["run"], IN=str(artifact))
     if r.returncode != 0:
         return r
-    return wb._bash(repo / "data", _step("publish", "推 data 分支")["run"])
+    return wb._bash(repo / "data", _step("publish", "推 data 分支")["run"], PATH=wb._fast_path(tmp))
 
 
 def _new_day(data: Path) -> None:
@@ -244,15 +246,8 @@ def test_longrange_changes_roundtrip_while_events_pushed(tmp_path: Path):
         f"history/longrange/{BASE}.json",
         "longrange.json",
     ]
-    # collect 之後、publish 之前，events 推了 data：timing 的 .jsonl 多一行、事件檔
-    e = tmp_path / "e"
-    wb._git(tmp_path, "clone", "-q", "-b", "data", bare.as_uri(), str(e))
-    with (e / "history" / "timing" / "m.jsonl").open("a") as f:
-        f.write('{"n":"events"}\n')
-    (e / "history" / "events").mkdir()
-    (e / "history" / "events" / "x.jsonl").write_text("{}\n")
-    wb._commit_all(e, "events: x")
-    wb._git(e, "push", "-q", "origin", "data")
+    # collect 之後、publish 之前，events 推了 data：tdx 呼叫紀錄的 .jsonl 多一行、事件檔
+    wb._other_push(tmp_path, bare, "events")
 
     r = _publish_side(tmp_path, bare, artifact)
     assert r.returncode == 0, r.stdout + r.stderr
@@ -260,8 +255,8 @@ def test_longrange_changes_roundtrip_while_events_pushed(tmp_path: Path):
     assert json.loads(files["longrange.json"])["base"] == BASE
     assert files[f"history/longrange/{BASE}.json"] == files["longrange.json"]
     assert files["history/longrange/2026-12-05.json"] == b'{"base":"2026-12-05"}\n'
-    assert files["history/events/x.jsonl"] == b"{}\n"  # events 推的還在
-    assert files["history/timing/m.jsonl"] == b'{"n":1}\n{"n":"events"}\n'
+    assert files[wb.OTHER_FILE] == b'{"icao":"RCTP"}\n'  # events 推的還在
+    assert files[wb.CALLS] == b'{"n":1}\n{"n":"events"}\n'
     # data 0、seed、events、longrange（線性）
     assert wb._git(bare, "rev-list", "--count", "data") == "4"
     # 一次 run 一個 commit，訊息和以前一樣是 `longrange: <UTC 時間>`
