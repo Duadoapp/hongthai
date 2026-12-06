@@ -305,7 +305,9 @@ def file_problems(f: Path, now: datetime) -> list[str]:
             return [f"{f}：讀不了，沒辦法確認"]
         return [f"{f}：{p}" for p in dict.fromkeys(problems(doc, now))]
     out = []
-    for n, line in enumerate(text.splitlines(), 1):
+    # 只照 \n 分行：splitlines() 還會在 U+2028、U+0085 這些字元切開，
+    # 字串裡有它們的那行會被判成讀不了
+    for n, line in enumerate(text.split("\n"), 1):
         if not line.strip():
             continue
         try:

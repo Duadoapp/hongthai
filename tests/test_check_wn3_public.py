@@ -470,3 +470,12 @@ def test_copy_is_not_mutated():
     before = copy.deepcopy(doc)
     _p(doc)
     assert doc == before
+
+
+def test_jsonl_line_separator_inside_a_string_is_not_a_bad_line(tmp_path, capsys):
+    # ensure_ascii=False 寫出來的字串可能有 U+2028／U+0085：那一行還是完整的一行 JSON
+    f = tmp_path / "timing.jsonl"
+    line = json.dumps({"source": "taf", "note": "a\u2028b\u0085c"}, ensure_ascii=False)
+    f.write_text(line + "\r\n" + line + "\n", encoding="utf-8")
+    assert chk.main([str(tmp_path)]) == 0
+    assert "讀不了" not in capsys.readouterr().out
