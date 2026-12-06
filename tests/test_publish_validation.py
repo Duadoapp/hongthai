@@ -577,3 +577,43 @@ def test_rebased_result_is_checked_again_before_push(tmp_path: Path):
     assert "允許清單（data）：0 個變更都符合" in r.stdout
     assert wb._files(bare)[wb.NEW_SNAPSHOT] == b'{"new":true}\n'
     assert wb._git(bare, "rev-list", "--count", f"{before}..data") in ("0", "1")
+
+
+def _restore_then(tmp: Path, bare: Path, artifact: Path, between: Callable[[], None]):
+    """還原之後、推之前讓遠端變一下（`between`），再跑推的那一步。"""
+    mod = WORKFLOWS["data"]
+    repo = wb._checkout(tmp, bare, "publish")
+    r = wb._bash(repo, mod._step("publish", "還原 data 分支的變更")["run"], IN=str(artifact))
+    assert r.returncode == 0, r.stdout + r.stderr
+    between()
+    return wb._bash(
+        repo / "data", mod._step("publish", "推 data 分支")["run"], PATH=wb._fast_path(tmp)
+    )
+
+
+def test_remote_rewritten_after_restore_is_not_pushed(tmp_path: Path):
+    # 還原（祖先檢查過了）之後遠端的 data 被改寫成不含 base 的歷史：不能把舊歷史 rebase 回去
+    bare = wb._remote(tmp_path, with_data=True)
+    artifact = _collect(tmp_path, bare, _clean_change)
+    other = _side_branch(tmp_path, bare, orphan=True)
+
+    def rewrite() -> None:
+        wb._git(bare, "update-ref", "refs/heads/data", other)
+
+    r = _restore_then(tmp_path, bare, artifact, rewrite)
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "被改寫" in r.stdout
+    assert _tip(bare) == other
+
+
+def test_remote_branch_deleted_after_restore_is_not_recreated(tmp_path: Path):
+    bare = wb._remote(tmp_path, with_data=True)
+    artifact = _collect(tmp_path, bare, _clean_change)
+
+    def delete() -> None:
+        wb._git(bare, "update-ref", "-d", "refs/heads/data")
+
+    r = _restore_then(tmp_path, bare, artifact, delete)
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "不見了" in r.stdout
+    assert wb._git(bare, "for-each-ref", "refs/heads/data") == ""

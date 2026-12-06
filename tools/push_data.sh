@@ -12,6 +12,7 @@
 #    就當作已推、直接成功（不會再 rebase 一次，`.jsonl` 不會多出重複的行）
 # 3. 先到先贏：兩支流程都可能新增、而且「已存在就跳過」的檔（颱風路徑檔，清單裡標 first_wins）遠端已經有時，
 #    保留遠端那份、其餘照推；別的衝突照舊放棄這次 rebase、下一輪重來，四次都不行就失敗
+# 4. 每次重試都對剛抓的遠端再確認 base 還在它的歷史上（還原之後遠端被改寫、或分支被刪掉時不推）
 set -u
 flow=${1:-data}
 tools=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -68,6 +69,11 @@ for attempt in 1 2 3 4; do
       echo "::warning::第 $attempt 次抓遠端的 data 失敗"
     else
       tip=$(git rev-parse FETCH_HEAD)
+      # 還原之後遠端的 data 被改寫、base 已經不在它的歷史上：rebase 會把被拿掉的那段歷史帶回去，不推
+      if [ -n "$base" ] && ! git merge-base --is-ancestor "$base" "$tip"; then
+        echo "::error::遠端的 data 被改寫了（artifact 的 base 已經不在它的歷史上），不推"
+        exit 1
+      fi
       if already_pushed "$tip"; then
         echo "這份 artifact 已經推過（遠端有同一個 $id），不重推"
         exit 0
@@ -94,6 +100,10 @@ for attempt in 1 2 3 4; do
         exit 0
       fi
     fi
+  elif [ -n "$base" ]; then
+    # 還原時遠端有 data（base 在它的歷史上），現在卻不見了：不要拿舊的歷史把分支建回來
+    echo "::error::遠端的 data 分支不見了，不推"
+    exit 1
   elif git push -q origin HEAD:data; then
     exit 0
   fi
