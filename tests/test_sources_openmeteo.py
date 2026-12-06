@@ -423,8 +423,8 @@ def test_fetch_http_400_retries_without_observers(monkeypatch, airports):
 
 
 def test_fetch_other_errors_not_retried(monkeypatch, airports):
-    """400、429 以外（逾時等）照 HD16：整個來源失敗、不多請求（429 會等一次再試，見
-    `test_fetch_retries_once_on_429`）。"""
+    """400、429 以外（逾時等）不重試（429 會等一次再試，見 `test_fetch_retries_once_on_429`）；
+    HD58 起預報失敗系集照送，兩個都失敗才整個來源失敗。"""
     asked = []
 
     def fake_get(url, **kw):
@@ -432,9 +432,10 @@ def test_fetch_other_errors_not_retried(monkeypatch, airports):
         raise openmeteo.OpenMeteoError(f"{url}: timeout", "timeout")
 
     monkeypatch.setattr(openmeteo, "http_get", fake_get)
-    with pytest.raises(openmeteo.OpenMeteoError):
+    with pytest.raises(openmeteo.OpenMeteoError) as e:
         openmeteo.fetch(_airports(airports))
-    assert asked == [openmeteo.FORECAST_URL]
+    assert asked == [openmeteo.FORECAST_URL, openmeteo.ENSEMBLE_URL]
+    assert e.value.fields == {"parts": {"forecast": False, "ensemble": False}}
 
 
 def test_observer_meta_skipped_after_deadline(monkeypatch, airports):
@@ -544,7 +545,8 @@ def test_fetch_throttles_ensemble(monkeypatch, airports):
 
 @pytest.mark.parametrize(("fails", "ok"), [(1, True), (2, False)])
 def test_fetch_retries_once_on_429(monkeypatch, airports, fails, ok):
-    """資料請求回 429：等一下再試一次（整個 fetch 只重試一次），再 429 照丟。"""
+    """資料請求回 429（讀不出 `reason`）：等一下再試一次（整個 fetch 只重試一次），再 429 那一半
+    失敗；HD58 起系集照送、照用。"""
     docs = {
         openmeteo.FORECAST_URL: load_json("openmeteo_forecast_3.json"),
         openmeteo.ENSEMBLE_URL: load_json("openmeteo_ensemble_3x8.json"),
@@ -570,7 +572,7 @@ def test_fetch_retries_once_on_429(monkeypatch, airports, fails, ok):
         assert slept[0] == 7 and data.waited_s >= 7
         assert set(data.hourly["icon"]) == set(ICAOS)
     else:
-        with pytest.raises(openmeteo.OpenMeteoError) as e:
-            openmeteo.fetch(_airports(airports), throttle)
-        assert e.value.code == "http_429"
-        assert asked == [openmeteo.FORECAST_URL, openmeteo.FORECAST_URL] and slept == [7]
+        data = openmeteo.fetch(_airports(airports), throttle)
+        assert (data.forecast_error, data.ensemble_error) == ("http_429", None)
+        assert asked[:3] == [openmeteo.FORECAST_URL] * 2 + [openmeteo.ENSEMBLE_URL]
+        assert slept == [7] and data.hourly["icon"] == {} and list(data.ensemble) == ICAOS

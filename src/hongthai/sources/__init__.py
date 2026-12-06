@@ -25,12 +25,19 @@ MAX_BYTES = 10_000_000
 # GRIB 壓縮率隨欄位與打包方式變，相鄰幾筆併成一段時也會變大，多留一點
 GRIB_MAX_BYTES = 50_000_000
 CHUNK_BYTES = 64 * 1024
+# HTTP 錯誤時留在例外上的回應內容上限（HD58：Open-Meteo 的 429 是約 86 bytes 的 JSON）
+ERROR_BODY_BYTES = 500
 
 
 class SourceError(Exception):
     """來源抓取或解析失敗。`code` 是寫進 JSON 的簡短原因。"""
 
     code = "error"
+    # HD58：HTTP 錯誤時 `http_get` 填：狀態碼、回應內容的前 `ERROR_BODY_BYTES` bytes（解成文字）、
+    # 標頭。只給呼叫端判斷與印 log（例如 Open-Meteo 429 的 `reason`），不要原樣寫進公開的檔
+    status: int | None = None
+    body: str | None = None
+    headers: dict[str, str] | None = None
 
     def __init__(self, message: str, code: str | None = None):
         super().__init__(message)
@@ -144,6 +151,9 @@ def http_get(
         except requests.HTTPError as e:
             last = error(f"{url}: HTTP {e.response.status_code}", f"http_{e.response.status_code}")
             last.__cause__ = e
+            last.status = e.response.status_code
+            last.body = (e.response.content or b"")[:ERROR_BODY_BYTES].decode("utf-8", "replace")
+            last.headers = dict(e.response.headers)
             if e.response.status_code in (401, 403):
                 break
         except requests.RequestException as e:
