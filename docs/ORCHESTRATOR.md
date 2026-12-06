@@ -243,7 +243,7 @@ README「機場」）未來 120 小時、
     **HD15 條款結論（2026-10-20 Shawn 確認照雲端）**：GDM 即時資料條款——挑點、挑時段、乘係數都算「未修改的即時資料」不能
     公開；日本是限制國家（11 個日本機場、日本使用者）；`data` 分支公開、存即時資料等於公開。所以 **Google 書面同意（含日本
     機場與日本使用者）之前，WN3 只做報告比對**（`WN3_MODE=report-only`：每報抓起報 ≤ 現在 − 121 小時那一報、全是 CC BY 4.0，
-    存 `events/<id>/wn3/` 與路徑檔），不進 `latest.json`、不旁觀、不投票。`observe`／`WN3_VOTING` 開關寫好了，同意後再切。
+    存 `events/<id>/wn3/` 與路徑檔），不進 `latest.json`、不旁觀、不投票。`WN3_VOTING` 開關寫好了（`observe` 模式 HD56 已拿掉：數值一律不公開）。
     匿名讀歷史 Zarr 不行（401／403），連 CC BY 4.0 的歷史也要等核准。
     **HD16 已實作（HD16 PR）**：8 票（`icon`、`jma`、`wn2-ens` 接在 `aigfs` 後面）、`Model.voting` 旁觀開關、
     暴風雪特別警報 `32`。**授權條件（定案第 7 點）：(a) 一旦 HongThai 或 Duado 收費、訂閱或放廣告，必須改買
@@ -278,7 +278,7 @@ README「機場」）未來 120 小時、
     出原始數字的加值只能給特定對象；日本是限制國家）→ **`WN3_MODE` 預設 `report-only`**：`latest.json` 沒有 WN3
     （只有事件期間的 `sources.wn3`），build 在事件期間抓**起報 ≤ 現在 − 121 小時**那一報（最後一個有效時間也
     過了 1 小時 → CC BY 4.0）寫 `history/events/<id>/wn3/<起報>.json` 與 `tracks/<起報>-wn3.json`；期間最後 5 天
-    靠 `events` 的 `backfill-tracks` 補（也補 WN3）。`observe`（Google 書面同意公開、而且涵蓋日本後才切）才進
+    靠 `events` 的 `backfill-tracks` 補（也補 WN3）。（原本的 `observe` 模式 HD56 已拿掉；以下是當時的設計）`observe` 才進
     `models[]`，`voting` 預設 False、`WN3_VOTING=1` 才投。兩個開關是環境變數（Actions repo Variables）。和提示詞
     不一樣、或提示詞沒寫死的地方：
     - **`report-only` 不是「每報抓即時資料、只存 history」**：`data` 分支是公開的，存即時資料就等於公開分享，
