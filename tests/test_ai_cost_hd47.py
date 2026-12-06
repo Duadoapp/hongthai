@@ -111,10 +111,12 @@ def test_empty_fields_only_when_empty_in_every_slot():
 
 
 def test_omitting_fields_keeps_numbers():
-    """省略的都是「—」：文字裡的整數（WN3 防洩漏的比對基礎）和省略前一樣。"""
+    """省略的都是「—」：文字裡的數字和省略前一樣（HD47 只省格式、不省數字）。"""
+    import re
     from unittest import mock
 
-    from hongthai.ai.parse import integers
+    def integers(text: str) -> set[str]:  # HD56：`parse.integers` 拿掉了，這裡比數字字串
+        return set(re.findall(r"\d+(?:\.\d+)?", text))
 
     ap = airport("RCTP", lv(2, "medium"))
     _with_models(ap["slots"][0]["model"], {"aifs": {"gustKt": 43.4, "rain6hMm": 3.1}})

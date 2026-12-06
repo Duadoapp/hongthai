@@ -15,11 +15,11 @@ from zoneinfo import ZoneInfo
 import pytest
 from conftest import FIXTURES, ROOT, load_json, utc
 
-from hongthai import budget, build, grib
+from hongthai import budget, build, config, grib
 from hongthai.ai import config as ai_config
 from hongthai.ai.parse import AiError
 from hongthai.assess import DEFAULT_GUST_FACTOR
-from hongthai.config import WN3_MODEL, ConfirmedPeriod, Thresholds, load_airports, load_regions
+from hongthai.config import ConfirmedPeriod, Thresholds, load_airports, load_regions
 from hongthai.sources import (
     aifs,
     aigfs,
@@ -2755,9 +2755,7 @@ def test_wn3_report_only_not_in_latest(workspace, monkeypatch, airports):
     monkeypatch.setattr(build.tracks, "Downloads", _NoTfDownloads)
     _events_json(workspace, "2026-10-13", "2026-10-18")
     assert build.main([]) == 0
-    assert asked == [
-        (run, run, run + timedelta(hours=120), {"mslp": True, "retry_previous": False})
-    ]
+    assert asked == [(run, run, run + timedelta(hours=120), {"mslp": True})]
     out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
     assert "wn3" not in [m["id"] for m in out["models"]] and "wn3" not in out["runs"]
     assert all(
@@ -2811,62 +2809,18 @@ def _report_only(monkeypatch):
     monkeypatch.setattr(build.assess, "MODELS", _without_wn3())
 
 
-def _observe(monkeypatch, voting=False):
-    wn3_model = replace(WN3_MODEL, voting=voting, ai=True, values_hidden=False)
-    models = (*_without_wn3(), wn3_model)
-    monkeypatch.setattr(build, "wn3_mode", lambda: "observe")
-    monkeypatch.setattr(build, "MODELS", models)
-    monkeypatch.setattr(build.assess, "MODELS", models)
-
-
-def test_wn3_observe_listed_not_voting(workspace, monkeypatch, airports):
-    """`observe`＋旁觀：最新一報（10/17 18Z，查不到再退一報）進 `models[]` 與 `runs`，頂層
-    `voting: false`，不算分母。"""
-    _observe(monkeypatch)
-    asked = []
-
-    def fetch(aps, r, start, end, **k):
-        asked.append((r, start, end, k))
-        return sample_wn3(aps, r, wind=40.0)
-
-    _fail_all_but(monkeypatch)
-    monkeypatch.setattr(build.wn3, "fetch", fetch)
-    assert build.main([]) == 0
-    slot0 = utc(2026, 10, 18, 6)
-    assert asked == [
-        (
-            utc(2026, 10, 17, 18),
-            slot0,
-            slot0 + timedelta(hours=120),
-            {"mslp": False, "retry_previous": True},
-        )
-    ]
-    out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
-    assert out["models"][-1] == {
-        "id": "wn3",
-        "name": WN3_MODEL.name,
-        "voting": False,
-        "votesOnlyHigh": False,  # HD24
-    }
-    assert out["runs"]["wn3"] == "2026-10-17T18:00:00Z"
-    assert out["sources"]["wn3"]["mode"] == "observe"
-    s = _airport(out, "RCTP")["slots"][0]
-    e = s["model"]["models"][-1]
-    assert (e["id"], e["run"], e["windKt"], e["gustKt"], e["gustEstimated"]) == (
-        "wn3",
-        "2026-10-17T18:00:00Z",
-        40.0,
-        56.0,
-        True,
-    )
-    assert (e["windKtP90"], e["ptype"], e["level"]) == (40.0, None, "high")
-    assert s["model"]["vote"]["total"] == 0  # 其他模式都失敗、WN3 旁觀 → 沒有票
-    assert s["model"]["level"] is None
+def test_wn3_observe_env_builds_as_vote(monkeypatch):
+    """HD56：`observe`（數值公開）拿掉了：repo Variable 誤設成 `observe` 時 build 走 `vote`。"""
+    monkeypatch.setattr(config, "_warned_removed", set())
+    monkeypatch.setenv("WN3_MODE", "observe")
+    assert build.wn3_mode() == "vote"
+    assert all(m.values_hidden for m in build.MODELS if m.id == "wn3")
 
 
 def test_wn3_not_approved_is_ok_false(workspace, monkeypatch, airports):
-    """核准前每報 `http_403`：`sources.wn3.ok: false`、整報照出、那筆全 null。"""
-    _observe(monkeypatch)
+    """核准前每報 `http_403`：`sources.wn3.ok: false`、整報照出（HD56 前用 `observe` 測，現在用
+    `report-only`：事件期間那一報被拒）。"""
+    _report_only(monkeypatch)
     _, gf, *_ = sample_inputs(airports)
 
     def denied(*a, **k):
@@ -2874,14 +2828,13 @@ def test_wn3_not_approved_is_ok_false(workspace, monkeypatch, airports):
 
     _fail_all_but(monkeypatch, gfs=lambda *a, **k: gf)
     monkeypatch.setattr(build.wn3, "fetch", denied)
+    _events_json(workspace, "2026-10-13", "2026-10-18")
     assert build.main([]) == 0
     out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
     src = out["sources"]["wn3"]
-    assert (src["ok"], src["error"], src["mode"]) == (False, "http_403", "observe")
-    assert out["runs"]["wn3"] is None and out["sources"]["gfs"]["ok"] is True
-    e = _airport(out, "RCTP")["slots"][0]["model"]["models"][-1]
-    assert e["id"] == "wn3" and e["gustKt"] is None and e["level"] is None
-    assert e["windKtP90"] is None
+    assert (src["ok"], src["error"], src["mode"]) == (False, "http_403", "report-only")
+    assert "wn3" not in out["runs"] and out["sources"]["gfs"]["ok"] is True
+    assert all(e["id"] != "wn3" for e in _airport(out, "RCTP")["slots"][0]["model"]["models"])
 
 
 # ---- 排程與跳過（HD25） ----

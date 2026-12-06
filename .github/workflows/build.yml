@@ -99,7 +99,7 @@ jobs:
           GOOGLE_CLOUD_LOCATION: ${{ secrets.GOOGLE_CLOUD_LOCATION }}
           # WeatherNext 3（HD15）用同一把服務帳號（上面兩個）；開關是 repo 的 Variables（不是 secret），
           # 沒設就是 src/hongthai/config.py 的預設（HD43 起 WN3_MODE=vote、WN3_VOTING 投；設成 private
-          # 會變回只旁觀、不投票）。WN3_PUBLIC_LEVEL（HD48）沒設就公開 WN3 每格自己的整體等級，設 0 關掉
+          # 會變回只旁觀、不投票；observe 在 HD56 拿掉了，設了也退回 vote）。WN3_PUBLIC_LEVEL（HD48）沒設就公開 WN3 每格自己的整體等級，設 0 關掉
           # （輸出和 HD43 一樣）。
           # WN3_BQ_TABLE 沒設就用 <GOOGLE_CLOUD_PROJECT>.weathernext_3.weathernext_3_0_0_0p1deg；
           # WN3_PRIVATE_BUCKET（HD15b 隱形旁觀的私人 bucket）沒設就用 <GOOGLE_CLOUD_PROJECT>-wn3-private
@@ -121,12 +121,20 @@ jobs:
           AI_MODE: ${{ inputs.ai || 'auto' }}
         run: python -m hongthai.build --out public --archive data --trigger "$TRIGGER" --ai "$AI_MODE"
 
+      # HD56：上傳任何 artifact 之前，獨立檢查這一報要公開的檔（public/ 與 data 這次新增、修改的 JSON）：
+      # `wn3` 那筆只能有 id／valuesHidden／level（頂層 models[] 照現在公開的鍵），多了就讓 job 失敗、
+      # 下面包 patch 與兩個上傳都不跑（publish 也不跑）。不依賴 WN3_MODE 與程式的設定；錯誤只印檔名與鍵名
+      - name: 檢查公開的檔沒有 WeatherNext 3 數值
+        id: guard
+        if: always()
+        run: python tools/check_wn3_public.py public --changed data
+
       # HD45：data 分支的變更包成 patch 給 publish 推（這個 job 的 token 只能讀）。worktree 裡可能有刪檔、搬檔，
       # 所以 `git add -A` 後整份 diff（--binary、不偵測改名：刪＋加，套用最單純）；base 是取出時的 commit（還沒有
       # data 分支時是空的），tree 是加完之後的樹，publish 套用後要對得上。被砍或失敗時已寫的 history/timing/ 照樣包
       - name: 包 data 分支的變更
         id: pack
-        if: always()
+        if: always() && steps.guard.outcome == 'success'
         env:
           OUT: ${{ runner.temp }}/data-changes
           HAS_PAGES: ${{ hashFiles('public/latest.json') != '' }}
@@ -145,7 +153,7 @@ jobs:
           echo "pages=$HAS_PAGES" >> "$GITHUB_OUTPUT"
 
       - name: 上傳 data 變更（artifact，留 1 天）
-        if: always() && steps.pack.outputs.packed == 'true'
+        if: always() && steps.guard.outcome == 'success' && steps.pack.outputs.packed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-changes
@@ -155,7 +163,7 @@ jobs:
 
       # 名稱 github-pages（deploy-pages 預設找這個）；這一步不需要 pages 權限，只是一般的 artifact
       - name: 上傳 Pages artifact（留 1 天）
-        if: hashFiles('public/latest.json') != ''
+        if: steps.guard.outcome == 'success' && hashFiles('public/latest.json') != ''
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

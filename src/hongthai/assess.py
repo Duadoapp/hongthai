@@ -145,7 +145,7 @@ Open-Meteo、`voting=False`；UKMO 是 CC BY-SA 4.0，不放）：數字與 `lev
 完全不受影響；不給 AI 短評（`ai_hidden`）。**旁觀模式不判霧**：等級只算風（陣風、側風）、雨、雪；
 CMA 的能見度照存 `visibilityM`，不進 `levels.fog`／`level`（2026-10-25 主對話定案）
 
-WeatherNext 3（HD15，`wn3`）：`config.WN3_MODE` 是 `vote`（預設，HD43）或 `observe` 時才在
+WeatherNext 3（HD15，`wn3`）：`config.WN3_MODE` 是 `vote`（預設，HD43；HD56 拿掉 `observe`）時才在
 `MODELS` 裡。數字是逐時的成員中位數（p50）10 米風，同 JMA GSM 估算陣風（`wn3_for_slot`），雨量照投
 （同其他有雨量、沒有降水型態的模式的門檻；Zarr 的逐時雨量 HD49 起才有，讀不到時 `rain6hMm` null、
 雨不投）；沒有降水型態（不投雪）、沒有能見度（不投霧）。那筆多 `windKtP90`（格內最大的 p90 平均風，
@@ -229,7 +229,7 @@ SNOWY_PTYPES = frozenset({"snow", "wet_snow", "rain_snow"})
 MODEL_NUM_KEYS = ("gustKt", "crosswindKt", "rain6hMm", "ptype", "visibilityM")
 ONLY_HIGH = frozenset(m.id for m in MODELS if m.votes_only_high)
 ESTIMATED = frozenset(m.id for m in MODELS if m.gust_estimated)
-WN3_ID = "wn3"  # HD15：只有 `vote`、`observe` 模式才在 `MODELS` 裡
+WN3_ID = "wn3"  # HD15：只有 `vote` 模式才在 `MODELS` 裡
 ENS_ID = "ifs-ens"  # IFS 系集：機率從 `model.ec` 來（其他只投高的模式從自己那筆的 `p49Kt`，HD16）
 FREEZING_PTYPES = frozenset({"freezing_rain", "freezing_drizzle", "ice_pellets"})
 
@@ -1065,9 +1065,9 @@ def assess_slots(
     是 None 代表該來源失敗或沒資料。`runs` 是各模式（`config.MODELS` 的 id）的時次，寫進
     `models[].run`；`gust_factor` 是這個機場估算陣風的係數（HD18）。`icon`／`jma`／`wn2` 是
     Open-Meteo 的 ICON、JMA GSM、WeatherNext 2 系集（HD16）；`wn3` 是 WeatherNext 3（HD15，只在
-    `MODELS` 有 `wn3`、也就是 `observe` 模式時才會進 `models[]`）。`om_hourly` 是 Open-Meteo 其他
-    逐時模式（HD33b 的三個旁觀模式：`gem`、`arpege`、`cma`），id → 逐時（None 是沒資料），
-    算法同 ICON。"""
+    `MODELS` 有 `wn3`、也就是 `vote` 模式時才會進 `models[]`，寫出去之前 `public_slots` 藏起來）。
+    `om_hourly` 是 Open-Meteo 其他逐時模式（HD33b 的三個旁觀模式：`gem`、`arpege`、`cma`），
+    id → 逐時（None 是沒資料），算法同 ICON。"""
     official_until = now + timedelta(hours=OFFICIAL_HORIZON_H)
     warning_until = now + timedelta(hours=WARNING_HORIZON_H)
     metar_xw = metar_crosswind(metar, now, runways)

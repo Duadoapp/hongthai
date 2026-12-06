@@ -29,10 +29,12 @@ HD40（氣象署 2026-10-27 回覆、Shawn 定案）：規則加「只陳述資�
 
 HD43（WeatherNext 3 投一票，Shawn 2026-10-28 定案）：`vote` 模式時 WN3 不是一般的一行模式
 明細（`Model.ai=False`），而是精簡文字最後另外一段「多模式綜合」（代號 `multi`，`multi_lines`；
-只有日本、南韓以外、這一報有 WN3 資料的機場），**數字是送給 AI 的內部輸入**，那段與系統提示都寫明
-不能引用數字、不能說是哪個模式；模式名不寫。投票句照 `model.vote`（含 WN3 那票）。程式檢查在
-`parse.check_wn3`：`wn3_numbers` 是那段獨有的整數。`airport_text(..., wn3=False)` 是拿掉那段的
+只有日本、南韓以外、這一報有 WN3 資料的機場），那段與系統提示都寫明只能影響整體判斷、不能說是哪個
+模式；模式名不寫。投票句照 `model.vote`（含 WN3 那票）。`airport_text(..., wn3=False)` 是拿掉那段的
 版本（重生用）。
+HD56（R2 審查）：那段**只給等級**——每格的整體等級與四個分項等級（風、雨、雪、霧），不放任何數值
+（HD43 原本給平均風、估算陣風、側風、6 小時雨量，事後用整數比對擋，擋不住小數與和其他模式同整數的
+值）。所以 `wn3_numbers` 拿掉了；程式檢查（`parse.check_wn3`）只剩名字與沒給卻用 `multi`。
 
 HD47（成本）：送出的提示詞分兩塊（`Prompt`）——**共用前綴**（`shared_text`：規則燈門檻說明，同一報
 每個機場都一樣，只分「有沒有多模式綜合」兩種）排在最前面，Claude 在它後面放第二個快取斷點；
@@ -52,7 +54,6 @@ from ..config import GUST_FACTOR_RANGE, Thresholds
 from ..og import slot_text
 from ..timeutil import parse_time
 from .config import BLEND_SOURCE, BLEND_SOURCES, HIDDEN_MODELS, MODEL_SOURCES, SOURCES
-from .parse import integers, round_half_up
 
 
 class Prompt(str):
@@ -82,7 +83,7 @@ MODEL_TEXT = {
     "icon": "德國模式",  # HD16
     "jma": "日本模式",
     "wn2-ens": "Google 的 AI 系集",
-    "wn3": "Google 的新一代 AI 系集",  # HD15，只在 `observe` 模式出現
+    "wn3": "Google 的新一代 AI 系集",  # HD15；HD56 拿掉 `observe` 之後不會出現在明細
 }
 # 來源代號（HD40，`config.SOURCES`）：給模型看的說明，和 `airport_text` 每一段前面的 `[代號]`
 # 一一對應
@@ -97,8 +98,8 @@ SOURCE_TEXT = {
         for m in MODEL_SOURCES
     },
     # HD43：不寫模式名
-    BLEND_SOURCE: "多模式綜合：最後「多模式綜合」那一段（另一個模式的逐格估算，已算進模式投票；"
-    "只能影響整體判斷，不能引用那段的任何數字、不能說是哪個模式說的）",
+    BLEND_SOURCE: "多模式綜合：最後「多模式綜合」那一段（另一個模式的逐格等級，已算進模式投票；"
+    "只能影響整體判斷，不能說是哪個模式說的）",
     "vote": "模式投票：每格模式層的等級、投票結果、歐洲模式與美國模式是否一致",
     "rule": "規則燈：每格的等級、依據、causes、官方與模式落差，與最後的規則燈門檻說明",
 }
@@ -135,9 +136,8 @@ SYSTEM = "\n".join(
         "（每格的 causes 第一個就是規則燈的主因；你可以有不同看法，但要說得出依據）。",
         *(
             [
-                "10. 「多模式綜合」那段（代號 multi，有的機場才有）是另一個模式的逐格估算，"
-                "已算進每格的模式投票：只能用來影響你的整體判斷，短評裡不能寫出那段的任何數字"
-                "（平均風、陣風、側風、雨量，換算、四捨五入或約略的寫法都不行），不能說是哪個模式、"
+                "10. 「多模式綜合」那段（代號 multi，有的機場才有）是另一個模式的逐格等級，"
+                "已算進每格的模式投票：只能用來影響你的整體判斷，不能說是哪個模式、"
                 "哪家公司的模式，也不能把判斷歸給它；用到那段的句子 src 寫 multi"
                 "（和其他來源一起列也可以）。",
             ]
@@ -503,8 +503,8 @@ def _hidden_entries(slot: dict) -> list[dict]:
     ]
 
 
-# 多模式綜合那段給模型看的數字（`wn3_numbers` 也照這幾個算）
-BLEND_KEYS = ("windKt", "gustKt", "crosswindKt", "rain6hMm")
+# 多模式綜合那段給模型看的分項等級（HD56：只給等級，不給數值）
+BLEND_LEVELS = ("wind", "rain", "snow", "fog")
 
 
 def has_blend(airport: dict) -> bool:
@@ -514,13 +514,19 @@ def has_blend(airport: dict) -> bool:
     return bool(BLEND_SOURCES) and any(_hidden_entries(s) for s in slots)
 
 
+def _level_word(v: object) -> str:
+    """等級欄位 → 給模型看的字：`low`／`medium`／`high` 照寫，其他（null、不認得的值）一律 `—`，
+    確保那段除了等級之外不會帶出任何值（HD56）。"""
+    return v if v in ("low", "medium", "high") else "—"  # type: ignore[return-value]
+
+
 def multi_lines(airport: dict) -> list[str]:
-    """多模式綜合那段（HD43）：說明一行＋每格一行（當地時段、平均風、估算陣風、側風、雨量、等級）。"""
+    """多模式綜合那段（HD43）：說明一行＋每格一行（第幾格、當地時段、整體等級、四個分項等級）。
+    HD56：只給等級，不給任何數值（平均風、陣風、側風、雨量都不給）。"""
     tz = airport.get("tz") or "UTC"
     lines = [
-        f"{tag(BLEND_SOURCE)} 多模式綜合（另一個模式的逐格估算，已算進上面每格的模式投票）："
-        "這段只能影響整體判斷，不能引用這段的任何數字（換算、四捨五入也不行），"
-        "不能說是哪個模式說的；用到這段的句子 src 寫 multi"
+        f"{tag(BLEND_SOURCE)} 多模式綜合（另一個模式的逐格等級，已算進上面每格的模式投票）："
+        "這段只能影響整體判斷，不能說是哪個模式說的；用到這段的句子 src 寫 multi"
     ]
     for i, slot in enumerate((s for s in airport.get("slots") or [] if isinstance(s, dict)), 1):
         try:
@@ -529,27 +535,9 @@ def multi_lines(airport: dict) -> list[str]:
             when = f"{slot.get('from')}–{slot.get('to')}（UTC）"
         for e in _hidden_entries(slot):
             lv = e.get("levels") if isinstance(e.get("levels"), dict) else {}
-            levels = "、".join(f"{c} {lv.get(c) or '—'}" for c in ("wind", "rain", "snow", "fog"))
-            lines.append(
-                f"- {i}. {when}：平均風 {_kt(e.get('windKt'))}、估算陣風 {_kt(e.get('gustKt'))}、"
-                f"側風 {_kt(e.get('crosswindKt'))}、6 小時雨量 {_num(e.get('rain6hMm'), ' 毫米')}、"
-                f"等級 {e.get('level')}（{levels}）"
-            )
+            levels = "、".join(f"{c} {_level_word(lv.get(c))}" for c in BLEND_LEVELS)
+            lines.append(f"- {i}. {when}：等級 {_level_word(e.get('level'))}（{levels}）")
     return lines
-
-
-def wn3_numbers(airport: dict, generated_at: str) -> frozenset[int]:
-    """多模式綜合那段**獨有**的整數（HD43，`parse.check_wn3`）：那段的數值（`BLEND_KEYS`）四捨五入
-    到整數，扣掉拿掉那段的精簡文字裡出現過的所有整數（其他來源同值的數字不算違規）。"""
-    mine = {
-        round_half_up(float(v))
-        for s in airport.get("slots") or []
-        if isinstance(s, dict)
-        for e in _hidden_entries(s)
-        for k in BLEND_KEYS
-        if isinstance(v := e.get(k), int | float) and not isinstance(v, bool)
-    }
-    return frozenset(mine - integers(airport_text(airport, generated_at, wn3=False)))
 
 
 def airport_text(airport: dict, generated_at: str, wn3: bool = True) -> Prompt:
