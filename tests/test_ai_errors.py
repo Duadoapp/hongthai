@@ -356,3 +356,84 @@ def test_blend_airport_unexpected_exception_logs_class_only(tmp_path, caplog, ai
     assert res["airports"]["RCTP"]["claude"]["error"] == "network"
     assert "沒預期的例外 ValueError" in caplog.text
     assert "多模式綜合 等級" not in caplog.text and all(r.exc_info is None for r in caplog.records)
+
+
+# ---- HD59：建 client 失敗、AI 外層的例外，日誌只印類別與代碼 ----
+
+PROVIDER_ECHO = "provider says: quota for project hd59-fake exceeded near '[multi] 等級 high'"
+
+
+def test_backup_client_error_logs_code_only(tmp_path, monkeypatch, caplog):
+    """備援 client 建不了：日誌只印代碼與例外的類別，不印例外的文字（供應商回的）。"""
+    import logging
+
+    from test_ai import _region_run, region_model
+
+    for exc, want in (
+        (AiError("no_api_key", PROVIDER_ECHO, message=PROVIDER_ECHO), "no_api_key［AiError］"),
+        (RuntimeError(PROVIDER_ECHO), "client_init［RuntimeError］"),
+    ):
+        ge = region_model(["timeout"], [None])
+        make = ge.make_client
+
+        def make_client(location=None, make=make, exc=exc):
+            if location == "us":
+                raise exc
+            return make(location)
+
+        ge.make_client = make_client
+        caplog.clear()
+        caplog.set_level(logging.DEBUG)
+        _region_run(tmp_path / want, monkeypatch, ge, 4)
+        assert f"建不了 client：{want}" in caplog.text
+        assert "quota" not in caplog.text and "等級 high" not in caplog.text
+        assert all(r.exc_info is None for r in caplog.records)
+
+
+def test_primary_client_error_logs_code_only(tmp_path, caplog):
+    import logging
+
+    def make_client():
+        raise AiError("no_api_key", PROVIDER_ECHO, message=PROVIDER_ECHO)
+
+    caplog.set_level(logging.DEBUG)
+    ev = {"claude": SimpleNamespace(make_client=make_client), "gemini": fake_model()}
+    res = ai_run.evaluate_all(duel_doc(1, 0), None, NOW, tmp_path, evaluators=ev)
+    assert res["airports"]["RC00"]["claude"]["error"] == "no_api_key"
+    assert "AI claude 不能用：no_api_key［AiError］" in caplog.text
+    assert "quota" not in caplog.text
+
+
+@pytest.mark.parametrize("where", ["init", "run"])
+def test_run_ai_outer_exception_logs_class_only(tmp_path, monkeypatch, caplog, where):
+    """AI 外層的例外（`Duel` 建不起來，或 `run()` 丟出來被 `_call` 接住）：日誌只印類別與固定代碼，
+    沒有例外文字、沒有 traceback；`timing/` 照舊。"""
+    import logging
+
+    class Boom(RuntimeError):
+        pass
+
+    class Crash:
+        def __init__(self, *a, **k):
+            if where == "init":
+                raise Boom(PROVIDER_ECHO)
+
+        def run(self):
+            raise Boom(PROVIDER_ECHO)
+
+        def result(self, timed_out=False):
+            return ai_run.fallback(duel_doc(1, 0), "network")
+
+    monkeypatch.setattr(build.ai, "Duel", Crash)
+    caplog.set_level(logging.DEBUG)
+    timing = build.Timing(tmp_path, NOW)
+    latest = duel_doc(1, 0)
+    build.run_ai(latest, None, NOW, tmp_path / "history", timing)
+    if where == "init":
+        assert "AI 對決失敗（Boom）［ai_failed］" in caplog.text
+    else:
+        assert "來源 ai 失敗（Boom）［Boom］" in caplog.text
+    assert "quota" not in caplog.text and "等級 high" not in caplog.text
+    assert all(r.exc_info is None for r in caplog.records)
+    assert "quota" not in timing.path.read_text("utf-8")
+    assert latest["sources"]["ai"]["ok"] is False

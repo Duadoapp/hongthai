@@ -282,6 +282,13 @@ def store_records(history: Path, now: datetime, rows: list[dict]) -> Path:
 # ---- 備援區域（HD23）----
 
 
+def client_error(e: BaseException) -> str:
+    """建 client 失敗時日誌印的（HD59）：`<代碼>［<例外類別>］`；不是 `AiError`（沒有代碼）的是
+    `client_init`。"""
+    code = getattr(e, "code", None) if isinstance(e, AiError) else None
+    return f"{code or 'client_init'}［{type(e).__name__}］"
+
+
 class Regions:
     """一個模型這一報的主要／備援區域。模組有 `locations()`（→ `(主要, 備援或 None)`）且
     `make_client(location)` 收區域的才有備援（Gemini）；沒有的只記不切。"""
@@ -305,7 +312,8 @@ class Regions:
                 try:  # 第一次要用才建立
                     self.backup_client = self.mod.make_client(self.backup)
                 except Exception as e:  # 建不了就退回主要區域，不讓這一報停掉
-                    self._give_up(f"建不了 client：{e}")
+                    # HD59：只印代碼與例外的類別，不印例外的文字（可能是供應商回的，日誌是公開的）
+                    self._give_up(f"建不了 client：{client_error(e)}")
             use = self.on_backup
             self.last = self.backup if use else self.primary
             return (self.backup_client if use else self.client), use
@@ -431,8 +439,8 @@ class Duel:
         mod = self.evaluators[key]
         try:
             client = mod.make_client()
-        except AiError as e:
-            log.warning("AI %s 不能用：%s", key, e)
+        except AiError as e:  # HD59：只印代碼與類別（例外的文字可能是供應商回的）
+            log.warning("AI %s 不能用：%s", key, client_error(e))
             with self.lock:
                 self.model_errors[key] = e.code
                 for icao in texts:
