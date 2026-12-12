@@ -1,0 +1,7355 @@
+[
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "PGUM",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "low",
+      "seconds": 14.4,
+      "usage": {
+        "input": 16125,
+        "output": 1755,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "error",
+      "level": null,
+      "detail": "http_429:-:-",
+      "message": "http_429",
+      "seconds": 20.2,
+      "usage": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "PTRO",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCBS",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCFG",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCFN",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-14T00:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "low",
+      "seconds": 14.2,
+      "usage": {
+        "input": 16107,
+        "output": 1623,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 29.2,
+      "usage": {
+        "input": 15777,
+        "output": 639,
+        "thinking": 2546,
+        "cacheRead": null
+      }
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCKH",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCMQ",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-14T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null,
+      "detail": "bad_format:end_turn:1248:not_json",
+      "seconds": 9.4,
+      "usage": {
+        "input": 16030,
+        "output": 1248,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "error",
+      "level": null,
+      "detail": "http_429:-:-",
+      "message": "http_429",
+      "seconds": 20.2,
+      "usage": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCNN",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCQC",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-14T06:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 9.3,
+      "usage": {
+        "input": 16142,
+        "output": 1198,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "error",
+      "level": null,
+      "detail": "http_429:-:-",
+      "message": "http_429",
+      "seconds": 20.2,
+      "usage": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCSS",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCTP",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RCYU",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "low",
+      "seconds": 10.0,
+      "usage": {
+        "input": 15587,
+        "output": 1273,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 28.5,
+      "usage": {
+        "input": 15206,
+        "output": 643,
+        "thinking": 2421,
+        "cacheRead": null
+      }
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJAA",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJBB",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJCC",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJCH",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJCK",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJCM",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-13T06:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "low",
+      "seconds": 13.4,
+      "usage": {
+        "input": 15230,
+        "output": 1528,
+        "cacheRead": 4953,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "error",
+      "level": null,
+      "detail": "http_429:-:-",
+      "message": "http_429",
+      "seconds": 20.2,
+      "usage": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJCW",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJEC",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJFF",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJFK",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJGG",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJNK",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJNT",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJSA",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJSI",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 11.8,
+      "usage": {
+        "input": 15249,
+        "output": 1463,
+        "cacheRead": 3721,
+        "cacheWrite": 1232
+      }
+    },
+    "gemini": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 50.5,
+      "usage": {
+        "input": 14926,
+        "output": 578,
+        "thinking": 2107,
+        "cacheRead": null
+      }
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJSN",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJSS",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RJTT",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKPC",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKPK",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKSI",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKSS",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-16T06:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKTN",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RKTU",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-16T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ROAH",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ROIG",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ROMY",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RPLC",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RPLL",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "RPVM",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VHHH",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VMMC",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-12T06:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 12.7,
+      "usage": {
+        "input": 16147,
+        "output": 1578,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "ok",
+      "level": "medium",
+      "seconds": 23.9,
+      "usage": {
+        "input": 15936,
+        "output": 618,
+        "thinking": 1794,
+        "cacheRead": null
+      }
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VVCR",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VVDN",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VVNB",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VVPQ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "VVTS",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZBAA",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZBAD",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZBTJ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZGGG",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZGOW",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZGSD",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZGSZ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZJHK",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZJSY",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSAM",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSFZ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSHC",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSNB",
+    "selected": "changed",
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "error",
+      "level": null
+    },
+    "gemini": {
+      "status": "error",
+      "level": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSPD",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSQD",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSQZ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSSS",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "medium",
+      "firstFrom": "2026-12-13T06:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "low",
+      "seconds": 7.8,
+      "usage": {
+        "input": 16151,
+        "output": 1031,
+        "cacheRead": 5000,
+        "cacheWrite": 0
+      }
+    },
+    "gemini": {
+      "status": "error",
+      "level": null,
+      "detail": "http_429:-:-",
+      "message": "http_429",
+      "seconds": 20.2,
+      "usage": null
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSWZ",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZSYT",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZYBS",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZYCC",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZYHB",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZYTL",
+    "selected": "level",
+    "rule": {
+      "maxLevel": "high",
+      "firstFrom": "2026-12-13T06:00:00Z"
+    },
+    "claude": {
+      "status": "ok",
+      "level": "high",
+      "seconds": 10.5,
+      "usage": {
+        "input": 15853,
+        "output": 1285,
+        "cacheRead": 0,
+        "cacheWrite": 5000
+      }
+    },
+    "gemini": {
+      "status": "ok",
+      "level": "high",
+      "seconds": 24.3,
+      "usage": {
+        "input": 15725,
+        "output": 672,
+        "thinking": 1987,
+        "cacheRead": null
+      }
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "high"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "high"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "high"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "high"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "medium"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  },
+  {
+    "run": "2026-12-12T01:06:00Z",
+    "airport": "ZYTX",
+    "selected": null,
+    "rule": {
+      "maxLevel": "low",
+      "firstFrom": "2026-12-12T00:00:00Z"
+    },
+    "claude": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "gemini": {
+      "status": "skipped",
+      "level": "low"
+    },
+    "slots": [
+      {
+        "from": "2026-12-12T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-12T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-13T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-14T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-15T18:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T00:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T06:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T12:00:00Z",
+        "level": "low"
+      },
+      {
+        "from": "2026-12-16T18:00:00Z",
+        "level": "low"
+      }
+    ]
+  }
+]
