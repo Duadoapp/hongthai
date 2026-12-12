@@ -1251,3 +1251,25 @@
 {"run": "2026-12-12T13:06:00Z", "source": "og", "ok": true, "error": null, "seconds": 2.4, "bytes": 1017677}
 {"run": "2026-12-12T13:06:00Z", "source": "done", "ok": true, "seconds": 591.5}
 {"run": "2026-12-12T15:32:00Z", "source": "skip", "ok": true, "seconds": 0, "trigger": "schedule", "slot": "2026-12-12T13:05:00Z", "startedAt": "2026-12-12T15:31:21Z", "delayMinutes": 146.3, "generatedAt": "2026-12-12T13:06:00Z"}
+{"run": "2026-12-12T20:26:00Z", "source": "start", "ok": true, "seconds": 0, "commit": "2606fe5", "trigger": "cloudflare", "slot": "2026-12-12T20:25:00Z", "startedAt": "2026-12-12T20:25:12Z", "delayMinutes": 0.2}
+{"run": "2026-12-12T20:26:00Z", "source": "ecmwf", "ok": true, "error": null, "seconds": 203.5, "bytes": 104309829, "mirror": "ecmwf"}
+{"run": "2026-12-12T20:26:00Z", "source": "gfs", "ok": true, "error": null, "seconds": 17.5, "bytes": 81167334, "mirror": "aws"}
+{"run": "2026-12-12T20:26:00Z", "source": "aifs", "ok": true, "error": null, "seconds": 117.2, "bytes": 46049657, "mirror": "ecmwf"}
+{"run": "2026-12-12T20:26:00Z", "source": "aigfs", "ok": true, "error": null, "seconds": 9.8, "bytes": 50788760, "mirror": "aws"}
+{"run": "2026-12-12T20:26:00Z", "source": "openmeteo", "ok": true, "error": null, "seconds": 63.2, "bytes": 2803832, "calls": 722.7, "waitedS": 58.2, "parts": {"forecast": true, "ensemble": true}, "attempts": [{"endpoint": "forecast", "try": 1, "weight": 255.5, "status": 200, "error": null, "reason": null, "retryAfter": null, "rateLimit": {"X-RateLimit-Cost": "255.5", "X-RateLimit-Limit": "600.0", "X-RateLimit-Remaining": "344.5", "X-RateLimit-Reset": "1797107572", "X-RateLimit-Window": "60"}}, {"endpoint": "ensemble", "try": 1, "weight": 467.2, "status": 200, "error": null, "reason": null, "retryAfter": null, "rateLimit": {"X-RateLimit-Cost": "467.1997", "X-RateLimit-Limit": "600.0", "X-RateLimit-Remaining": "132.8003", "X-RateLimit-Reset": "1797107646", "X-RateLimit-Window": "60"}}], "limit": null}
+{"run": "2026-12-12T20:26:00Z", "source": "taf", "ok": true, "error": null, "seconds": 0.9, "bytes": 129436}
+{"run": "2026-12-12T20:26:00Z", "source": "hko", "ok": true, "error": null, "seconds": 3.6, "bytes": 483}
+{"run": "2026-12-12T20:26:00Z", "source": "cwa", "ok": true, "error": null, "seconds": 1.8, "bytes": 13021}
+{"run": "2026-12-12T20:26:00Z", "source": "smg", "ok": true, "error": null, "seconds": 4.5, "bytes": 2181}
+{"run": "2026-12-12T20:26:00Z", "source": "nws", "ok": true, "error": null, "seconds": 0.5, "bytes": 5550}
+{"run": "2026-12-12T20:26:00Z", "source": "jma", "ok": true, "error": null, "seconds": 4.9, "bytes": 349609}
+{"run": "2026-12-12T20:26:00Z", "source": "cwaTyphoon", "ok": true, "error": null, "seconds": 1.5, "bytes": 11347}
+{"run": "2026-12-12T20:26:00Z", "source": "jmaTyphoon", "ok": true, "error": null, "seconds": 0.0, "bytes": 2}
+{"run": "2026-12-12T20:26:00Z", "source": "swic", "ok": true, "error": null, "seconds": 4.1, "bytes": 1860449}
+{"run": "2026-12-12T20:26:00Z", "source": "flights", "ok": true, "error": null, "seconds": 21.3, "bytes": 1223654}
+{"run": "2026-12-12T20:26:00Z", "source": "tdx", "ok": true, "error": null, "seconds": 2.6, "bytes": 1726549, "calls": 1}
+{"run": "2026-12-12T20:26:00Z", "source": "wn3", "ok": true, "error": null, "seconds": 27.7, "bytes": 6276124800, "mode": "vote", "via": "zarr", "estimateBytes": null, "bytesBilled": null, "stored": "written", "bqError": "bq_bytes_limit", "zarrError": null, "rain": true, "rainError": null}
+{"run": "2026-12-12T20:26:00Z", "source": "airports3h", "ok": true, "error": null, "seconds": 1.7, "bytes": 9515742, "files": 73, "mismatches": 0}
+{"run": "2026-12-12T20:26:00Z", "source": "ai", "ok": true, "error": null, "seconds": 0.0, "bytes": 0, "calls": {"claude": 0, "gemini": 0}, "usage": {"claude": {"input": null, "output": null, "cacheRead": null, "cacheWrite": null, "calls": 0}, "gemini": {"input": null, "output": null, "thinking": null, "cacheRead": null, "calls": 0}}, "costUsd": {"claude": 0.0, "gemini": 0.0}, "errorMessages": {"claude": null, "gemini": null}, "skipped": "off_schedule"}
+{"run": "2026-12-12T20:26:00Z", "source": "og", "ok": true, "error": null, "seconds": 4.1, "bytes": 1022032}
+{"run": "2026-12-12T20:26:00Z", "source": "done", "ok": true, "seconds": 492.4}
