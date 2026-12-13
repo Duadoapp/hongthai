@@ -3,7 +3,7 @@
 **核准前每報都是 `ok: false`**（`error` 是 `http_403`、`no_credentials` 之類）：要 Google 的
 allowlist（2026-10-20 19:04 送出，5–7 個工作天），沒核准前查詢與讀檔都會被拒，這是預期的。
 
-授權（README「WeatherNext 3 的條款」逐條引原文）：
+授權（docs/technical.md「WeatherNext 3 的條款」逐條引原文）：
 - 有效時間在 1 小時內或未來的資料：GDM Real-Time Weather Forecasting Experimental Data Terms of Use
   （`TERMS_URL`）。內部使用可以；**未修改的數字（含裁切地區、挑時間與變數、乘固定比例）不能公開**，
   加工成看不出原始數字的東西才能公開、要附固定標註；日本是限制國家
@@ -15,7 +15,7 @@ allowlist（2026-10-20 19:04 送出，5–7 個工作天），沒核准前查詢
 文件（2026-10-20 查；公開的 Colab 範例 `gs://weathernext-public/colabs/WeatherNext_3_Starter_Guide_*`
 有完整欄位）：
 - **BigQuery**（首選）：表 `weathernext_3_0_0_0p1deg`，核准後在 Analytics Hub 訂閱、在自己的專案
-  建一個連結資料集（README 寫要取名 `weathernext_3`，`BQ_DATASET`；或用環境變數 `WN3_BQ_TABLE`
+  建一個連結資料集（技術說明 寫要取名 `weathernext_3`，`BQ_DATASET`；或用環境變數 `WN3_BQ_TABLE`
   給完整的 `專案.資料集.表`）。一列是一個 0.1° 格點的一報：`init_time`（TIMESTAMP，**依日分割**）、
   `geography`（格點中心 POINT）、`geography_polygon`（0.1° 方格）、`forecast`（REPEATED RECORD：
   `time`、`hours`（1–360）、每個變數 6 個統計 `_mean`／`_p10`／`_p25`／`_p50`／`_p75`／`_p90`）。

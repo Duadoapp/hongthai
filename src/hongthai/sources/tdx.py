@@ -26,9 +26,9 @@
   104 KB；解壓縮後約 1.68 MB），每月免費 3 點約 4,400 次。每次資料請求（token 不算）都在 `data`
   分支 `history/tdx/calls-<YYYY-MM>.jsonl` 追加一行（`CallLog`：`t`、`caller`、`bytes`），build 與
   事件保存都讀這個檔計數（`month_calls`）：平常每報（build）到 `BUILD_CALL_LIMIT` 就停，事件期間的
-  每小時存檔（events）到 `MONTHLY_CALL_LIMIT` 才停（用量估算見 README「TDX 用量」）
+  每小時存檔（events）到 `MONTHLY_CALL_LIMIT` 才停（用量估算見 docs/technical.md「TDX 用量」）
 - 授權：政府資料開放授權條款；平臺「資料授權利用條款」要求標示資料來源為「交通部運輸資料流通服務
-  平臺」或其資料來源單位（README「資料來源與授權」）
+  平臺」或其資料來源單位（docs/technical.md「資料來源與授權」）
 """
 
 from __future__ import annotations

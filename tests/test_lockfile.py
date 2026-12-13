@@ -1,7 +1,7 @@
 """S1 M5：帶 hash 的 lock 檔（requirements*.txt）和 pyproject.toml 對得上。
 
 Actions 一律 `pip install --require-hashes -r <lock 檔>`。pyproject.toml 改了下限、加了套件，
-或 Dependabot 只改了其中一邊時，這裡會紅：照 README「相依套件」重產 lock 檔。這個測試不連網。
+或 Dependabot 只改了其中一邊時，這裡會紅：照 技術說明「相依套件」重產 lock 檔。這個測試不連網。
 """
 
 from __future__ import annotations

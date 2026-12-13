@@ -23,7 +23,7 @@ GitHub API 觸發 workflow；GitHub 自己的 cron **留著當備援**。
 兩邊都觸發時不會重跑 build：`build.py` 開頭發現這個時段（四個排定時間裡 ≤ 開始時間的最近一個）已經出過
 （`data` 分支 `latest.json` 的 `generatedAt` ≥ 排定時間）就跳過，`history/timing/` 記一行 `source: "skip"`。
 Actions 頁面手動按的 Run workflow（`trigger` 預設 `manual`）一律照跑。`events` 不跳過（多跑一次只是去重）。
-細節見 README「排程」。
+細節見 docs/technical.md「排程」。
 
 ## 要先有的
 
@@ -76,11 +76,11 @@ npx wrangler secret put GITHUB_TOKEN
 - 下一個整點 07 分過後，GitHub → hongthai → **Actions → events**，最新一筆的事件是 `workflow_dispatch`
   （GitHub 自己排的是 `schedule`），collect job 的 log「每小時 METAR、颱風現報與航班」第一行是 `觸發：cloudflare`；
   有新資料時 publish job 接著推 `data`，沒有時 publish 是灰的（HD51 起拆成 collect／publish 兩個 job，
-  README「events 的 collect／publish 兩個 job」）
+  docs/technical.md「events 的 collect／publish 兩個 job」）
 - 下一個 build 時段過後，**Actions → build** 有一筆 `workflow_dispatch`；如果 GitHub 的排程後來也到了，那一筆
   build job 的「產生 latest.json」印「這個時段 HH:MMZ 已經在 … 出過，跳過」、「上傳 Pages artifact」是灰的（skipped），
   publish job 照跑（只推 `history/timing/` 那一行）、「發布到 GitHub Pages」是灰的（HD45 起拆成 build／publish 兩個 job，
-  README「build／publish 兩個 job」）
+  docs/technical.md「build／publish 兩個 job」）
 - 19:47（11:47Z）過後，**Actions → longrange** 有一筆 `workflow_dispatch`，collect job 跑完「產生 longrange.json」、
   publish job 推 `data`（`longrange: <時間>` 的 commit，`longrange.json` 與 `history/longrange/<基準日>.json`）。
   GitHub 自己的排程後來也到了的話，那一筆 collect job 的「產生 longrange.json」印「基準日 … 已經出過，跳過」、
@@ -127,4 +127,4 @@ GitHub 會在到期前寄信。建一把新的（同第 1 步）→ cmd 在 `clo
 - 主控台 → `hongthai-trigger` → **Settings → Trigger events**，把 Cron Triggers 刪掉（GitHub 的 cron 照常）。
   注意：之後從 repo 再 `npx wrangler deploy` 會把四條加回來
 - 要整個停：同一頁最下面 **Delete** Worker；或 GitHub 把 token 刪掉（之後每次都是 401）
-- 要長期停又不想每次部署加回來：把 `wrangler.toml` 的 `crons` 改成 `[]` 再部署，並在 README「排程」記一筆
+- 要長期停又不想每次部署加回來：把 `wrangler.toml` 的 `crons` 改成 `[]` 再部署，並在 docs/technical.md「排程」記一筆

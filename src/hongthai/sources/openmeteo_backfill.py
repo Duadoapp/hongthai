@@ -44,7 +44,7 @@ API）；文件寫 `_previous_day1` 是 valid time 前 24 小時預報的值、`
 "precipMm"}`（`t` 是抓的時間）；**只追加**，同一個（`icao`、`validAt`、`previousDay`）已經有就跳過。
 
 授權同 `openmeteo.py`：Open-Meteo（CC BY 4.0），原始模式 © UK Met Office、ECCC、Météo-France、CMA；
-免費版只限非商業。README「資料來源與授權」。
+免費版只限非商業。docs/technical.md「資料來源與授權」。
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ from .openmeteo import OpenMeteoError, _coords, _locations, _num, _times, weight
 log = logging.getLogger("hongthai")
 
 PREVIOUS_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
-# id → Open-Meteo 的模式代號（照 README 的顯示順序）
+# id → Open-Meteo 的模式代號（照 docs/technical.md 的顯示順序）
 MODELS = {
     "ukmo": "ukmo_global_deterministic_10km",
     "gem": "gem_global",

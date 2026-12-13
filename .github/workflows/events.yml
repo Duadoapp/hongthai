@@ -93,7 +93,7 @@ jobs:
 
       # hongthai.events 的每小時不用 eccodes（不 import 模式來源），只裝 requests 省時間（HD15b 加
       # google-auth：WeatherNext 3 搬家讀私人 bucket）；backfill-tracks 要解析 GRIB／BUFR，裝 eccodes 與
-      # 整個 lock 檔（同 build.yml）。S1 M5：兩種都照帶 hash 的 lock 檔裝（README「相依套件」），
+      # 整個 lock 檔（同 build.yml）。S1 M5：兩種都照帶 hash 的 lock 檔裝（docs/technical.md「相依套件」），
       # 每小時那份是 requirements-events.txt（版本和 requirements.txt 一致）
       - name: 裝套件
         if: "!(github.event_name == 'workflow_dispatch' && inputs.backfill-tracks)"
