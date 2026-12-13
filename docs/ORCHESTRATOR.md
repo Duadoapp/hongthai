@@ -1,6 +1,6 @@
 # HongThai 主對話須知
 
-給之後接手這個 repo 的 Claude 主對話（HongThai 專用對話）讀的一頁。先讀這份，再讀 `README.md`。
+給之後接手這個 repo 的 Claude 主對話（HongThai 專用對話）讀的一頁。先讀這份，再讀 `README.md`（簡介）與 `docs/technical.md`（完整技術說明）。
 做什麼、先做什麼看 `docs/roadmap.md`（2026-11-10 起）；還沒回答的題目在 Duado repo `docs/pending.md` 的「HongTai」段。
 這份不放任何金鑰或個資。
 
@@ -8,7 +8,7 @@
 
 用公開氣象資料，每天四次算 **73 個機場、十一個地區**（台灣 10、華東 8、華南・港澳 8、華北・東北 10、沖繩 3、日本 6、
 北海道・東北・北陸 12、韓國 6、越南 5、菲律賓 3、關島・帛琉 2；H9 起 41 個、HD3 起 51 個、HD52 起 63 個、HD53 起 73 個，名單見
-README「機場」）未來 120 小時、
+docs/technical.md「機場」）未來 120 小時、
 每 6 小時一格的**強風停飛風險**（低／中／高），
 輸出一份 `latest.json` 發布在 GitHub Pages：<https://duadoapp.github.io/hongthai/latest.json>。
 
@@ -106,7 +106,7 @@ README「機場」）未來 120 小時、
     `claude.py`、`gemini.py`、`run.py`（平行呼叫、每日上限、`ai` 欄位、戰績）；`build.run_ai` 在寫檔前跑、
     `og.lights_for` 有 `ok` 的 AI 燈時畫三顆。戰績 `data` 分支 `history/ai/<日期>.json`、每日次數
     `history/ai/calls-<日期>.json`。和提示詞不一樣的地方：Claude 不送 `temperature`（Opus 5.5 送了回 400）、
-    `effort: "low"`；多兩個錯誤代碼 `run_cap`（排在 20 個之後沒評）、`refusal`（拒答）。欄位與代碼見 README
+    `effort: "low"`；多兩個錯誤代碼 `run_cap`（排在 20 個之後沒評）、`refusal`（拒答）。欄位與代碼見 docs/technical.md
     「輸出」的 HD5 那段與「AI 對決」。
     **HD6（第一次實跑的修正＋短評用字規則，已實作）**：短評用字規則見 HD6
     （`docs/prompts/2026-10-19-HD6-ai-wording.md`；系統提示「用字」那段、`ai/parse.py` 的 `check_wording`、
@@ -114,7 +114,7 @@ README「機場」）未來 120 小時、
     zh-CN 不能用台灣用語「机率」「资料」（要寫「概率」「数据」，HD7）。
     `max_tokens` 3000、Gemini `thinking_level: LOW`（Gemini 4 不接受 `thinking_budget`）、字數上限中文 300／en 800（HD5 的 400 擋掉一半 en）、Gemini 2 條並行；
     戰績檔失敗那顆多 `detail`（`<代碼>:<stop_reason>:<輸出 token 數>[:<標記>]`）。Gemini 的 429：Argon 在
-    `global` 的 Standard PayGo 是組織層級用量級距、沒有每專案配額可申請，見 README「AI 對決」
+    `global` 的 Standard PayGo 是組織層級用量級距、沒有每專案配額可申請，見 docs/technical.md「AI 對決」
   - **第五階段：新天氣種類**——大雨／雷雨、大雪／結冰、濃霧；12 月北海道下雪前上線。
     **定案（2026-10-19，HD8）**：三類 `rain`／`snow`／`fog`（fog 含低雲幕），颱風的雨歸 `wind`；**燈號維持一種等級**，
     種類只進每格的 `causes`（主因在前）、預覽圖小字（「・濃霧」）、AI 短評。原則：貼近實際會停飛的情況，只會延誤的
@@ -211,7 +211,7 @@ README「機場」）未來 120 小時、
       低」變成退回模式**（以前會蓋掉模式層）。現有測試沒有這個案例，結果都沒變
     - 只有警報（沒 TAF）的格 `wx` 是 `null`，所以 METAR 的霧在這種格不算（照「官方層只有警報時 wx 是 null」）
     - 能見度英里換公尺是 × 1609 後換算到 50 公尺（主對話 2026-10-19 改，讓公制 TAF 的 1000／0400／1600
-      換得回原值），見 README「已知的保守假設」
+      換得回原值），見 docs/technical.md「已知的保守假設」
     - `BLSN`／`DRSN`（吹雪、低吹雪）也算 `SN`（字串含 SN）
     - TAF 的 `visibilityM`／`wx`／`ceilingFt`「主時段」＝涵蓋現在的主時段（FM／BECMG 之後的也算），沒有就
       第一個還沒結束的
@@ -248,7 +248,7 @@ README「機場」）未來 120 小時、
     **HD16 已實作（HD16 PR）**：8 票（`icon`、`jma`、`wn2-ens` 接在 `aigfs` 後面）、`Model.voting` 旁觀開關、
     暴風雪特別警報 `32`。**授權條件（定案第 7 點）：(a) 一旦 HongThai 或 Duado 收費、訂閱或放廣告，必須改買
     Open-Meteo 商業方案或拿掉這三個模式；(b) 網頁與資料來源標「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・
-    Google WeatherNext 2」**；WN2 的授權來源查不到記在 README「已知的保守假設」。和提示詞不一樣、或提示詞沒寫死的地方：
+    Google WeatherNext 2」**；WN2 的授權來源查不到記在 docs/technical.md「已知的保守假設」。和提示詞不一樣、或提示詞沒寫死的地方：
     - **ICON global 在 Open-Meteo 也沒有能見度**（2026-10-20 實抓全是 `null`，JMA 也沒有）→ 霧的分母還是只有
       GFS（提示詞寫「ICON 有能見度 → 分母變 2」）。程式照樣會讀，哪天有值了自動投（最高到中）
     - JMA GSM 沒有陣風 → `jma` 是 `gust_estimated`（`config.MODELS` 寫死；Open-Meteo 之後給陣風要改這裡）
@@ -266,7 +266,7 @@ README「機場」）未來 120 小時、
     - 部分失敗：任何一個資料請求失敗就整個 `openmeteo` 失敗（三票都沒有），不做「預報成功、系集失敗」的半套
     - `latest.json` 多約 **790 KB**（2,214 → 3,023 KB；gzip 142 → 174 KB），原始快照一報約 1.2 MB（不縮排；
       zlib 後約 190 KB）——每天 `data` 分支多約 3 MB（history）＋5 MB（raw），要省再說
-    - `models[].voting` 要經 Shawn 轉 Duado（網頁標「旁觀，不投票」）；其他要轉的欄位見 README「輸出」HD16 段
+    - `models[].voting` 要經 Shawn 轉 Duado（網頁標「旁觀，不投票」）；其他要轉的欄位見 docs/technical.md「輸出」HD16 段
     **HD24 已實作（HD24 PR，只加欄位）**：`slots[].model.vote.mediumTotal`（判中的分母＝`_pool(..., "medium")` 的長度，
     不含只投高的 `ifs-ens`、`wn2-ens` 與旁觀模式；接在 `medium` 後面）、頂層 `models[].votesOnlyHigh`
     （`Model.votes_only_high`）。票數、規則、其他欄位一個字都不改；`slots[].model.models[]` 不加。`latest.json`
@@ -405,7 +405,7 @@ README「機場」）未來 120 小時、
   - 26 個機場不變，日本那幾格照常算
   - 報告工具 **HD36**：`--until`（預報算到哪一報）與 `--truth-until`（實測時間窗，例如 `2026-10-26T24:00+08:00`）分開，
     報告寫明兩個截止時間與仍然沒有實測的筆數（不算命中也不算誤報）；只改報告工具，凍結期間可以合併。
-    **已實作**（README「事件保存 › 驗證報告」）；和提示詞不一樣的地方：模式路徑也跟 `--until`（只收留下的報用過的
+    **已實作**（docs/technical.md「事件保存 › 驗證報告」）；和提示詞不一樣的地方：模式路徑也跟 `--until`（只收留下的報用過的
     起報）、規則燈每報每機場的預測仍取整個 0–120 小時（窗只截實測）、時間要寫時區、航班 `asOf` 早於窗尾的窗以前算
     「窗還沒結束」，現在照 min(T, asOf) 截短
   - AI 兩燈每報每機場的窗截到實測截止（截止前任一格停飛＝有停飛、都沒有＝沒停飛），報告寫明截短幾個窗、附「只算完整窗」對照；
@@ -414,7 +414,7 @@ README「機場」）未來 120 小時、
     （`flights/`，29W 多台中、台南、花蓮、台東、澎湖、金門、馬祖南竿）；實測的最後時間每個機場各一個（逐班機場用
     TDX 整批最新的 `t`，審查 #106 改）；表定少於 4 班的格
     標「班次少」另外列（Shawn 2026-10-25 00:35 定案，規則照判）；`加班`／`轉降`／`預計HH:MM到站` 在報告裡重新分類
-    （不改存檔）。**已實作**（README「事件保存 › 驗證報告」）；和提示詞不一樣的地方：窗裡的格都沒有航班列（逐班紀錄
+    （不改存檔）。**已實作**（docs/technical.md「事件保存 › 驗證報告」）；和提示詞不一樣的地方：窗裡的格都沒有航班列（逐班紀錄
     開始之前的報）不當成「沒停飛」、另計 `windowNoFlights`；每報每機場的「班次少」定義成結果靠班次少的格決定的窗；
     `預計HH:MM出發` 也算（資料裡有）（提示詞 `docs/prompts/2026-10-25-HD37-report-flights-truth.md`）
   - 時程：10/25 16:25 那報出來後 Shawn 附 JTWC `bwp292026.dat`（即時版）→ 初版先用到 10/25 為止的實測跑 →
@@ -435,7 +435,7 @@ README「機場」）未來 120 小時、
   `sources.swic`、三個 `source` 值，21 個機場 `official.warnings` 變 `true`。不影響報告的版本切分；等級（調查報告 5.3 節的
   建議）29W 報告後再定
 - 保存（HD20）：`events.json` 的 29W（台灣日期 10-19～10-26（10/24 由 10-28 提前）、26 個機場）期間每報快照、每小時 METAR 與
-  JMA／JTWC 現報都在 `data` 分支 `history/events/29W/`（README「事件保存」）；之後的颱風在 `events.json` 加一筆
+  JMA／JTWC 現報都在 `data` 分支 `history/events/29W/`（docs/technical.md「事件保存」）；之後的颱風在 `events.json` 加一筆
 - **HD31 每小時逐班航班紀錄（10/23 起）**：`events` 的 `hourly` 第四件事，桃園、松山、高雄、香港、澳門逐班存
   `history/events/29W/flights/<表定 UTC 日期>.jsonl`（只在狀態、分類、預計／實際時間有變化時寫；解析與分類沿用
   `cancellations.py`），是 29W 報告「實際停飛」的真相資料；香港用 `backfill-flights` 補 10-19 起（合併後 Shawn 手動跑
@@ -444,7 +444,7 @@ README「機場」）未來 120 小時、
   `airports.json` 地區 `taiwan` 的十個機場一次請求拿（`/v2/Air/FIDS/Airport`＋`$filter`，每小時 token＋資料 2 個請求），
   `source: "tdx"`；桃園、松山、高雄和原本的來源各存各的（去重鍵含 `source`），之後比對兩邊一致性。要 Actions secrets
   `TDX_CLIENT_ID`／`TDX_CLIENT_SECRET`（Shawn 註冊 TDX 基礎會員後設；沒設就跳過，log 記「TDX 未設定」）。基礎會員
-  每月 3 點、每金鑰每分鐘 5 次；資料量設好 secret 後實測補進 README。只多存資料，凍結期間可以合併
+  每月 3 點、每金鑰每分鐘 5 次；資料量設好 secret 後實測補進 docs/technical.md。只多存資料，凍結期間可以合併
 - **HD33a 新模式回補（只存資料＋報告工具，凍結期間可以合併）**：UKMO、GEM、ARPEGE、CMA GRAPES 經 Open-Meteo
   Previous Runs API 回補 29W 期間的逐時預報到 `history/events/29W/backfill/openmeteo-<模式>.jsonl`（`events` workflow 的
   `backfill-openmeteo` 填事件 id；合併後 Shawn 手動跑一次、10/27 定稿前再跑一次），`tools/report_29w.py` 有回補檔時
@@ -482,7 +482,7 @@ README「機場」）未來 120 小時、
   `effort`／`thinking_level`、溫度、`max_tokens` 一個字都不動，AI 的答案不應該因此改變；`latest.json` 不加欄位），
   凍結前合併。Claude 的 `system` 加 `cache_control`（Opus 5.5 最小 512 token）；Gemini 靠隱含快取（Gemini 4 最小
   4,096 token，`SYSTEM` 不到，大概不會命中，先記數字）；Claude 每報第一個機場先單獨評完再開線（`config.WARMUP`；Gemini 照舊直接開線）；戰績每次呼叫記 `usage`、
-  `timing/` 的 `ai` 那行記合計與 `costUsd`；`tools/ai_cost.py` 看命中率與費用（README「AI 對決」）。
+  `timing/` 的 `ai` 那行記合計與 `costUsd`；`tools/ai_cost.py` 看命中率與費用（docs/technical.md「AI 對決」）。
   省錢的做法（沿用評論、每天 2 次、Gemini 上限、規則移進快取前綴）在 10/21 日誌「待決定」，颱風報告後談
 
 - **HD27（10/22 01:36）**：日本氣象廳暴風、大雨警報只列出（low），不改任何等級，凍結前合併；升級與否 29W 報告後談
@@ -533,7 +533,7 @@ README「機場」）未來 120 小時、
   `slots[].model.models[]` 每格 8 筆、每筆多 `p49Kt`（只有 `wn2-ens` 有值：成員比例）；`vote.total` 最多 8；
   `runs.icon`／`runs.jma`／`runs.wn2-ens`；`sources.openmeteo`（`ok`、`seconds`、`bytes`、`calls`、失敗時
   `error`、`runError`）；`warnings[].kind` 多 `jma_snowstorm_emergency`（高、算 `snow`）。資料來源頁要標
-  「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・Google WeatherNext 2」。完整定義在 README「輸出」的 HD16 段
+  「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・Google WeatherNext 2」。完整定義在 docs/technical.md「輸出」的 HD16 段
 - HD9（JMA 大雪警報）要經 Shawn 轉給 Duado 的（只加值）：`warnings[].source` 多 `"jma"`、`kind` 多
   `jma_heavy_snow`（中）、`jma_heavy_snow_emergency`（高）、`jma_snowstorm`（低，只列出），都算 `snow`、一定有四語
   `text`；`sources.jma`；日本 8 個＋沖繩 3 個 `official.warnings` 變 `true`。網頁 `WARNING_KINDS` 已有
@@ -541,7 +541,7 @@ README「機場」）未來 120 小時、
 - HD14（多模式投票）要經 Shawn 轉給 Duado 總指揮的：頂層 `models`（`[{id, name: {四語}}]`）、
   `slots[].model.models[]`（每格 5 筆，`gustEstimated: true` 時網頁寫「估算陣風」）、`slots[].model.vote`、
   `runs.aifs`／`runs.aigfs`、`sources.aifs`／`sources.aigfs`；`model.level` 改由投票決定，`model.ec`／`gfs`／
-  `agreement` 不變。完整定義在 README「輸出」的 HD14 段；資料來源要標 ECMWF AIFS（CC BY 4.0）
+  `agreement` 不變。完整定義在 docs/technical.md「輸出」的 HD14 段；資料來源要標 ECMWF AIFS（CC BY 4.0）
 - HD5（AI 對決）加的欄位，要和 Duado `docs/spec.md` 第 16 節一致：頂層 `ai`（`disclaimer` 四語、`models`）、
   `airports[].ai`（`evaluatedAt`、`claude`、`gemini` 兩顆燈）、`sources.ai`（`ok`、`seconds`、`calls`、
   `errors`）。錯誤代碼比定稿多兩個，要經 Shawn 轉給 Duado 總指揮：`run_cap`（符合條件但排在前 20 個之後、
@@ -586,18 +586,18 @@ Settings → Secrets and variables → Actions 新增 `CWA_API_KEY`（氣象署�
 | --- | --- | --- |
 | ECMWF 開放資料（經 AWS／Google 鏡像） | HRES 10 米陣風與 10 米風（側風的風向）、系集陣風機率；HD8 起 HRES 總降水、降水型態、2 米溫度與系集 24 小時雨量機率 | CC BY 4.0（要標示 © ECMWF） |
 | NOAA GFS（AWS 開放資料鏡像 `noaa-gfs-bdp-pds`，NOMADS 備援；H10） | 地面陣風、10 米風；HD8 起 6 小時降水、類別降水、地面能見度 | 美國政府公有領域 |
-| AviationWeather.gov Data API | 73 個機場的 TAF、METAR（一個請求帶全部；10 個沒有 TAF，見 README「機場」；HD3 的十個都有、HD52 的稚內沒有、HD53 的長白山與煙台 TAF、METAR 都沒有） | 美國政府公有領域 |
+| AviationWeather.gov Data API | 73 個機場的 TAF、METAR（一個請求帶全部；10 個沒有 TAF，見 docs/technical.md「機場」；HD3 的十個都有、HD52 的稚內沒有、HD53 的長白山與煙台 TAF、METAR 都沒有） | 美國政府公有領域 |
 | OurAirports（`airports.csv`、`runways.csv`；H9、HD3、HD52、HD53） | 新增 68 個機場的座標與跑道真北方位（長白山、煙台的跑道方位用 OpenStreetMap 算） | 公有領域（Unlicense） |
 | OpenStreetMap（跑道 way 114511749；HD3。HD53 加 way 183942900、395921775） | 石垣、長白山、煙台跑道兩端座標（算真北方位） | ODbL，© OpenStreetMap contributors |
 | 美國國家氣象局 api.weather.gov（`/alerts/active?zone=GUZ001`；HD3） | 颱風／熱帶風暴警報與守視（關島）。帛琉查過不接，見下面 | 美國政府公有領域 |
 | 中央氣象署開放資料（`W-C0034-001`；HD8 起加 `W-C0033-001`；HD13 起加 `O-A0003-001`） | 颱風警報（台灣十個機場，每個機場一組警戒區關鍵字）；天氣特報（大豪雨、超大豪雨、濃霧）；金門、馬祖局屬站觀測（當 METAR） | 政府資料開放授權條款；要授權碼 |
 | 香港天文台開放數據（warnsum） | 熱帶氣旋信號（香港）；HD8 起加暴雨警告信號、雷暴警告 | data.gov.hk 使用條款 |
 | 澳門地球物理氣象局 SMG（`xml.smg.gov.mo`，data.gov.mo 資料集「熱帶氣旋信號」） | 熱帶氣旋信號（澳門） | 澳門政府數據開放平台使用條款（須註明平台與取得日期） |
-| 航班狀態（香港機管局、桃園機場、松山／高雄／澳門見 README） | 算每 6 小時格的取消／延誤統計（不存原始資料），之後回測 | 各自條款，見 README |
+| 航班狀態（香港機管局、桃園機場、松山／高雄／澳門見 docs/technical.md） | 算每 6 小時格的取消／延誤統計（不存原始資料），之後回測 | 各自條款，見 docs/technical.md |
 | Space Grotesk、Noto Sans TC（子集，`assets/fonts/`；HD1，HD39 換字） | 分享預覽圖的字型（字標「HongThai」是 Duado `brand.ts` 的 Space Grotesk Bold 外框） | SIL OFL 1.1（各附 `OFL-*.txt`） |
-| Google WeatherNext 3（BigQuery／GCS Zarr，要 allowlist；HD15） | 預設只存 5 天前那一報的機場數字與颱風路徑（報告比對） | 1 小時以前：CC BY 4.0（© Google LLC）；1 小時內或未來：GDM 即時資料實驗條款（不能公開未修改數字、日本是限制國家），細節 README「WeatherNext 3 的條款」 |
+| Google WeatherNext 3（BigQuery／GCS Zarr，要 allowlist；HD15） | 預設只存 5 天前那一報的機場數字與颱風路徑（報告比對） | 1 小時以前：CC BY 4.0（© Google LLC）；1 小時內或未來：GDM 即時資料實驗條款（不能公開未修改數字、日本是限制國家），細節 docs/technical.md「WeatherNext 3 的條款」 |
 
-NWS 查的結果（HD3，2026-10-18；細節在 README「資料來源與授權」與 `src/hongthai/sources/nws.py` 開頭）：
+NWS 查的結果（HD3，2026-10-18；細節在 docs/technical.md「資料來源與授權」與 `src/hongthai/sources/nws.py` 開頭）：
 - 關島：`/zones?area=GU` → `GUZ001`（PGUM 的 `/points` 的 `forecastZone`）；`/alerts?zone=GUZ001` 有超強颱風
   Champi（29W）期間的 Typhoon Watch／Warning（10-15～10-18，更新是 `Update`、解除是 `Cancel`）→ 接了
 - 帛琉：`/zones?area=PW` 有 `PWZ001`–`PWZ008`（PTRO 在 Airai＝`PWZ003`，2026-04-16 生效），但 `/alerts?area=PW`
@@ -606,7 +606,7 @@ NWS 查的結果（HD3，2026-10-18；細節在 README「資料來源與授權�
 
 ## `latest.json` 是契約
 
-- 以 Duado `docs/spec.md` 第 16 節為準；README 的「輸出」有範例與「規格以外加的欄位」清單
+- 以 Duado `docs/spec.md` 第 16 節為準；docs/technical.md 的「輸出」有範例與「規格以外加的欄位」清單
 - 既有欄位不改名、不改型別，只能加。改格式要兩邊一起改，先經 Shawn 跟 Duado 主對話說
 - `tests/test_build.py` 是契約測試：加欄位時一起更新
 
@@ -685,12 +685,12 @@ Actions 自動推，不要手動改。內容：
   `<HHMM>Z-cwa-obs.json` 是金門、馬祖的局屬站觀測 `O-A0003-001`（HD13 起）
 - `history/cancellations/<日期>.json`：每機場每 UTC 6 小時格的航班取消／延誤統計（之後回測停飛用；
   H6 起，原始航班資料不再存）。日期是格的 UTC 日期；每次 build 合併進去，同一格新的覆蓋舊的，
-  但新的總班數比舊的少就留舊的。格式與規則見 README「輸出」、`src/hongthai/cancellations.py` 開頭
+  但新的總班數比舊的少就留舊的。格式與規則見 docs/technical.md「輸出」、`src/hongthai/cancellations.py` 開頭
 - `history/cancellations/unknown-statuses.json`：各機場航班狀態對照表沒列的字串、累計次數、第一次與最近一次
   看到的時間（H10 起；只存字串與次數）。看到新字串就補進 `cancellations.py` 的對照表
 - `history/timing/<YYYY-MM>.jsonl`：每次 build 每個來源的耗時（H7 起）。一行一筆，`start`、各來源、
   `done`；每個來源一跑完就寫，所以被 Actions 砍掉也留得下來，沒有 `done` 就是那次被砍了。
-  欄位見 README「輸出」
+  欄位見 docs/technical.md「輸出」
 - `history/flights/2026-10-18/`：H6 之前存的一天份航班快照（gz），留著不管
 - `history/ai/<YYYY-MM-DD>.json`：AI 對決戰績（HD5），每報每機場一筆三方等級＋20 格的 `from`／`level`，
   不存短評；`history/ai/calls-<YYYY-MM-DD>.json`：每個模型今天（UTC）呼叫了幾次（每日上限用；開發期間不限、照常記，評估用量用）。

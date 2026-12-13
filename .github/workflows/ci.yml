@@ -25,7 +25,7 @@ jobs:
       - name: 裝 eccodes
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libeccodes-dev
 
-      # S1 M5：照帶 hash 的 lock 檔裝（README「相依套件」）；測試從 src/ 跑（pyproject 的 pythonpath）
+      # S1 M5：照帶 hash 的 lock 檔裝（docs/technical.md「相依套件」）；測試從 src/ 跑（pyproject 的 pythonpath）
       - name: 裝套件
         run: pip install --require-hashes -r requirements-dev.txt
 

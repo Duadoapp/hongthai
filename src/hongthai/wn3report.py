@@ -1,7 +1,7 @@
 """WeatherNext 3 的事件檔、補報與隱形旁觀（HD15、HD15b）：
 `history/events/<id>/wn3/<起報 YYYYMMDDTHHMM>Z.json`，給颱風過後的報告（HD22）比對陣風、等級與路徑。
 
-三個模式（`config.WN3_MODE`，README「資料來源與授權」）：
+三個模式（`config.WN3_MODE`，docs/technical.md「資料來源與授權」）：
 
 - `vote`（預設，HD43）：同 `private` 抓最新的主報、整份寫進私人 bucket（`observe_vote`），另外把
   逐時數字存 `points/<起報>.json`；這一報的資料交給 build 投票（日本、南韓以外），公開的檔只有
@@ -68,7 +68,7 @@ ATTRIBUTION_RT = (
 )
 STOP_CODES = frozenset({"http_401", "http_403", "no_credentials"})
 VIA_NAMES = {"bigquery": "Google BigQuery", "zarr": "Google Cloud Storage"}
-# GDM 即時資料條款 Section 4(b) 的固定標註原文（README「WeatherNext 3 的條款」）
+# GDM 即時資料條款 Section 4(b) 的固定標註原文（docs/technical.md「WeatherNext 3 的條款」）
 ATTRIBUTION_4B = (
     "© 2024-6 Google LLC, whose machine learning models were used to create the experimental data "
     f"made available under the following licence terms {wn3.TERMS_URL}. This data is intended for "

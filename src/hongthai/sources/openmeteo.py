@@ -6,7 +6,7 @@ HD33b 加三個旁觀（不投票）的模式：ECCC GEM、Météo-France ARPEGE
 授權：Open-Meteo 免費版只限非商業（HongThai、Duado 目前沒收費、沒廣告）。**一旦收費、訂閱或放廣告，
 必須改買商業方案或拿掉這三個模式**；網頁與資料來源標「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・
 Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款，Open-Meteo 的授權來源查不到
-（README「已知的保守假設」）。
+（docs/technical.md「已知的保守假設」）。
 
 兩個請求，**每個請求一次帶全部機場的座標**（`latitude=…,…&longitude=…,…`；回應是 list，
 照座標順序）：
@@ -18,7 +18,7 @@ Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款�
   `wind_speed_10m`，其他是 `wind_speed_10m_member01`…`63`
 - 不用金鑰；`User-Agent` 是 HongThai 與 repo 網址（`sources.USER_AGENT`）；逾時 60 秒、只有 429
   才可能重試一次（HD58，見下面）；兩個請求各自成功、各自失敗，失敗的那一半由 `build.py` 沿用上一報
-  （HD58，見 README）。用同一個 `requests.Session`
+  （HD58，見 docs/technical.md）。用同一個 `requests.Session`
   （兩個主機各一條連線，metadata 和資料共用）：雲端開發機 2026-10-20 連 Open-Meteo 時 TLS 建立偶爾
   逾時或被斷（4 次裡 2 次），少握手一次是一次
 
