@@ -1,0 +1,1916 @@
+[
+ {
+  "icaoId": "PGUM",
+  "receiptTime": "2026-12-17T13:06:13.115Z",
+  "obsTime": 1797512040,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 26.7,
+  "dewp": 23.9,
+  "wdir": 70,
+  "wspd": 11,
+  "visib": "10+",
+  "altim": 1014.6,
+  "slp": 1013.8,
+  "qcField": 12,
+  "metarType": "METAR",
+  "rawOb": "METAR PGUM 171254Z 07011KT 10SM CLR 27/24 A2996 RMK AO2 SLP138 T02670239 $",
+  "lat": 13.4796,
+  "lon": 144.7958,
+  "elev": 74,
+  "name": "Guam/Pat Intl, , GU",
+  "cover": "CLR",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "PTRO",
+  "receiptTime": "2026-12-17T12:06:12.122Z",
+  "obsTime": 1797508200,
+  "reportTime": "2026-12-17T12:00:00.000Z",
+  "temp": 29,
+  "dewp": 25,
+  "wdir": 40,
+  "wspd": 10,
+  "wgst": 15,
+  "visib": 14,
+  "altim": 1011.6,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR PTRO 171150Z 04010G15KT 14SM SCT016TCU SCT110 BKN290 29/25 A2987 RMK TCU S-SW",
+  "lat": 7.367,
+  "lon": 134.544,
+  "elev": 30,
+  "name": "Palau/Tmetochl Intl, KO, PW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 1600
+   },
+   {
+    "cover": "SCT",
+    "base": 11000
+   },
+   {
+    "cover": "BKN",
+    "base": 29000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RCFN",
+  "receiptTime": "2026-12-17T12:09:22.953Z",
+  "obsTime": 1797508800,
+  "reportTime": "2026-12-17T12:00:00.000Z",
+  "temp": 22,
+  "dewp": 19,
+  "wdir": 10,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1020,
+  "qcField": 16,
+  "wxString": "-DZ",
+  "metarType": "METAR",
+  "rawOb": "METAR RCFN 171200Z 01006KT 330V050 9999 -DZ FEW012 BKN045 BKN060 22/19 Q1020 NOSIG RMK A3014",
+  "lat": 22.755,
+  "lon": 121.102,
+  "elev": 42,
+  "name": "Feng Nin Arpt, TT, TW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1200
+   },
+   {
+    "cover": "BKN",
+    "base": 4500
+   },
+   {
+    "cover": "BKN",
+    "base": 6000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RCKH",
+  "receiptTime": "2026-12-17T13:07:47.006Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 24,
+  "dewp": 18,
+  "wdir": 10,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RCKH 171300Z 01006KT 320V040 9999 FEW018 SCT090 24/18 Q1018 NOSIG RMK A3006",
+  "lat": 22.577,
+  "lon": 120.35,
+  "elev": 6,
+  "name": "Kaohsiung Intl, KH, TW",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1800
+   },
+   {
+    "cover": "SCT",
+    "base": 9000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RCMQ",
+  "receiptTime": "2026-12-17T13:05:48.703Z",
+  "obsTime": 1797512580,
+  "reportTime": "2026-12-17T13:03:00.000Z",
+  "temp": 19,
+  "dewp": 18,
+  "wdir": 360,
+  "wspd": 4,
+  "visib": 1.49,
+  "altim": 1019,
+  "qcField": 0,
+  "wxString": "RA BR",
+  "metarType": "SPECI",
+  "rawOb": "SPECI RCMQ 171303Z 36004KT 2400 RA BR BKN002 BKN016 19/18 Q1019 BECMG TL1600 BKN002 RMK A3011",
+  "lat": 24.265,
+  "lon": 120.621,
+  "elev": 202,
+  "name": "Cingcyuangang Arpt, TX, TW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 200
+   },
+   {
+    "cover": "BKN",
+    "base": 1600
+   }
+  ],
+  "fltCat": "LIFR"
+ },
+ {
+  "icaoId": "RCNN",
+  "receiptTime": "2026-12-17T13:09:15.791Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 20,
+  "dewp": 17,
+  "wdir": 360,
+  "wspd": 5,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RCNN 171300Z 36005KT 9999 FEW012 SCT080 20/17 Q1018 RMK A3007",
+  "lat": 22.95,
+  "lon": 120.206,
+  "elev": 15,
+  "name": "Tainan, TN, TW",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1200
+   },
+   {
+    "cover": "SCT",
+    "base": 8000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RCQC",
+  "receiptTime": "2026-12-17T13:09:15.808Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 22,
+  "dewp": 21,
+  "wdir": 20,
+  "wspd": 15,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RCQC 171300Z 02015KT 9999 FEW012 SCT030 BKN080 22/21 Q1018 RMK A3008",
+  "lat": 23.569,
+  "lon": 119.628,
+  "elev": 26,
+  "name": "Makung, PE, TW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1200
+   },
+   {
+    "cover": "SCT",
+    "base": 3000
+   },
+   {
+    "cover": "BKN",
+    "base": 8000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RCSS",
+  "receiptTime": "2026-12-17T13:09:15.769Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 19,
+  "dewp": 18,
+  "wdir": 100,
+  "wspd": 11,
+  "visib": "6+",
+  "altim": 1022,
+  "qcField": 16,
+  "wxString": "-RA",
+  "metarType": "METAR",
+  "rawOb": "METAR RCSS 171300Z 10011KT 9999 -RA FEW008 SCT016 BKN025 19/18 Q1022 NOSIG RMK A3019 RA AMT 0.2MM",
+  "lat": 25.069,
+  "lon": 121.552,
+  "elev": 8,
+  "name": "Taipei/Songshan Arpt, TP, TW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 800
+   },
+   {
+    "cover": "SCT",
+    "base": 1600
+   },
+   {
+    "cover": "BKN",
+    "base": 2500
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RCTP",
+  "receiptTime": "2026-12-17T13:07:46.987Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 20,
+  "dewp": 18,
+  "wdir": 50,
+  "wspd": 16,
+  "visib": "6+",
+  "altim": 1021,
+  "qcField": 16,
+  "wxString": "VCSH",
+  "metarType": "METAR",
+  "rawOb": "METAR RCTP 171300Z 05016KT 9999 VCSH FEW012 BKN020 BKN060 20/18 Q1021 NOSIG RMK A3015",
+  "lat": 25.078,
+  "lon": 121.233,
+  "elev": 33,
+  "name": "Taipei/Taoyuan Arpt, TA, TW",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1200
+   },
+   {
+    "cover": "BKN",
+    "base": 2000
+   },
+   {
+    "cover": "BKN",
+    "base": 6000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RJAA",
+  "receiptTime": "2026-12-17T13:07:47.521Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 8,
+  "dewp": 7,
+  "wdir": "VRB",
+  "wspd": 1,
+  "visib": 2.8,
+  "altim": 1010,
+  "qcField": 0,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR RJAA 171300Z VRB01KT 4500 BR FEW003 BKN012 08/07 Q1010 TEMPO 2000 BR FEW003 BKN005",
+  "lat": 35.765,
+  "lon": 140.386,
+  "elev": 36,
+  "name": "Narita Intl, 12, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 300
+   },
+   {
+    "cover": "BKN",
+    "base": 1200
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "RJBB",
+  "receiptTime": "2026-12-17T13:05:47.516Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 15,
+  "dewp": 8,
+  "wdir": 290,
+  "wspd": 19,
+  "visib": "6+",
+  "altim": 1020,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RJBB 171300Z 29019KT 9999 FEW020 15/08 Q1020 NOSIG",
+  "lat": 34.434,
+  "lon": 135.233,
+  "elev": 8,
+  "name": "Osaka/Kansai Intl, 28, JP",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJCC",
+  "receiptTime": "2026-12-17T13:05:47.609Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 0,
+  "dewp": -1,
+  "wdir": 360,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1006,
+  "qcField": 0,
+  "wxString": "-RA -SN",
+  "metarType": "METAR",
+  "rawOb": "METAR RJCC 171300Z 36006KT 9999 -RASN FEW010 SCT015 OVC040 00/M01 Q1006",
+  "lat": 42.774,
+  "lon": 141.693,
+  "elev": 19,
+  "name": "Sapporo/Chitose Arpt, 1, JP",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1000
+   },
+   {
+    "cover": "SCT",
+    "base": 1500
+   },
+   {
+    "cover": "OVC",
+    "base": 4000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJCH",
+  "receiptTime": "2026-12-17T13:05:47.642Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 4,
+  "dewp": 3,
+  "wdir": 20,
+  "wspd": 5,
+  "visib": "6+",
+  "altim": 1005,
+  "qcField": 2,
+  "wxString": "-RA",
+  "metarType": "METAR",
+  "rawOb": "METAR RJCH 171300Z AUTO 02005KT 9999 -RA FEW028 BKN044 OVC047 04/03 Q1005",
+  "lat": 41.77,
+  "lon": 140.822,
+  "elev": 36,
+  "name": "Hakodate Arpt, 1, JP",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2800
+   },
+   {
+    "cover": "BKN",
+    "base": 4400
+   },
+   {
+    "cover": "OVC",
+    "base": 4700
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJCK",
+  "receiptTime": "2026-12-17T13:07:23.899Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 2,
+  "dewp": 2,
+  "wdir": 340,
+  "wspd": 8,
+  "visib": "6+",
+  "altim": 1004,
+  "qcField": 2,
+  "metarType": "METAR",
+  "rawOb": "METAR RJCK 171300Z AUTO 34008KT 9999 OVC003 //////TCU 02/02 Q1004",
+  "lat": 43.041,
+  "lon": 144.193,
+  "elev": 94,
+  "name": "Kushiro Arpt, 1, JP",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "OVC",
+    "base": 300
+   }
+  ],
+  "fltCat": "LIFR"
+ },
+ {
+  "icaoId": "RJCM",
+  "receiptTime": "2026-12-17T11:05:50.442Z",
+  "obsTime": 1797505200,
+  "reportTime": "2026-12-17T11:00:00.000Z",
+  "temp": 0,
+  "dewp": 0,
+  "wdir": 350,
+  "wspd": 5,
+  "visib": 1.24,
+  "altim": 1009,
+  "qcField": 0,
+  "wxString": "-SHSN",
+  "metarType": "METAR",
+  "rawOb": "METAR RJCM 171100Z 35005KT 2000 -SHSN FEW001 BKN003 BKN007 00/00 Q1009",
+  "lat": 43.881,
+  "lon": 144.164,
+  "elev": 30,
+  "name": "Memambetsu Arpt, 1, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 100
+   },
+   {
+    "cover": "BKN",
+    "base": 300
+   },
+   {
+    "cover": "BKN",
+    "base": 700
+   }
+  ],
+  "fltCat": "LIFR"
+ },
+ {
+  "icaoId": "RJEC",
+  "receiptTime": "2026-12-17T13:05:47.769Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -4,
+  "dewp": -5,
+  "wdir": 200,
+  "wspd": 1,
+  "visib": 2.11,
+  "altim": 1006,
+  "qcField": 2,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR RJEC 171300Z AUTO 20001KT 3400 BR BKN022 OVC035 M04/M05 Q1006",
+  "lat": 43.671,
+  "lon": 142.447,
+  "elev": 209,
+  "name": "Asahikawa Arpt, 1, JP",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 2200
+   },
+   {
+    "cover": "OVC",
+    "base": 3500
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "RJFF",
+  "receiptTime": "2026-12-17T13:05:47.817Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 12,
+  "dewp": 4,
+  "wdir": 300,
+  "wspd": 11,
+  "visib": "6+",
+  "altim": 1024,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RJFF 171300Z 30011KT 9999 FEW030 SCT040 12/04 Q1024 NOSIG",
+  "lat": 33.584,
+  "lon": 130.452,
+  "elev": 7,
+  "name": "Fukuoka Arpt, 40, JP",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 3000
+   },
+   {
+    "cover": "SCT",
+    "base": 4000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJFK",
+  "receiptTime": "2026-12-17T12:07:39.315Z",
+  "obsTime": 1797508800,
+  "reportTime": "2026-12-17T12:00:00.000Z",
+  "temp": 10,
+  "dewp": 7,
+  "wdir": 340,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1022,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RJFK 171200Z 34010KT 9999 FEW020 BKN/// 10/07 Q1022",
+  "lat": 31.803,
+  "lon": 130.719,
+  "elev": 271,
+  "name": "Kagoshima Arpt, 46, JP",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJGG",
+  "receiptTime": "2026-12-17T13:05:48.036Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 14,
+  "dewp": 11,
+  "wdir": 280,
+  "wspd": 15,
+  "visib": "6+",
+  "altim": 1017,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RJGG 171300Z 28015KT 9999 FEW015 BKN030 14/11 Q1017 NOSIG",
+  "lat": 34.858,
+  "lon": 136.805,
+  "elev": 5,
+  "name": "Nagoya/Chubu Intl, 23, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1500
+   },
+   {
+    "cover": "BKN",
+    "base": 3000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RJNK",
+  "receiptTime": "2026-12-17T13:05:48.156Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 14,
+  "dewp": 6,
+  "wdir": 260,
+  "wspd": 23,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 0,
+  "wxString": "-SHRA",
+  "metarType": "METAR",
+  "rawOb": "METAR RJNK 171300Z 26023KT 9999 -SHRA FEW020 SCT030 BKN060 14/06 Q1018",
+  "lat": 36.394,
+  "lon": 136.407,
+  "elev": 7,
+  "name": "Komatsu Arpt, 17, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2000
+   },
+   {
+    "cover": "SCT",
+    "base": 3000
+   },
+   {
+    "cover": "BKN",
+    "base": 6000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJNT",
+  "receiptTime": "2026-12-17T13:05:48.221Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 13,
+  "dewp": 8,
+  "wdir": 210,
+  "wspd": 9,
+  "visib": "6+",
+  "altim": 1016,
+  "qcField": 2,
+  "wxString": "-RA",
+  "metarType": "METAR",
+  "rawOb": "METAR RJNT 171300Z AUTO 21009KT 180V260 9999 -RA FEW037 SCT050 BKN060 13/08 Q1016",
+  "lat": 36.641,
+  "lon": 137.187,
+  "elev": 30,
+  "name": "Toyama Arpt, 16, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 3700
+   },
+   {
+    "cover": "SCT",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 6000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJSA",
+  "receiptTime": "2026-12-17T13:05:48.542Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 3,
+  "dewp": 2,
+  "wdir": 140,
+  "wspd": 3,
+  "visib": "6+",
+  "altim": 1004,
+  "qcField": 2,
+  "metarType": "METAR",
+  "rawOb": "METAR RJSA 171300Z AUTO 14003KT 100V190 9999 FEW027 SCT041 BKN047 03/02 Q1004",
+  "lat": 40.733,
+  "lon": 140.689,
+  "elev": 196,
+  "name": "Aomori Arpt, 2, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2700
+   },
+   {
+    "cover": "SCT",
+    "base": 4100
+   },
+   {
+    "cover": "BKN",
+    "base": 4700
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJSI",
+  "receiptTime": "2026-12-17T10:05:39.788Z",
+  "obsTime": 1797501600,
+  "reportTime": "2026-12-17T10:00:00.000Z",
+  "temp": 0,
+  "dewp": 0,
+  "wdir": "VRB",
+  "wspd": 1,
+  "visib": 2.49,
+  "altim": 1009,
+  "qcField": 0,
+  "wxString": "-SHRA BR",
+  "metarType": "METAR",
+  "rawOb": "METAR RJSI 171000Z VRB01KT 4000 -SHRA BR FEW002 BKN015 BKN030 00/M00 Q1009",
+  "lat": 39.429,
+  "lon": 141.135,
+  "elev": 89,
+  "name": "Hanamaki Arpt, 3, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 200
+   },
+   {
+    "cover": "BKN",
+    "base": 1500
+   },
+   {
+    "cover": "BKN",
+    "base": 3000
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "RJSN",
+  "receiptTime": "2026-12-17T13:07:47.536Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 13,
+  "dewp": 10,
+  "wdir": 250,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1012,
+  "qcField": 2,
+  "wxString": "-RA",
+  "metarType": "METAR",
+  "rawOb": "METAR RJSN 171300Z AUTO 25010KT 220V290 9999 -RA SCT023 BKN026 OVC050 //////TCU 13/10 Q1012",
+  "lat": 37.956,
+  "lon": 139.121,
+  "elev": 4,
+  "name": "Niigata Arpt, 15, JP",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 2300
+   },
+   {
+    "cover": "BKN",
+    "base": 2600
+   },
+   {
+    "cover": "OVC",
+    "base": 5000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RJSS",
+  "receiptTime": "2026-12-17T13:05:48.656Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 4,
+  "dewp": 3,
+  "wdir": 310,
+  "wspd": 3,
+  "visib": 3.73,
+  "altim": 1008,
+  "qcField": 2,
+  "metarType": "METAR",
+  "rawOb": "METAR RJSS 171300Z AUTO 31003KT 260V360 6000 FEW050 BKN060 BKN070 04/03 Q1008",
+  "lat": 38.14,
+  "lon": 140.917,
+  "elev": 5,
+  "name": "Sendai Arpt, 4, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 6000
+   },
+   {
+    "cover": "BKN",
+    "base": 7000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RJTT",
+  "receiptTime": "2026-12-17T13:05:42.970Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 9,
+  "dewp": 8,
+  "wdir": 30,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1010,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RJTT 171300Z 03004KT 9999 FEW015 09/08 Q1010 NOSIG",
+  "lat": 35.553,
+  "lon": 139.781,
+  "elev": 5,
+  "name": "Tokyo/Haneda Intl, 13, JP",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1500
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RKPC",
+  "receiptTime": "2026-12-17T13:04:29.854Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 9,
+  "dewp": 2,
+  "wdir": 340,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1027,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RKPC 171300Z 34004KT 9999 BKN030 09/02 Q1027 NOSIG",
+  "lat": 33.511,
+  "lon": 126.493,
+  "elev": 23,
+  "name": "Jeju Intl, 49, KR",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 3000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RKPK",
+  "receiptTime": "2026-12-17T13:06:01.898Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 5,
+  "dewp": -1,
+  "wdir": 330,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1025,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RKPK 171300Z 33006KT CAVOK 05/M01 Q1025",
+  "lat": 35.179,
+  "lon": 128.938,
+  "elev": 3,
+  "name": "Busan/Gimhae Intl, 48, KR",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RKSI",
+  "receiptTime": "2026-12-17T13:04:29.830Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 6,
+  "dewp": 0,
+  "wdir": 290,
+  "wspd": 14,
+  "visib": "6+",
+  "altim": 1026,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RKSI 171300Z 29014KT 9999 BKN030 BKN070 06/M00 Q1026 NOSIG",
+  "lat": 37.469,
+  "lon": 126.451,
+  "elev": 7,
+  "name": "Seoul/Incheon Intl, 28, KR",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 3000
+   },
+   {
+    "cover": "BKN",
+    "base": 7000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RKSS",
+  "receiptTime": "2026-12-17T13:04:29.842Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 5,
+  "dewp": 2,
+  "wdir": 280,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1026,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RKSS 171300Z 28006KT 9999 BKN045 05/02 Q1026 NOSIG",
+  "lat": 37.558,
+  "lon": 126.791,
+  "elev": 18,
+  "name": "Seoul/Gimpo Intl, 41, KR",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 4500
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RKTN",
+  "receiptTime": "2026-12-17T12:22:23.165Z",
+  "obsTime": 1797508800,
+  "reportTime": "2026-12-17T12:00:00.000Z",
+  "temp": 7,
+  "dewp": -1,
+  "wdir": 310,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1025,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RKTN 171200Z 31010KT 9999 BKN040 07/M01 Q1025",
+  "lat": 35.894,
+  "lon": 128.659,
+  "elev": 25,
+  "name": "Daegu, 27, KR",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 4000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RKTU",
+  "receiptTime": "2026-12-17T13:09:32.922Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 0,
+  "dewp": -1,
+  "wdir": 220,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1027,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RKTU 171300Z 22004KT 9999 BKN040 00/M01 Q1027",
+  "lat": 36.717,
+  "lon": 127.499,
+  "elev": 46,
+  "name": "Cheonju Intl, 43, KR",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 4000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ROAH",
+  "receiptTime": "2026-12-17T13:05:43.020Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 21,
+  "dewp": 17,
+  "wdir": 30,
+  "wspd": 11,
+  "visib": "6+",
+  "altim": 1023,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR ROAH 171300Z 03011KT 9999 FEW023 BKN110 21/17 Q1023",
+  "lat": 26.196,
+  "lon": 127.646,
+  "elev": 6,
+  "name": "Naha Arpt, 47, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2300
+   },
+   {
+    "cover": "BKN",
+    "base": 11000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ROIG",
+  "receiptTime": "2026-12-17T13:05:43.049Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 21,
+  "dewp": 20,
+  "wdir": 40,
+  "wspd": 20,
+  "visib": 3.11,
+  "altim": 1021,
+  "qcField": 2,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR ROIG 171300Z AUTO 04020KT 5000 BR FEW009 SCT010 BKN012 21/20 Q1021",
+  "lat": 24.395,
+  "lon": 124.245,
+  "elev": 37,
+  "name": "Ishigaki Arpt, 47, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 900
+   },
+   {
+    "cover": "SCT",
+    "base": 1000
+   },
+   {
+    "cover": "BKN",
+    "base": 1200
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ROMY",
+  "receiptTime": "2026-12-17T13:05:43.111Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 20,
+  "dewp": 18,
+  "wdir": 40,
+  "wspd": 15,
+  "visib": "6+",
+  "altim": 1021,
+  "qcField": 2,
+  "metarType": "METAR",
+  "rawOb": "METAR ROMY 171300Z AUTO 04015KT 9999 SCT021 SCT032 BKN040 20/18 Q1021",
+  "lat": 24.782,
+  "lon": 125.295,
+  "elev": 42,
+  "name": "Miyakojima/Miyako Arpt, 47, JP",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 2100
+   },
+   {
+    "cover": "SCT",
+    "base": 3200
+   },
+   {
+    "cover": "BKN",
+    "base": 4000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RPLC",
+  "receiptTime": "2026-12-17T13:08:11.178Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 27,
+  "dewp": 23,
+  "wdir": 200,
+  "wspd": 4,
+  "visib": 4.97,
+  "altim": 1015,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RPLC 171300Z 20004KT 8000 SCT019 BKN100 27/23 Q1015 NOSIG RMK A2997",
+  "lat": 15.186,
+  "lon": 120.56,
+  "elev": 138,
+  "name": "Angeles City/Clark Intl, BA, PH",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 1900
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "RPLL",
+  "receiptTime": "2026-12-17T13:08:11.190Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 28,
+  "dewp": 24,
+  "wdir": "VRB",
+  "wspd": 2,
+  "visib": "6+",
+  "altim": 1014,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RPLL 171300Z VRB02KT 9999 FEW025 SCT100 28/24 Q1014 NOSIG RMK A2994",
+  "lat": 14.507,
+  "lon": 121.004,
+  "elev": 15,
+  "name": "Manila/Aquino Intl, NC, PH",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2500
+   },
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RPVM",
+  "receiptTime": "2026-12-17T13:08:11.230Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 27,
+  "dewp": 25,
+  "wdir": 330,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1012,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR RPVM 171300Z 33004KT 9999 FEW017 27/25 Q1012 NOSIG RMK A2988",
+  "lat": 10.308,
+  "lon": 123.978,
+  "elev": 9,
+  "name": "Mactan-Cebu Intl, CE, PH",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1700
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VHHH",
+  "receiptTime": "2026-12-17T13:10:04.220Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 19,
+  "dewp": 14,
+  "wdir": 330,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1019,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VHHH 171300Z 33006KT 9999 FEW015 SCT020 19/14 Q1019 WS R07R NOSIG",
+  "lat": 22.309,
+  "lon": 113.922,
+  "elev": 9,
+  "name": "Hong Kong Intl, HK, HK",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1500
+   },
+   {
+    "cover": "SCT",
+    "base": 2000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VMMC",
+  "receiptTime": "2026-12-17T13:07:46.966Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 17,
+  "dewp": 14,
+  "wdir": 10,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VMMC 171300Z 01010KT 9999 FEW017 SCT025 17/14 Q1018 NOSIG",
+  "lat": 22.141,
+  "lon": 113.596,
+  "elev": 1,
+  "name": "Macao Intl, MO, MO",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1700
+   },
+   {
+    "cover": "SCT",
+    "base": 2500
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VVCR",
+  "receiptTime": "2026-12-17T13:05:35.917Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 28,
+  "dewp": 24,
+  "wdir": 10,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1014,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VVCR 171300Z 01010KT 9999 FEW017 28/24 Q1014 NOSIG",
+  "lat": 11.998,
+  "lon": 109.219,
+  "elev": 12,
+  "name": "Cam Ranh Intl, BR, VN",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1700
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VVDN",
+  "receiptTime": "2026-12-17T13:05:42.749Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 26,
+  "dewp": 23,
+  "wdir": 20,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1015,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VVDN 171300Z 02006KT 9999 FEW020 26/23 Q1015 NOSIG",
+  "lat": 16.044,
+  "lon": 108.199,
+  "elev": 7,
+  "name": "Da Nang Intl, DN, VN",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VVNB",
+  "receiptTime": "2026-12-17T13:05:42.807Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 16,
+  "dewp": 14,
+  "wdir": 40,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1018,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VVNB 171300Z 04006KT 9999 SCT012 BKN020 OVC026 16/14 Q1018 NOSIG",
+  "lat": 21.218,
+  "lon": 105.805,
+  "elev": 6,
+  "name": "Hanoi/Noi Bai Intl, HI, VN",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 1200
+   },
+   {
+    "cover": "BKN",
+    "base": 2000
+   },
+   {
+    "cover": "OVC",
+    "base": 2600
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "VVPQ",
+  "receiptTime": "2026-12-17T13:05:36.079Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 27,
+  "dewp": 26,
+  "wdir": 0,
+  "wspd": 0,
+  "visib": "6+",
+  "altim": 1011,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VVPQ 171300Z 00000KT 9999 FEW015 27/26 Q1011 NOSIG",
+  "lat": 10.169,
+  "lon": 103.995,
+  "elev": 8,
+  "name": "Phu Quoc Arpt, 40, VN",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1500
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "VVTS",
+  "receiptTime": "2026-12-17T13:05:42.850Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 30,
+  "dewp": 22,
+  "wdir": 130,
+  "wspd": 7,
+  "visib": "6+",
+  "altim": 1011,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR VVTS 171300Z 13007KT 090V160 9999 FEW010 30/22 Q1011 NOSIG",
+  "lat": 10.817,
+  "lon": 106.667,
+  "elev": 10,
+  "name": "Ho Chi Minh/Nhat Intl, 23, VN",
+  "cover": "FEW",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 1000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZBAA",
+  "receiptTime": "2026-12-17T13:05:31.095Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -2,
+  "dewp": -15,
+  "wdir": 310,
+  "wspd": 16,
+  "visib": "6+",
+  "altim": 1034,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZBAA 171300Z 31008MPS CAVOK M02/M15 Q1034 NOSIG",
+  "lat": 40.082,
+  "lon": 116.603,
+  "elev": 31,
+  "name": "Beijing Intl, BJ, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZBAD",
+  "receiptTime": "2026-12-17T13:05:31.173Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -1,
+  "dewp": -13,
+  "wdir": 340,
+  "wspd": 16,
+  "visib": "6+",
+  "altim": 1033,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR ZBAD 171300Z 34008MPS CAVOK M01/M13 Q1033 BECMG TL1450 35003MPS",
+  "lat": 39.501,
+  "lon": 116.412,
+  "elev": 25,
+  "name": "Beijing/Daxing Arpt, BJ, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZBTJ",
+  "receiptTime": "2026-12-17T13:06:08.750Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 0,
+  "dewp": -13,
+  "wdir": 340,
+  "wspd": 19,
+  "visib": "6+",
+  "altim": 1032,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR ZBTJ 171300Z 34010MPS CAVOK M00/M13 Q1032 BECMG TL1450 34005MPS",
+  "lat": 39.124,
+  "lon": 117.346,
+  "elev": 4,
+  "name": "Tianjin/Binhai Intl, TJ, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZGGG",
+  "receiptTime": "2026-12-17T13:05:31.406Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 12,
+  "dewp": 10,
+  "wdir": 330,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1020,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZGGG 171300Z 33003MPS 9999 OVC026 12/10 Q1020 NOSIG",
+  "lat": 23.392,
+  "lon": 113.307,
+  "elev": 11,
+  "name": "Guangzhou/Baiyun Intl, GD, CN",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "OVC",
+    "base": 2600
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZGOW",
+  "receiptTime": "2026-12-17T13:05:22.883Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 20,
+  "dewp": 17,
+  "wdir": 110,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1019,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZGOW 171300Z 11003MPS 070V180 9999 BKN050 20/17 Q1019 NOSIG",
+  "lat": 23.55,
+  "lon": 116.505,
+  "elev": 4,
+  "name": "Jieyang/Chaoshan Intl, GD, CN",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 5000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZGSZ",
+  "receiptTime": "2026-12-17T13:05:23.004Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 17,
+  "dewp": 12,
+  "wdir": 10,
+  "wspd": 8,
+  "wgst": 19,
+  "visib": "6+",
+  "altim": 1019,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZGSZ 171300Z 01004G10MPS 350V050 9999 OVC020 17/12 Q1019 NOSIG",
+  "lat": 22.639,
+  "lon": 113.803,
+  "elev": 18,
+  "name": "Shenzhen/Boan Intl, GD, CN",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "OVC",
+    "base": 2000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZJHK",
+  "receiptTime": "2026-12-17T13:05:34.140Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 23,
+  "dewp": 22,
+  "wdir": 50,
+  "wspd": 6,
+  "visib": 3.73,
+  "altim": 1016,
+  "qcField": 16,
+  "wxString": "-RA",
+  "metarType": "METAR",
+  "rawOb": "METAR ZJHK 171300Z 05003MPS 6000 -RA BKN005 OVC016 23/22 Q1016 NOSIG",
+  "lat": 19.934,
+  "lon": 110.445,
+  "elev": 21,
+  "name": "Haikou/Meilan Intl, HI, CN",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 500
+   },
+   {
+    "cover": "OVC",
+    "base": 1600
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "ZJSY",
+  "receiptTime": "2026-12-17T13:05:34.177Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 26,
+  "dewp": 23,
+  "wdir": 90,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1014,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZJSY 171300Z 09003MPS CAVOK 26/23 Q1014 NOSIG",
+  "lat": 18.303,
+  "lon": 109.412,
+  "elev": 27,
+  "name": "Sanya/Phoenix Intl, HN, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZSAM",
+  "receiptTime": "2026-12-17T13:05:23.185Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 19,
+  "dewp": 14,
+  "wdir": 60,
+  "wspd": 12,
+  "visib": "6+",
+  "altim": 1022,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZSAM 171300Z 06006MPS 9999 BKN025 19/14 Q1022 NOSIG",
+  "lat": 24.546,
+  "lon": 118.131,
+  "elev": 13,
+  "name": "Xiamen-Gaoqi Intl, FJ, CN",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 2500
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZSFZ",
+  "receiptTime": "2026-12-17T13:05:23.242Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 13,
+  "dewp": 12,
+  "wdir": 10,
+  "wspd": 12,
+  "visib": 3.11,
+  "altim": 1025,
+  "qcField": 16,
+  "wxString": "-RA BR",
+  "metarType": "METAR",
+  "rawOb": "METAR ZSFZ 171300Z 01006MPS 5000 -RA BR SCT006 BKN009 OVC017 13/12 Q1025 NOSIG",
+  "lat": 25.936,
+  "lon": 119.666,
+  "elev": 14,
+  "name": "Fuzhou/Changle Intl, FJ, CN",
+  "cover": "OVC",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 600
+   },
+   {
+    "cover": "BKN",
+    "base": 900
+   },
+   {
+    "cover": "OVC",
+    "base": 1700
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "ZSHC",
+  "receiptTime": "2026-12-17T13:05:31.478Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 5,
+  "dewp": 1,
+  "wdir": 90,
+  "wspd": 4,
+  "visib": 3.73,
+  "altim": 1030,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZSHC 171300Z 09002MPS 050V160 6000 BKN020 05/01 Q1030 NOSIG",
+  "lat": 30.229,
+  "lon": 120.434,
+  "elev": 8,
+  "name": "Hangzhou/Xiaoshan Intl, ZJ, CN",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 2000
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZSNB",
+  "receiptTime": "2026-12-17T13:05:23.311Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 5,
+  "dewp": 2,
+  "wdir": 290,
+  "wspd": 6,
+  "visib": 4.35,
+  "altim": 1030,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZSNB 171300Z 29003MPS 270V330 7000 SCT026 05/02 Q1030 NOSIG",
+  "lat": 29.827,
+  "lon": 121.462,
+  "elev": 5,
+  "name": "Ningbo/Lishe Intl, ZJ, CN",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 2600
+   }
+  ],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZSPD",
+  "receiptTime": "2026-12-17T13:05:31.553Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 5,
+  "dewp": -2,
+  "wdir": 360,
+  "wspd": 8,
+  "visib": "6+",
+  "altim": 1030,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZSPD 171300Z 36004MPS CAVOK 05/M02 Q1030 NOSIG",
+  "lat": 31.146,
+  "lon": 121.8,
+  "elev": 4,
+  "name": "Shanghai/Pudong Intl, SH, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZSQD",
+  "receiptTime": "2026-12-17T13:05:23.368Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -2,
+  "dewp": -6,
+  "wdir": "VRB",
+  "wspd": 2,
+  "visib": 2.49,
+  "altim": 1030,
+  "qcField": 16,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR ZSQD 171300Z VRB01MPS 4000 BR NSC M02/M06 Q1030 NOSIG",
+  "lat": 36.362,
+  "lon": 120.087,
+  "elev": 2,
+  "name": "Qingdao/Jiaodong Arpt, SD, CN",
+  "cover": "CLR",
+  "clouds": [],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "ZSSS",
+  "receiptTime": "2026-12-17T13:05:31.623Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 4,
+  "dewp": -1,
+  "wdir": 20,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1030,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZSSS 171300Z 02003MPS CAVOK 04/M01 Q1030 NOSIG",
+  "lat": 31.209,
+  "lon": 121.337,
+  "elev": 2,
+  "name": "Shanghai/Hongqiao Intl, SH, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZYCC",
+  "receiptTime": "2026-12-17T13:05:34.403Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -13,
+  "dewp": -18,
+  "wdir": 250,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1022,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZYCC 171300Z 25003MPS CAVOK M13/M18 Q1022 NOSIG",
+  "lat": 43.993,
+  "lon": 125.682,
+  "elev": 211,
+  "name": "Changchun/Longjia Intl, JL, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZYHB",
+  "receiptTime": "2026-12-17T13:05:34.445Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -16,
+  "dewp": -19,
+  "wdir": 240,
+  "wspd": 6,
+  "visib": 3.73,
+  "altim": 1019,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZYHB 171300Z 24003MPS 6000 NSC M16/M19 Q1019 NOSIG",
+  "lat": 45.628,
+  "lon": 126.259,
+  "elev": 134,
+  "name": "Harbin/Taiping Arpt, HL, CN",
+  "cover": "CLR",
+  "clouds": [],
+  "fltCat": "MVFR"
+ },
+ {
+  "icaoId": "ZYTL",
+  "receiptTime": "2026-12-17T13:05:31.791Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": 0,
+  "dewp": -5,
+  "wdir": 320,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZYTL 171300Z 32002MPS 290V360 CAVOK 00/M05 Q1028 NOSIG",
+  "lat": 38.961,
+  "lon": 121.556,
+  "elev": 33,
+  "name": "Dalian/Zhoushuizi Intl, LN, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "ZYTX",
+  "receiptTime": "2026-12-17T13:05:31.857Z",
+  "obsTime": 1797512400,
+  "reportTime": "2026-12-17T13:00:00.000Z",
+  "temp": -6,
+  "dewp": -13,
+  "wdir": 300,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 16,
+  "metarType": "METAR",
+  "rawOb": "METAR ZYTX 171300Z 30002MPS 270V330 CAVOK M06/M13 Q1028 NOSIG",
+  "lat": 41.639,
+  "lon": 123.485,
+  "elev": 56,
+  "name": "Shenyang/Taoxian Intl, LN, CN",
+  "cover": "CAVOK",
+  "clouds": [],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "RJCW",
+  "receiptTime": "2026-12-17T09:06:09.344Z",
+  "obsTime": 1797498000,
+  "reportTime": "2026-12-17T09:00:00.000Z",
+  "temp": -3,
+  "dewp": -7,
+  "wdir": "VRB",
+  "wspd": 1,
+  "visib": "6+",
+  "altim": 1012,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR RJCW 170900Z VRB01KT 9999 FEW025 SCT150 BKN/// M03/M07 Q1012",
+  "lat": 45.404,
+  "lon": 141.802,
+  "elev": 11,
+  "name": "Wakkanai Arpt, 1, JP",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 2500
+   },
+   {
+    "cover": "SCT",
+    "base": 15000
+   }
+  ],
+  "fltCat": "VFR"
+ }
+]
