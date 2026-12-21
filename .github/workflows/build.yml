@@ -174,7 +174,7 @@ jobs:
       # 名稱 github-pages（deploy-pages 預設找這個）；這一步不需要 pages 權限，只是一般的 artifact
       - name: 上傳 Pages artifact（留 1 天）
         if: steps.guard.outcome == 'success' && hashFiles('public/latest.json') != ''
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public
           retention-days: 1
