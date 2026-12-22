@@ -558,6 +558,8 @@ docs/technical.md「機場」）未來 120 小時、
     後交給 `service_account.Credentials.from_service_account_info`，不寫到磁碟（HD5）
   - `GOOGLE_CLOUD_PROJECT`：GCP 專案 ID（HD5）
   - `GOOGLE_CLOUD_LOCATION`：`global`（Gemini 4 Argon 只開 global、us、eu；HD5）
+  - `OPENAI_API_KEY`（HD63，選填）：第三家 OpenAI 的金鑰，放 `sources` environment；另外要 repo Variable `AI_OPENAI`＝`1`
+    才會開，預設關（docs/technical.md「AI 對決」）。網頁要先有 HW30 再開
   - `GOOGLE_CLOUD_LOCATION_FALLBACK`（HD23，選填、不是 secret）：Gemini 備援區域，沒設是 `us`；`build.yml` 沒帶這個
     變數，要關掉或換區得在那一步的 `env` 加（設成空字串＝關掉）
 - AI 的金鑰 HongThai 專屬、各月上限 30 美元、不跟 Duado 共用；程式內另有每報 20 個機場的上限
