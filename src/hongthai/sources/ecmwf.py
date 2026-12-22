@@ -38,8 +38,12 @@ HD18 起同一個時間點的風速（√(u²+v²)，節）也留下來（`GustI
   拿到舊的一報
 - ECMWF 入口限 500 個同時連線，資料同步鏡像在 AWS、Google Cloud、Azure。找最新一報（只有幾個
   HEAD）用 `LATEST_SOURCES` 的順序：先問 `ecmwf`（最新），它失敗才問 `aws`；下載用
-  `DOWNLOAD_SOURCES` 的順序：先 `aws`，那一報還沒同步到（404／空檔）或失敗就回 `ecmwf`，
-  再失敗試 `google`。鏡像落後幾分鐘時因此不會拿到舊的一報而不自知
+  `DOWNLOAD_SOURCES` 的順序：先 `aws`，那一報還沒同步到（404／空檔）或失敗就換 `google`，
+  再失敗才回 `ecmwf`（HD62；以前 `ecmwf` 在 `google` 前面）。要哪一報是先跟入口問好的，鏡像落後
+  幾分鐘時只會 404、不會拿到舊的一報而不自知
+- HD62（2026-12-22）：AWS 幾乎每報都有請求回 503，換到入口後 12/18 起一份 65 MB 要 100–470 秒
+  （約 0.15–0.6 MB/s，常常中途斷線），`ecmwf`、`aifs` 一直超過預算。同一時間從 Google 是 67 MB
+  5.5 秒（12/18 08:31Z）、48 MB 8.6 秒（12/20 08:35Z），所以 Google 排到入口前面
 - 從 AWS 下載不重試（`DOWNLOAD_RETRY`）：S3 不接受一次多段 range，一報要發一百多個 range 請求；
   2026-10-18 實測約三成回 `503 Slow Down`，每次等 10 秒重試，148 秒後才失敗、預算就沒了。
   所以 AWS 第一個 503 就換下一個 source
@@ -165,7 +169,7 @@ ENS_STRIDE_H = 12
 ENS_MAX_END_H = 240
 
 LATEST_SOURCES = ("ecmwf", "aws")
-DOWNLOAD_SOURCES = ("aws", "ecmwf", "google")
+DOWNLOAD_SOURCES = ("aws", "google", "ecmwf")  # HD62：入口最慢，放最後
 CLIENT_RETRY = {"maximum_retries": 3, "retry_after": 10, "use_server_retry_after": False}
 DOWNLOAD_RETRY: dict[str, dict] = {"aws": {"maximum_retries": 1}}
 RETRIABLE_GIVE_UP = (429, 500, 502, 503, 504)

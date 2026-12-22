@@ -359,7 +359,7 @@ def _fake_clients(monkeypatch, plan):
 
 
 def test_ecmwf_latest_from_ecmwf_download_falls_back_from_aws(monkeypatch, airports, tmp_path):
-    """ecmwf 的 latest() 成功；aws 還沒有那一報（404）→ 回 ecmwf 下載。"""
+    """ecmwf 的 latest() 成功；aws、google 都還沒有那一報（404）→ 最後回 ecmwf 下載。"""
     plan = {
         "latest": {
             "oper": {"ecmwf": utc(2026, 10, 17, 18), "aws": utc(2026, 10, 17, 12)},
@@ -371,11 +371,13 @@ def test_ecmwf_latest_from_ecmwf_download_falls_back_from_aws(monkeypatch, airpo
     data = ecmwf.fetch(airports, utc(2026, 10, 18, 6), tmp_path)
     assert calls == [
         ("latest", "ecmwf", "oper"),
-        ("retrieve", "aws", "oper"),  # 陣風：aws 沒有 → ecmwf
+        ("retrieve", "aws", "oper"),  # 陣風：aws、google 沒有 → ecmwf
+        ("retrieve", "google", "oper"),
         ("retrieve", "ecmwf", "oper"),
         ("retrieve", "ecmwf", "oper"),  # 10 米風先試陣風成功的 ecmwf
         ("latest", "ecmwf", "enfo"),
         ("retrieve", "aws", "enfo"),
+        ("retrieve", "google", "enfo"),
         ("retrieve", "ecmwf", "enfo"),
     ]
     assert (data.run, data.ens_run) == (utc(2026, 10, 17, 18), utc(2026, 10, 17, 12))
@@ -390,6 +392,28 @@ def test_ecmwf_latest_from_ecmwf_download_falls_back_from_aws(monkeypatch, airpo
     assert gust_req["step"] == ecmwf.hres_steps(12, 144)  # 18Z 起報、slot0 06Z → rel0=12
     assert wind_req["param"] == ["10u", "10v", "tp", "ptype", "2t"]
     assert wind_req["step"] == list(range(12, 133, 6))
+
+
+def test_ecmwf_aws_503_uses_google_before_portal(monkeypatch, airports, tmp_path):
+    """HD62：aws 失敗先換 google（12/18、12/20 實測 5–9 秒），陣風成功後 10 米風直接用 google；
+    入口有資料也不去（那裡一份要 100–470 秒，會把預算用完）。"""
+    plan = {
+        "latest": {
+            "oper": {"ecmwf": utc(2026, 10, 17, 18)},
+            "enfo": {"ecmwf": utc(2026, 10, 17, 12)},
+        },
+        "retrieve": {"google", "ecmwf"},
+    }
+    calls = _fake_clients(monkeypatch, plan)
+    data = ecmwf.fetch(airports, utc(2026, 10, 18, 6), tmp_path)
+    assert [c[1:] for c in calls if c[0] == "retrieve"] == [
+        ("aws", "oper"),
+        ("google", "oper"),
+        ("google", "oper"),
+        ("aws", "enfo"),
+        ("google", "enfo"),
+    ]
+    assert (data.mirror, data.ens_mirror) == ("google", "google")
 
 
 def test_ecmwf_latest_429_switches_to_aws(monkeypatch, airports, tmp_path):
@@ -429,7 +453,7 @@ def test_ecmwf_all_sources_fail(monkeypatch, airports, tmp_path):
     with pytest.raises(ecmwf.EcmwfError) as e:
         ecmwf.fetch(airports, utc(2026, 10, 18, 6), tmp_path)
     assert e.value.code == "http_404"
-    assert [c[1] for c in calls if c[0] == "retrieve"] == ["aws", "ecmwf", "google"]
+    assert [c[1] for c in calls if c[0] == "retrieve"] == ["aws", "google", "ecmwf"]  # HD62
 
 
 def test_ecmwf_client_bounded_retries(monkeypatch):

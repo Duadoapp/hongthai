@@ -90,12 +90,12 @@ def test_aifs_fetch_uses_ecmwf_mirrors(monkeypatch, pus, tmp_path):
 
     monkeypatch.setattr(ecmwf, "_client", client)
     data = aifs.fetch(pus, utc(2026, 10, 20, 0), tmp_path)
-    assert (data.run, data.mirror) == (utc(2026, 10, 19, 18), "ecmwf")
+    assert (data.run, data.mirror) == (utc(2026, 10, 19, 18), "google")
     assert data.bytes_downloaded == (FIXTURES / "aifs_pus_subregion.grib2").stat().st_size
     assert [(c[0], c[1], c[2]) for c in calls] == [
         ("latest", "ecmwf", "aifs-single"),
         ("retrieve", "aws", "aifs-single"),
-        ("retrieve", "ecmwf", "aifs-single"),
+        ("retrieve", "google", "aifs-single"),  # HD62：google 排在入口前面
     ]
     req = calls[-1][3]
     assert req["param"] == ["10u", "10v", "tp", "sf", "2t"]
