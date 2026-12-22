@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import random
 import re
 import threading
 import time
@@ -2066,12 +2067,14 @@ def test_gemini_429_no_retry_when_budget_short(tmp_path, monkeypatch):
     assert len(ge.timeouts) == 1 and g["detail"] == "http_429:-:-" and g["calls"] == 1
 
 
-def test_gemini_429_no_retry_past_daily_cap(tmp_path, monkeypatch):
+def test_gemini_429_retries_with_its_own_seat_hd60(tmp_path, monkeypatch):
+    """HD60：上限只有 1 次也能重試——被 429 擋掉的那次不計費，名額還給這個機場。"""
     monkeypatch.setattr(ai_run, "RETRY_429_WAIT_S", {"gemini": 0.0})
     monkeypatch.setattr(ai_run, "DAILY_CAP", 1)
     ge = seq_model("http_429", None)
     g = _gemini_row(tmp_path, ge)
-    assert len(ge.timeouts) == 1 and g["detail"] == "http_429:-:-"
+    assert len(ge.timeouts) == 2 and g["status"] == "ok" and g["calls"] == 2
+    assert _calls_file(tmp_path) == {"claude": 1, "gemini": 1}
 
 
 def test_claude_429_not_retried(tmp_path, monkeypatch):
@@ -2080,6 +2083,196 @@ def test_claude_429_not_retried(tmp_path, monkeypatch):
     ev = {"claude": cl, "gemini": fake_model()}
     ai_run.evaluate_all(duel_doc(1, 0), None, NOW, tmp_path, evaluators=ev)
     assert len(cl.timeouts) == 1
+
+
+# ---- HD60：被 429 擋掉的請求不算每日名額 ----
+
+
+def _calls_file(tmp_path) -> dict:
+    return json.loads((tmp_path / "ai" / "calls-2026-10-19.json").read_text("utf-8"))
+
+
+def per_airport_model(plan: dict[str, list[str | None]], default: str | None = None):
+    """每個機場各自依序回 `plan[icao]`（錯誤代碼，`None` 是成功；用完重複最後一個），沒列的回
+    `default`。`sent` 記每次送出的（機場, 結果），`billed()` 是不是 429 的次數（可能計費的）。"""
+    sent: list[tuple[str, str | None]] = []
+    seen: dict[str, int] = {}
+    lock = threading.Lock()
+
+    def evaluate(text, *, client=None, timeout=60, model=None):
+        first = getattr(text, "own", text).splitlines()[0]
+        icao = next(w for w in re.findall(r"[A-Z]{2}\d\d", first))
+        with lock:
+            n = seen.get(icao, 0)
+            seen[icao] = n + 1
+            outs = plan.get(icao, [default])
+            code = outs[min(n, len(outs) - 1)]
+            sent.append((icao, code))
+        if code:
+            e = AiError(code)
+            if code == "bad_format":  # 有回應、有計費
+                parse.with_response(e, "STOP", 10, {"input": 100, "output": 10})
+            raise e
+        return ok_result("high") | {"usage": {"input": 100, "output": 10}}
+
+    return SimpleNamespace(
+        make_client=object,
+        evaluate=evaluate,
+        sent=sent,
+        billed=lambda: sum(c != "http_429" for _, c in sent),
+    )
+
+
+def _run_hd60(tmp_path, monkeypatch, ge, n: int, *, now=NOW, reserve=0) -> dict:
+    _alt_on(monkeypatch)  # 等待歸零、開 Argon（和正式設定一樣）
+    ev = {"claude": fake_model(), "gemini": ge}
+    return ai_run.Duel(duel_doc(n, 0), None, now, tmp_path, evaluators=ev, reserve=reserve).run()
+
+
+def _by_code(res: dict) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for a in res["airports"].values():
+        code = a["gemini"].get("error") or a["gemini"]["status"]
+        out[code] = out.get(code, 0) + 1
+    return out
+
+
+def test_429_does_not_use_seats_hd60(tmp_path, monkeypatch):
+    """12/6 那報的情境：10 個名額、其中 5 次先回 429。以前那 5 個以 `http_429` 收場，現在重試後
+    10 個都有短評；計入名額 10 次、送出 15 次。"""
+    assert config.UNBILLED_CODES == ("http_429",)
+    ge = per_airport_model({f"RC{i:02d}": ["http_429", None] for i in range(0, 10, 2)})
+    res = _run_hd60(tmp_path, monkeypatch, ge, 12)
+    assert _by_code(res) == {"ok": 10, "daily_cap": 2}  # 排不到的機場數不變
+    assert len(ge.sent) == 15 and ge.billed() == 10
+    assert res["source"]["calls"]["gemini"] == 15  # 舊欄位照舊是送出的次數
+    assert res["counted"] == {"claude": 10, "gemini": 10}
+    assert _calls_file(tmp_path) == {"claude": 10, "gemini": 10}
+    assert "counted" not in res["source"]  # 只進 timing/，`latest.json` 不加
+
+
+def test_429_exhausted_releases_seat_hd60(tmp_path, monkeypatch):
+    """重試（兩次）與換模型都還是 429：記 `http_429`、不佔名額、次數有界，其他機場照常。"""
+    ge = per_airport_model({"RC00": ["http_429"], "RC05": ["http_429"]})
+    res = _run_hd60(tmp_path, monkeypatch, ge, 10)
+    assert _by_code(res) == {"ok": 8, "http_429": 2}
+    assert res["airports"]["RC00"]["gemini"]["error"] == "http_429"
+    assert sum(i == "RC00" for i, _ in ge.sent) == 4  # 第一次＋重試兩次＋換 Argon 一次
+    assert res["counted"]["gemini"] == 8 and _calls_file(tmp_path)["gemini"] == 8
+
+
+def test_billed_failure_still_uses_seat_hd60(tmp_path, monkeypatch):
+    """有回應、有 token 的失敗（格式錯）照舊佔名額：名額用完就不能換模型再評一次。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 3)
+    ge = per_airport_model({"RC00": ["bad_format"]})
+    res = _run_hd60(tmp_path, monkeypatch, ge, 5)
+    assert _by_code(res) == {"bad_format": 1, "ok": 2, "daily_cap": 2}
+    assert len(ge.sent) == 3 and _calls_file(tmp_path)["gemini"] == 3
+
+
+def test_waiting_airport_keeps_its_seat_hd60(tmp_path, monkeypatch):
+    """等著重試的機場的名額，別的機場的重試（這裡是格式錯之後換 Argon）拿不走。"""
+    monkeypatch.setattr(ai_run, "DAILY_CAP", 2)
+    monkeypatch.setattr(ai_run, "PARALLEL", {"claude": 1, "gemini": 2})
+    _alt_on(monkeypatch)
+    waiting, other_done = threading.Event(), threading.Event()
+
+    def evaluate(text, *, client=None, timeout=60, model=None):
+        first = "RC00" in getattr(text, "own", text).splitlines()[0]
+        if first and not waiting.is_set():  # RC00：先 429，等 RC01 整個評完才重試
+            waiting.set()
+            raise AiError("http_429")
+        if not first:
+            assert waiting.wait(5)
+            assert model is None  # 沒有多的名額可以換模型
+            raise AiError("bad_format")
+        return ok_result("high")
+
+    ge = SimpleNamespace(make_client=object, evaluate=evaluate)
+    d = ai_run.Duel(
+        duel_doc(2, 0), None, NOW, tmp_path, evaluators={"claude": fake_model(), "gemini": ge}
+    )
+    orig = d._set
+
+    def spy(key, icao, *a, **k):
+        orig(key, icao, *a, **k)
+        if (key, icao) == ("gemini", "RC01"):
+            other_done.set()
+
+    d._set = spy
+    d.stop.wait = lambda s: not other_done.wait(5)  # 等 RC01 評完，不是真的等 20 秒
+    res = d.run()
+    assert res["airports"]["RC00"]["gemini"]["status"] == "ok"
+    assert res["airports"]["RC01"]["gemini"]["error"] == "bad_format"
+    assert _calls_file(tmp_path)["gemini"] == 2
+
+
+def test_same_day_rerun_shares_the_cap_hd60(tmp_path, monkeypatch):
+    """跨報用同一個算法：第一報 3 個 429 收場（計入 7 次），同一天手動補跑只剩 3 個名額，兩報合計
+    可能計費的呼叫不超過 10 次；第三次補跑一次都不送。"""
+    stuck = {f"RC{i:02d}": ["http_429"] for i in range(3)}
+    first = per_airport_model(stuck)
+    assert _by_code(_run_hd60(tmp_path, monkeypatch, first, 12)) == {
+        "ok": 7,
+        "http_429": 3,
+        "daily_cap": 2,
+    }
+    again = per_airport_model({})
+    res = _run_hd60(tmp_path, monkeypatch, again, 12, now=NOW + timedelta(hours=2))
+    assert _by_code(res) == {"ok": 3, "daily_cap": 9} and res["counted"]["gemini"] == 3
+    assert first.billed() + again.billed() == 10 and _calls_file(tmp_path)["gemini"] == 10
+    third = per_airport_model({})
+    _run_hd60(tmp_path, monkeypatch, third, 12, now=NOW + timedelta(hours=3))
+    assert third.sent == []
+
+
+def test_evening_reserve_with_429_hd60(tmp_path, monkeypatch):
+    """颱風日早上留 3 次照舊：429 還回來的名額不會讓早上用超過 7 次。"""
+    ge = per_airport_model({f"RC{i:02d}": ["http_429", None] for i in range(10)})
+    res = _run_hd60(tmp_path, monkeypatch, ge, 10, reserve=config.EVENING_RESERVE)
+    assert _by_code(res) == {"ok": 7, "daily_cap": 3}
+    assert ge.billed() == 7 and _calls_file(tmp_path)["gemini"] == 7
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_billed_calls_never_exceed_cap_hd60(tmp_path, monkeypatch, seed):
+    """隨便混 429、503、格式錯與成功，並行、重試、換模型都開，同一天跑三報：可能計費的呼叫一天
+    最多 `DAILY_CAP` 次，而且次數檔就是這個數。"""
+    rng = random.Random(seed)
+    codes = ["http_429", "http_429", "http_503", "bad_format", None]
+    billed = 0
+    for k in range(3):
+        plan = {f"RC{i:02d}": [rng.choice(codes) for _ in range(5)] for i in range(12)}
+        ge = per_airport_model(plan)
+        res = _run_hd60(tmp_path, monkeypatch, ge, 12, now=NOW + timedelta(hours=k))
+        assert res["counted"]["gemini"] == ge.billed()
+        assert len(ge.sent) <= 12 * (1 + config.RETRY_429_TIMES + 1)
+        billed += ge.billed()
+        assert _calls_file(tmp_path)["gemini"] == billed <= config.DAILY_CAP
+
+
+def test_in_flight_at_timeout_counts_hd60(tmp_path, monkeypatch):
+    """預算到了還在路上的請求照樣算一次（結果還不知道）；之後才回來的 429 不再改次數檔。"""
+    started, release = threading.Event(), threading.Event()
+
+    def evaluate(text, *, client=None, timeout=60, model=None):
+        started.set()
+        release.wait(5)
+        raise AiError("http_429")
+
+    ge = SimpleNamespace(make_client=object, evaluate=evaluate)
+    monkeypatch.setattr(ai_run, "RETRY_429_WAIT_S", {"gemini": 0.0})
+    d = ai_run.Duel(
+        duel_doc(1, 0), None, NOW, tmp_path, evaluators={"claude": fake_model(), "gemini": ge}
+    )
+    t = threading.Thread(target=d.run)
+    t.start()
+    assert started.wait(5)
+    res = d.result(timed_out=True)
+    release.set()
+    t.join(5)
+    assert res["airports"]["RC00"]["gemini"]["error"] == "timeout"
+    assert res["counted"]["gemini"] == 1 and _calls_file(tmp_path)["gemini"] == 1
 
 
 # ---- 2026-11-20：重試完還是失敗，改用 Argon 評一次 ----

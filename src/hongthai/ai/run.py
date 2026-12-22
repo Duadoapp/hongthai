@@ -3,17 +3,23 @@
 - 兩個模型各一條執行緒同時跑，每個模型再用 `ThreadPoolExecutor` 並行評各機場（`PARALLEL`：
   Claude 4 條、Gemini 3 條）
 - 每日上限：`history/ai/calls-<YYYY-MM-DD>.json`（UTC 日期，`{"claude": n, "gemini": n}`）記每個模型
-  今天呼叫了幾次；到 `DAILY_CAP` 之後的機場記 `error: "daily_cap"`、不呼叫。每次呼叫（成功或失敗）
-  都算一次，開始呼叫前就先記。`DAILY_CAP` 是 0（或負數）代表不限：不檢查、不會有 `daily_cap`，
+  今天用掉幾次名額；到 `DAILY_CAP` 之後的機場記 `error: "daily_cap"`、不呼叫。每次呼叫（成功或失敗）
+  都算一次，開始呼叫前就先記；只有被 429 擋掉的（`UNBILLED_CODES`，沒有產生 token、不計費）回來
+  以後還回去（HD60，見下面）。`DAILY_CAP` 是 0（或負數）代表不限：不檢查、不會有 `daily_cap`，
   次數檔照常累加（開發期間，HD11）。HD47 起是 160（每個模型每天；PAT 外洩時無限次觸發 build 的
   最後防線），到上限後的行為照 HD11 之前：`error: "daily_cap"`、不呼叫、`sources.ai.errors` 記
   `daily_cap`；UTC 隔天換一個次數檔，從 0 算起
 - 名額（HD52，`DAILY_CAP` 改成 10）：一報開始時先照 `select.qualifying` 的順序（等級高、第一個達到
   那級的格早的在前，不是 `airports[]` 的順序）把今天剩的次數分給前幾個機場（每個模型各自），
   排不到的機場那顆燈直接 `daily_cap`、不送；排到的機場第一次呼叫一定送得出去。重試、WN3 重生、
-  換模型只能用「剩的次數 − 還沒開始評的排到的機場數」，不會吃掉排在後面的機場的名額（Claude 的
+  換模型只能用「剩的次數 − 別的機場手上還沒用的名額」，不會吃掉排在後面的機場的名額（Claude 的
   暖身機場（HD26）可能不是第一名，但只在排到的機場裡挑）。`reserve`（`EVENING_RESERVE`）是早上那報
   先留給颱風晚上那報的次數：這一報最多用到 `DAILY_CAP − reserve`（`build.run_ai` 決定要不要留）
+- 429 不算名額（HD60）：送出前先記一次（路上的請求也算，並行時不會超過），回 `UNBILLED_CODES` 就把
+  名額**還給那個機場**（`held`），它的 429 重試、換模型用這個名額，別的機場拿不走；用完重試還是 429
+  就放掉，那個機場記 `http_429`、不佔名額（這一報不補給排不到的機場，留給同一天之後的報）。所以
+  一天可能計費的呼叫每個模型還是最多 `DAILY_CAP` 次。`sources.ai.calls` 照舊是送出幾次；算進名額的
+  是 `result()["counted"]`（只進 `timing/`）。預算到了還在路上的請求照樣算一次（不知道結果）
 - 沒被選的機場：兩顆燈 `status: "skipped"`、`level: "low"`、`comment` 固定四語（`NO_RISK`）
 - 符合條件但排在 `MAX_AIRPORTS` 之後的機場：兩顆燈 `status: "error"`、`error: "run_cap"`
   （不能寫「沒看到明顯風險」，那些機場可能是中級）
@@ -30,7 +36,8 @@
   （HD12）；`skipped`、`run_cap`、`daily_cap`、`no_api_key` 與預算到了沒送的 `timeout` 沒有
 - 重試（HD17、HD23）：`http_503`／`http_504`（`RETRY_CODES`，閘道沒回應）同一個請求重試一次，
   只在第一次**花不到 `RETRY_FAST_FAIL_S`（15 秒）就失敗**、剩餘預算 ≥ `RETRY_MIN_LEFT_S`
-  （該模型逾時＋10 秒）、沒到每日上限時；重試也算一次呼叫（次數檔、`calls` 都加 1）。重試仍失敗
+  （該模型逾時＋10 秒）、沒到每日上限時；重試也算一次呼叫（次數檔、`calls` 都加 1；次數檔不含
+  429，HD60）。重試仍失敗
   記第二次的錯誤、`detail` 後面加 `:retried`；`seconds` 是兩次合計。等了 15 秒以上才回的
   （閘道逾時）不重試，`detail` 後面加 `:slow`。`http_429` 只有 `RETRY_429_WAIT_S` 列出的
   模型（Gemini）重試：快失敗時先等那麼多秒（20 秒；預算到了就不等、不重試）再送，最多
@@ -106,6 +113,7 @@ from .config import (
     RETRY_MIN_LEFT_S,
     SEND_MIN_LEFT_S,
     TIMEOUT_S,
+    UNBILLED_CODES,
     WARMUP,
 )
 from .parse import AiError, Wn3Leak, check_wn3
@@ -394,13 +402,16 @@ class Duel:
         self.overflow = {a.get("icao") for a, _ in qualified[MAX_AIRPORTS:]}
         self.evaluators = evaluators or EVALUATORS
         self.deadline = time.monotonic() + budget_s if budget_s else None
-        self.calls = load_calls(history, now)  # 今天到目前為止（含這一報）
-        # HD52：這一報次數檔最多到多少（0＝不限）、每個模型排到名額的機場、還沒開始評的排到的機場數
+        self.calls = load_calls(history, now)  # 今天到目前為止用掉的名額（含這一報、含還在路上的）
+        self.before = dict(self.calls)  # 這一報開始以前
+        # HD52：這一報次數檔最多到多少（0＝不限）、每個模型排到名額的機場。HD60：`held` 是手上有
+        # 名額還沒用掉的機場（還沒開始評的，與被 429 擋掉、名額還回來等著重試的）。不管怎麼並行，
+        # `calls + len(held) <= cap`
         self.reserve = max(0, reserve)
         self.cap = max(0, DAILY_CAP - self.reserve) if DAILY_CAP > 0 else 0
         self.seats = {k: self._seats(k) for k in KEYS}
-        self.pending = {k: len(self.seats[k]) for k in KEYS}
-        self.made = dict.fromkeys(KEYS, 0)  # 這一報
+        self.held = {k: set(self.seats[k]) for k in KEYS}
+        self.made = dict.fromkeys(KEYS, 0)  # 這一報送出幾次（含被 429 擋掉的）
         self.lights: dict[str, dict[str, dict]] = {k: {} for k in KEYS}
         self.details: dict[str, dict[str, str]] = {k: {} for k in KEYS}  # 呼叫失敗的 trace
         self.seconds: dict[str, dict[str, float]] = {k: {} for k in KEYS}  # 送出的呼叫花幾秒
@@ -486,8 +497,13 @@ class Duel:
                     self.usage[key][icao] = used
 
     def _one(self, key: str, mod: ModuleType, icao: str, text: str) -> None:
-        with self.lock:  # HD52：這個機場開始了，它的名額不再替它留
-            self.pending[key] -= 1
+        try:
+            self._evaluate(key, mod, icao, text)
+        finally:  # 這個機場評完了（或沒送），沒用掉的名額不再替它留
+            with self.lock:
+                self.held[key].discard(icao)
+
+    def _evaluate(self, key: str, mod: ModuleType, icao: str, text: str) -> None:
         if self.stop.is_set():
             return
         timeout: float = TIMEOUT_S[key]
@@ -497,7 +513,7 @@ class Duel:
                 self._set(key, icao, error(key, "timeout"))
                 return
             timeout = min(timeout, left)
-        if not self._count(key):
+        if not self._count(key, icao):
             with self.lock:
                 self.lights[key][icao] = error(key, "daily_cap")
             return
@@ -507,7 +523,7 @@ class Duel:
         light, err, backup, used, tag = self._try(key, mod, icao, text, blend, timeout)
         rounds = 0  # HD43：WN3 違規重生的次數（最多兩次：照原文、拿掉那段）
         while wn3 is not None and isinstance(err, Wn3Leak) and rounds < 2:
-            retry = self._retry_timeout(key)
+            retry = self._retry_timeout(key, icao)
             if retry is None:
                 break
             rounds += 1
@@ -549,7 +565,7 @@ class Duel:
         if err and err.code in RETRY_CODES:  # 閘道沒回應（HD17）
             if time.monotonic() - t0 >= RETRY_FAST_FAIL_S:  # 閘道逾時：重試只會再卡一次（HD23）
                 tag = ":slow"
-            elif (retry := self._retry_timeout(key)) is not None:  # 快失敗：同一個請求重試一次
+            elif (retry := self._retry_timeout(key, icao)) is not None:  # 快失敗：重試一次
                 log.info("AI %s %s %s，重試一次", key, icao, err.code)
                 light, err, backup, used = self._send(key, mod, icao, text, retry, blend)
                 tag = ":retried"
@@ -560,7 +576,7 @@ class Duel:
                     break
                 if self.stop.wait(RETRY_429_WAIT_S[key]):  # 等一下；預算到了（stop）就不重試
                     break
-                if (retry := self._retry_timeout(key)) is None:
+                if (retry := self._retry_timeout(key, icao)) is None:
                     break
                 log.info("AI %s %s http_429，等 %s 秒後重試", key, icao, RETRY_429_WAIT_S[key])
                 sent = time.monotonic()
@@ -574,7 +590,7 @@ class Duel:
             and alt
             and not isinstance(err, Wn3Leak)  # WN3 違規由 `_one` 重生（HD43）
             and err.code not in ALT_SKIP
-            and (retry := self._retry_timeout(key)) is not None
+            and (retry := self._retry_timeout(key, icao)) is not None
         ):  # 換模型評一次（2026-11-20）
             log.info("AI %s %s %s，改用 %s 評一次", key, icao, err.code, alt)
             with self.lock:  # 主要模型那次的 token（有回應的照樣計費）照 WN3 重生的做法加進合計
@@ -598,23 +614,36 @@ class Duel:
         regions = self.regions[key]
         client, backup = regions.pick()
         light, err, used = self._call(key, mod, client, icao, text, timeout, backup, blend, model)
+        if err and err.code in UNBILLED_CODES:
+            self._refund(key, icao)
         if not model:  # 換模型那次的成敗不算主要模型的區域（HD23 的連續次數）
             regions.note(backup, light.get("error"))
         if model:
             light = {**light, "model": model}
         return light, err, backup, used
 
-    def _count(self, key: str) -> bool:
-        """要送一次請求：沒到每日上限就記一次、回 `True`。HD52：上限是 `DAILY_CAP − reserve`，
-        而且要替還沒開始評的排到名額的機場（`pending`）留著。"""
+    def _count(self, key: str, icao: str) -> bool:
+        """`icao` 要送一次請求：沒到每日上限就記一次、回 `True`。HD52：上限是
+        `DAILY_CAP − reserve`，而且要替別的機場手上的名額（`held`）留著；自己手上有名額的（還沒
+        開始評、或剛被 429 擋掉）一定送得出去。"""
         with self.lock:
-            if DAILY_CAP > 0 and self.calls[key] + self.pending[key] >= self.cap:
+            others = len(self.held[key] - {icao})
+            if DAILY_CAP > 0 and self.calls[key] + others >= self.cap:
                 return False
+            self.held[key].discard(icao)
             self.calls[key] += 1
             self.made[key] += 1
             return True
 
-    def _retry_timeout(self, key: str) -> float | None:
+    def _refund(self, key: str, icao: str) -> None:
+        """剛才那次沒有計費（`UNBILLED_CODES`）：名額還給 `icao`，讓它重試（HD60）。算過 `result()`
+        以後（預算到了）才回來的不還：次數檔已經照「算一次」寫了。"""
+        with self.lock:
+            if self._result is None:
+                self.calls[key] -= 1
+                self.held[key].add(icao)
+
+    def _retry_timeout(self, key: str, icao: str) -> float | None:
         """重試這次的逾時；超時了、剩餘預算不到 `RETRY_MIN_LEFT_S`（該模型逾時＋10 秒）或到每日
         上限 → `None`（不重試）。"""
         if self.stop.is_set():
@@ -625,7 +654,7 @@ class Duel:
             if left < RETRY_MIN_LEFT_S[key]:
                 return None
             timeout = min(timeout, left)
-        return timeout if self._count(key) else None
+        return timeout if self._count(key, icao) else None
 
     def _call(
         self,
@@ -688,9 +717,10 @@ class Duel:
             return error(key, "network"), None, None
 
     def result(self, timed_out: bool = False) -> dict:
-        """`{"ai": 頂層, "airports": {icao: airports[].ai}, "source": sources.ai, "usage",
-        "costUsd", "errorMessages"}`（`source` 不含 `seconds`，由 `build.run_ai` 補；`usage`、
-        `costUsd`、`errorMessages` 只進 `timing/`，HD26、HD30）。"""
+        """`{"ai": 頂層, "airports": {icao: airports[].ai}, "source": sources.ai, "counted",
+        "usage", "costUsd", "errorMessages"}`（`source` 不含 `seconds`，由 `build.run_ai` 補；
+        `counted`（這一報算進每日上限的次數，HD60）、`usage`、`costUsd`、`errorMessages` 只進
+        `timing/`，HD26、HD30）。"""
         with self.lock:
             if self._result is not None:
                 return self._result
@@ -726,6 +756,7 @@ class Duel:
                 "ai": top_level(),
                 "airports": airports,
                 "source": source,
+                "counted": {k: self.calls[k] - self.before[k] for k in KEYS},
                 "usage": totals,
                 "costUsd": {k: usage.cost_usd(k, totals[k], day) for k in KEYS},
                 "errorMessages": {k: self.first_message.get(k) for k in KEYS},

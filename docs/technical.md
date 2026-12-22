@@ -704,8 +704,8 @@ H10（2026-10-18）之後：
   取消／延誤統計 `history/cancellations/<日期>.json`（之後回測「風險等級 vs 實際停飛」用；
   原始航班資料不存）、狀態對照表沒列的字串 `history/cancellations/unknown-statuses.json`、
   每次 build 的耗時紀錄 `history/timing/<YYYY-MM>.jsonl`，以及 AI 對決的戰績
-  `history/ai/<YYYY-MM-DD>.json` 與每日呼叫次數 `history/ai/calls-<YYYY-MM-DD>.json`（HD5；每日上限 HD47 起每個模型
-  160 次，次數照常記；下面
+  `history/ai/<YYYY-MM-DD>.json` 與每日用掉的名額 `history/ai/calls-<YYYY-MM-DD>.json`（HD5；每日上限 HD52 起每個模型
+  10 次、HD60 起不含被 429 擋掉的；下面
   「AI 對決」），估算陣風係數的樣本 `history/gustfactor/<YYYY-MM>.jsonl` 與這一報的係數
   `history/gustfactor/latest.json`（HD18，格式在下面），事件保存 `history/events/<id>/`（HD20，每報快照、
   每小時 METAR、颱風現報；HD21 起多各模式每一報的颱風路徑 `history/events/<id>/tracks/`；HD31 起多每小時逐班
@@ -743,7 +743,8 @@ H10（2026-10-18）之後：
 ```
 
 - `source`：`start`、`ecmwf`、`gfs`、`taf`、`hko`、`cwa`、`smg`、`nws`（HD3 起）、`jma`（HD9 起）、`flights`、`ai`（HD5 起，
-  AI 對決；`bytes` 是 0、`calls` 是這一報每個模型呼叫了幾次；HD26 起多 `usage`——兩家這一報的 token 合計，鍵同
+  AI 對決；`bytes` 是 0、`calls` 是這一報每個模型送出幾次；HD60 起多 `counted`——其中算進每日上限的（不含被 429
+  擋掉的），AI 步驟整個壞掉時是 `null`；HD26 起多 `usage`——兩家這一報的 token 合計，鍵同
   戰績的 `usage` 再加 `calls`（有回應的次數），都沒數字的鍵是 `null`——與估計費用 `costUsd`
   `{"claude": 美元, "gemini": 美元}`，算不出來是 `null`；HD30 起多 `errorMessages`
   `{"claude": 字串或 null, "gemini": 字串或 null}`——各模型這一報**第一則** HTTP、逾時、網路錯誤的**代碼**（HD56
@@ -2009,11 +2010,23 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
     `status: "error"`、`error: "daily_cap"`、不送**（網頁顯示資料不足），`sources.ai.errors` 記 `daily_cap`
     （網頁照 HD11 之前的顯示）。重試、WN3 重生、換模型也算次數，但只能用「剩的次數 − 還沒開始評的排到的機場數」，
     不會吃掉排在後面的機場的名額
+  - **被 429 擋掉的不算名額**（HD60，2026-12-22；`config.UNBILLED_CODES`、`run.Duel` 的 `held`）：12/6 上限改成 10 以後，
+    Gemini 每天早上那報 10 次裡 2–7 次一送出去就回 `http_429`（0.1–0.2 秒、沒有 token），每次都用掉一個名額，等 20 秒
+    重試時已經沒有名額，那幾個機場就沒有 Gemini 短評（12/6–12/22 平均只評到 5.6 個）。現在送出前照樣先記一次，回 429 就把
+    名額還給**那個機場**，它的重試（最多 2 次）與換 Argon（1 次）用這個名額，別的機場拿不走；都還是 429 就放掉名額、記
+    `http_429`。所以「可能計費的呼叫」每個模型每天還是最多 10 次，一個機場最多送 4 次。只有 429 這樣算：503／504、逾時、
+    連線錯誤看不出模型有沒有跑，照舊算一次；有回應的失敗（格式、用字）有計費，也照舊算一次。這一報空出來的名額不補給
+    排不到的機場，留給同一天之後的報（晚上那報、手動 build；讀同一個次數檔、同一個算法）。預算到了還在路上的請求算一次
+  - **Gemini 維持 3 條並行、不拉開間隔**（HD60 看資料決定）：12/11–12/22 十二報的送出時間，前三個一起送的 36 次只有
+    1 次 429，之後和同時幾條無關，和前 60 秒成功送出幾個有關（3 個以內 12/62、4 個以上 36/54）。照這個比例模擬，240 秒
+    預算內 10 個機場評得到幾個：以前 6.0（實際 5.6）、名額改了以後 3 條 9.5、2 條 8.7、3 條加間隔 10／12／15 秒
+    9.0／8.8／7.7——放慢會讓排在後面的機場來不及送
   - **颱風日兩報共用**：颱風而且有高時一天評 2 報（01:05Z、13:05Z，同一個 UTC 日），共用當天的 10 次。早上那報
     **有颱風**（`typhoons.json` 的 `storms` 有還沒結束的）時先留 3 次（`config.EVENING_RESERVE`，每個模型）給晚上
     那報，早上最多用 7 次；晚上那報還要「有高」才評，早上不知道，有颱風就先留。沒颱風的日子晚上不評、不留。
     晚上那報與手動 build 用剩下的全部（`ai_schedule.reserve`）
-  - UTC 隔天換一個次數檔、從 0 算起。`history/ai/calls-<日期>.json` 記每個模型今天呼叫幾次（成功失敗都算）；
+  - UTC 隔天換一個次數檔、從 0 算起。`history/ai/calls-<日期>.json` 記每個模型今天用掉幾次名額（成功失敗都算，HD60 起
+    不含被 429 擋掉的）；`timing/` 的 `calls` 是送出幾次、`counted` 是其中算進名額的；
   另有 Anthropic workspace 每月硬上限（原 30 美元，2026-10-21 為了撐過颱風調到 100）、GCP 30 美元預算警示（在平台上設）；格式不對、逾時、API 錯誤都記 `error`、**不重試**（兩個 SDK
   的自動重試都關掉；唯一例外是快回的 `http_503`／`http_504` 重試一次，見下一條）；單次請求逾時 Claude 60、Gemini 90 秒（HD23 是 45，2026-11-20 換 Neon 後 90）
   （`config.TIMEOUT_S`，HD23 前都是 60）；剩下的預算不到該模型逾時＋5 秒（`config.SEND_MIN_LEFT_S`：65／50 秒）就不再
@@ -2030,7 +2043,7 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   **Gemini 的 `http_429` 等 20 秒再重試，最多 2 次**（2026-11-20 Shawn 決定；`config.RETRY_429_WAIT_S`、
   `RETRY_429_TIMES`，只有 Gemini）：11/20 手動 build Neon 3 條並行 10 筆有 5 筆一回來就是 429（逾時拉長後
   沒有逾時了）；先試等 5 秒重試一次，第二次 build 8 筆 429 只救回 2 筆（4/10），改成 20 秒、2 次。條件同上
-  （每次都是快失敗、剩餘預算夠、沒到每日上限），等的時間算在 `seconds` 裡，預算到了就不等。Claude 的 429
+  （每次都是快失敗、剩餘預算夠；HD60 起 429 還回來的名額一定夠重試），等的時間算在 `seconds` 裡，預算到了就不等。Claude 的 429
   照舊不重試。
   **重試完還是失敗就改用 Gemini 4 Argon 評一次**（同一天 Shawn 決定；`config.ALT_MODEL`）：WN3 違規與
   `no_api_key`／`http_401`／`http_403`／`daily_cap`（`ALT_SKIP`）以外的任何錯都換；條件同重試、也算一次呼叫。

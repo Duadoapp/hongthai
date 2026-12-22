@@ -172,13 +172,14 @@ def carry_over(latest: dict, prev: dict | None) -> dict[str, dict]:
 
 def skipped_result(latest: dict, prev: dict | None, sched: dict) -> dict:
     """不評的那報，形狀同 `run.Duel.result()`：每個機場沿用上一份（`carry_over`）、`sources.ai` 是
-    `{"ok": true, "calls": 全 0, "skipped": 原因}`（`off_schedule`／`disabled`）、`usage` 與
-    `costUsd` 是 0。不呼叫任何模型、不寫戰績與每日次數檔。"""
+    `{"ok": true, "calls": 全 0, "skipped": 原因}`（`off_schedule`／`disabled`）、`counted`、`usage`
+    與 `costUsd` 是 0。不呼叫任何模型、不寫戰績與每日次數檔。"""
     totals = {k: usage.total(k, []) for k in KEYS}
     return {
         "ai": {**top_level(), "schedule": sched},
         "airports": carry_over(latest, prev),
         "source": {"ok": True, "calls": dict.fromkeys(KEYS, 0), "skipped": sched["reason"]},
+        "counted": dict.fromkeys(KEYS, 0),
         "usage": totals,
         "costUsd": dict.fromkeys(KEYS, 0.0),
         "errorMessages": dict.fromkeys(KEYS),

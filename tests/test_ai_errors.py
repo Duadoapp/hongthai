@@ -287,6 +287,7 @@ def test_run_ai_timing_error_messages(tmp_path, monkeypatch):
     line = json.loads(timing.path.read_text("utf-8").splitlines()[-1])
     assert line["source"] == "ai"
     assert line["errorMessages"] == {"claude": "http_400", "gemini": None}
+    assert line["calls"] == line["counted"] == {"claude": 2, "gemini": 2}  # HD60
     assert CREDIT not in timing.path.read_text("utf-8")
     src = latest["sources"]["ai"]
     assert src["errors"] == {"claude": "http_400"} and "errorMessages" not in src
