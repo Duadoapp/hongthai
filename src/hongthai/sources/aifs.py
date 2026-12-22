@@ -5,7 +5,7 @@
   `resol="0p25"`（預設）。網址
   `<入口>/<YYYYMMDD>/<HH>z/aifs-single/0p25/oper/<YYYYMMDDHH>0000-<步長>h-oper-fc.grib2`，
   旁邊有 `.index`；AWS 鏡像 `ecmwf-forecasts` 有同一個路徑，所以鏡像順序和 HRES 一樣（找最新一報
-  `ecmwf` → `aws`，下載 `aws` → `ecmwf` → `google`），重試、`Cancelled`、預算全部沿用 `ecmwf.py` 的
+  `ecmwf` → `aws`，下載 `aws` → `google` → `ecmwf`），重試、`Cancelled`、預算全部沿用 `ecmwf.py` 的
   `_latest`／`_download`
 - 一天 4 報（00／06／12／18Z），每報都到 360 小時、**每 6 小時一個步長**；18Z 那報全部步長在起報後
   約 5.5 小時（23:31–23:34Z）出齊，同一報的 HRES 到 00:27Z

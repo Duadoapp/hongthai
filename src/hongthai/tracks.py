@@ -9,7 +9,7 @@
   `step` 是整段——00／12Z 是 `360`、06／18Z 是 `144`（`TF_STEP`；檔名
   `<YYYYMMDDHH>0000-360h-oper-tf.bufr` 這種，四個時次都有 oper 與 enfo）。00Z 那報 oper 42,726 bytes
   （15 個 storm）、enfo 1,252,262 bytes（56 個 storm）。鏡像順序同 `sources/ecmwf.py`（`_download`：
-  `aws` → `ecmwf` → `google`）。一個 BUFR 訊息一個 storm：`stormIdentifier`（29W 在 ECMWF 叫 `36W`，
+  `aws` → `google` → `ecmwf`）。一個 BUFR 訊息一個 storm：`stormIdentifier`（29W 在 ECMWF 叫 `36W`，
   所以比對主要靠名稱）、`longStormName`（`CHAMPI`，前面補空白）；系集是 51 個 subset（壓縮），
   `ensembleMemberNumber` 1–51、51 是控制報（`ensembleForecastType` 0）；HRES 一個 subset、成員
   編號也是 51，存成 `member: 0`。每個時間點：起報那一刻用分析位置 `#2#latitude`／
