@@ -412,7 +412,10 @@ def test_latest_ai_only_adds_sentences(tmp_path):
         old = {"status": "skipped", "level": "low", "comment": config.NO_RISK}
         assert quiet[k] == {**old, "model": config.MODELS[k], "sentences": None}
     # 頂層 `ai`、`sources.ai` 不變
-    assert res["ai"] == {"disclaimer": config.DISCLAIMER, "models": config.MODELS}
+    assert res["ai"] == {
+        "disclaimer": config.DISCLAIMER,
+        "models": {k: config.MODELS[k] for k in config.KEYS},
+    }
     assert set(res["source"]) == {"ok", "calls", "errors"}
 
 

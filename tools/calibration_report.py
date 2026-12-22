@@ -87,6 +87,8 @@ POSITIVE_NAMES = {"risky": "說中以上", "high": "說高"}
 CAUSES = ("wind", "rain", "snow", "fog")
 CAUSE_NAMES = {"wind": "風", "rain": "雨", "snow": "雪", "fog": "霧"}
 AI_KEYS = r29.AI_KEYS
+# 後來才加的（HD63，OpenAI）：只算紀錄裡有它的窗，從啟用那天起；兩家原本的數字一個都不動
+LATER_AI = {"openai": "OpenAI"}
 AI_NAMES = r29.AI_NAMES
 DEFAULT_MIN_FLIGHTS = 10
 FEW_FLIGHTS = r29.FEW_FLIGHTS  # 4：對照用
@@ -261,7 +263,7 @@ class Forecast:
 
 @dataclass
 class AiWindow:
-    """每報每機場：AI 兩燈（狀態, 等級）與規則燈（20 格最高）、這報 0–120 小時的格。"""
+    """每報每機場：各顆 AI 燈（狀態, 等級）與規則燈（20 格最高）、這報 0–120 小時的格。"""
 
     airport: str
     run: datetime
@@ -373,7 +375,7 @@ def load_archive(history: Path, start: datetime, end: datetime) -> Archive:
                 AiWindow(
                     icao,
                     run,
-                    {k: _light(ai.get(k)) for k in AI_KEYS},
+                    {k: _light(ai.get(k)) for k in (*AI_KEYS, *(k for k in LATER_AI if k in ai))},
                     max_level(levels),
                     tuple(starts),
                 )
@@ -568,7 +570,7 @@ def ai_stats(windows: list[AiWindow], truth: TruthSet, min_flights: int) -> AiRe
         res.windows += 1
         hits = {e.key: any(t.hit(e) for t in ts) for e in EVENTS}
         said: dict[str, str] = {"rule": w.rule}
-        for k in AI_KEYS:
+        for k in (*AI_KEYS, *(k for k in LATER_AI if k in w.lights)):
             status, lv = w.lights.get(k, (None, None))
             if status == "ok" and lv:
                 said[k] = lv
@@ -582,15 +584,19 @@ def ai_stats(windows: list[AiWindow], truth: TruthSet, min_flights: int) -> AiRe
                 if ":" not in who:
                     for p, pos in POSITIVE.items():
                         conf[who][e.key][p].add(lv in pos, hits[e.key])
-        # 兩個 AI 都有評（ok）的窗：規則燈與兩個 AI 在同一批窗上比
-        if all(said.get(k) for k in AI_KEYS):
-            for who in ("rule", *AI_KEYS):
+        # 兩個 AI 都有評（ok）的窗：規則燈與兩個 AI 在同一批窗上比；後來加的那家也有評的窗另外一組
+        # （HD63，`<誰>(<那家>-ok)`），不併進兩家原本那組
+        groups = [("ai-ok", AI_KEYS), *((f"{k}-ok", (*AI_KEYS, k)) for k in LATER_AI)]
+        for tag, keys in groups:
+            if not all(said.get(k) for k in keys):
+                continue
+            for who in ("rule", *keys):
                 lv = said[who]
                 for e in EVENTS:
                     if who == "rule":
-                        rows[f"rule(ai-ok):{lv}"][e.key].add(hits[e.key])
+                        rows[f"rule({tag}):{lv}"][e.key].add(hits[e.key])
                     for p, pos in POSITIVE.items():
-                        conf[f"{who}(ai-ok)"][e.key][p].add(lv in pos, hits[e.key])
+                        conf[f"{who}({tag})"][e.key][p].add(lv in pos, hits[e.key])
     res.rows = dict(rows)
     res.confusion = {k: dict(v) for k, v in conf.items()}
     return res
@@ -1079,11 +1085,14 @@ def layer_lines(res: Result) -> list[str]:
         ("claude:skipped", "Claude（skipped）"),
         ("gemini:skipped", "Gemini（skipped）"),
     ]
+    for k, name in LATER_AI.items():  # 有它的窗才列（HD63）
+        if any(r.startswith(f"{k}:") for r in ai.rows):
+            whos += [(k, f"{name}（有評）"), (f"{k}:skipped", f"{name}（skipped）")]
     order = [(f"{w}:{lv}", f"{name}・{LEVEL_NAMES[lv]}") for w, name in whos for lv in LEVELS]
     lines += md_table(_compact_headers("燈・等級", "窗數"), _compact_rows(ai.rows, order))
     lines += [
         "",
-        "說高的「有事件比例」（命中 ÷ 說高）與抓到率；後三列只用兩個 AI 都有評的窗：",
+        "說高的「有事件比例」（命中 ÷ 說高）與抓到率；「同一批窗」只用兩個 AI 都有評的窗：",
         "",
     ]
     rows = []
@@ -1092,6 +1101,11 @@ def layer_lines(res: Result) -> list[str]:
         ("claude(ai-ok)", "Claude（同一批窗）"),
         ("gemini(ai-ok)", "Gemini（同一批窗）"),
     ]
+    for k, name in LATER_AI.items():
+        if f"{k}({k}-ok)" in ai.confusion:
+            note = f"{name} 啟用後三個 AI 都有評的窗"
+            names = {"rule": "規則燈", "claude": "Claude", "gemini": "Gemini", k: name}
+            same += [(f"{w}({k}-ok)", f"{n}（{note}）") for w, n in names.items()]
     for w, name in [whos[0], *same]:
         c = ai.confusion.get(w)
         if not c:

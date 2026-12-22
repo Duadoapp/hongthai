@@ -1,26 +1,73 @@
 """AI 對決的設定集中在這裡：換模型、改上限只改這個檔。
 
 金鑰只從環境變數讀（`ENV`），程式與測試裡不能出現任何金鑰。
+
+固定兩家（`KEYS`）加一家可以開關的 OpenAI（`OPTIONAL_KEYS`，HD63，預設關）：這一報要用哪幾家一律問
+`active_keys()`，不要直接用 `KEYS`。
 """
 
 from __future__ import annotations
 
+import logging
+import os
+from collections.abc import Iterable, Mapping
+
 from ..config import MODELS as WEATHER_MODELS
 
-MODELS = {"claude": "claude-opus-5-5", "gemini": "gemini-4-neon"}
-KEYS = tuple(MODELS)  # `latest.json` 的鍵名（模型換版不用改鍵名）
+log = logging.getLogger("hongthai")
+
+# OpenAI 的模型字串出自官方 Python SDK 3.74.1 的 `ChatModel`（2026-12-22 查），等級對應 Claude
+# Opus。要換便宜一級的 Sol 改成 `gpt-6.2-sol`（`PRICES` 一起改）
+MODELS = {
+    "claude": "claude-opus-5-5",
+    "gemini": "gemini-4-neon",
+    "openai": "gpt-6.3-astra",
+}
+KEYS = ("claude", "gemini")  # 固定有的兩家；`latest.json` 的鍵名（模型換版不用改鍵名）
+OPTIONAL_KEYS = ("openai",)  # 有開關的（HD63）：關著時輸出、戰績、次數檔都和沒有這一家時一樣
+ALL_KEYS = (*KEYS, *OPTIONAL_KEYS)
 
 # 每個模型要的環境變數；少任一個就 `no_api_key`、不呼叫
 ENV = {
     "claude": ("ANTHROPIC_API_KEY",),
     "gemini": ("GOOGLE_SERVICE_ACCOUNT_JSON", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION"),
+    "openai": ("OPENAI_API_KEY",),
 }
+# 有開關的那幾家的開關（repo 的 Variables，不是 secret）：設成 `1` 才開，沒設或其他值都是關
+SWITCH_ENV = {"openai": "AI_OPENAI"}
+
+
+def active_keys(env: Mapping[str, str] | None = None) -> tuple[str, ...]:
+    """這一報要用的模型鍵：固定兩家，加上開關打開**而且**金鑰有值的（HD63）。開關開了卻沒有金鑰時
+    當作關著、印一行警告（只印環境變數的名稱），不讓網頁多一顆永遠「資料不足」的燈。"""
+    env = os.environ if env is None else env
+    out = list(KEYS)
+    for k in OPTIONAL_KEYS:
+        if (env.get(SWITCH_ENV[k]) or "").strip() != "1":
+            continue
+        missing = [v for v in ENV[k] if not (env.get(v) or "").strip()]
+        if missing:
+            log.warning("%s=1 但沒有 %s，這一報不用 %s", SWITCH_ENV[k], "、".join(missing), k)
+            continue
+        out.append(k)
+    return tuple(out)
+
+
+def ordered(keys: Iterable[str]) -> tuple[str, ...]:
+    """照固定的順序（Claude、Gemini、OpenAI）排，不認得的鍵拿掉。"""
+    have = set(keys)
+    return tuple(k for k in ALL_KEYS if k in have)
+
 
 # 兩個模型的思考 token 都算在輸出上限裡（HD6）：四語短評本身約 600–900 token，其他留給思考
 MAX_TOKENS = 3000
 # Gemini 4 Neon（2026-11-19 起）思考 LOW 也常用掉 2,300–2,700 token，3000 會把四語
 # 短評截斷（11/19 手動 build 11 次有 2 次）；Gemini 另給 6000（Claude 照舊 3000）
 GEMINI_MAX_TOKENS = 6000
+# OpenAI（HD63）：`max_completion_tokens` 含推理。還沒實跑，先照 Gemini 給 6000、推理強度 low
+# （和另外兩家同一級）；第一次打開後看戰績的 `detail`（`length` 就是被截斷）再調
+OPENAI_MAX_TOKENS = 6000
+OPENAI_EFFORT = "low"
 TEMPERATURE = 0.3  # 只有 Gemini 用：Claude Opus 5.5 不接受 temperature（送了回 400）
 CLAUDE_EFFORT = "low"  # Opus 5.5 的思考關不掉、算在 max_tokens 裡；用 low 留空間給四語短評
 # Gemini 4 只接受 `thinking_level`（送 `thinking_budget` 回 400），不支援 MINIMAL；LOW 是最低
@@ -28,14 +75,17 @@ GEMINI_THINKING_LEVEL = "LOW"
 # 單次請求逾時，每個模型各自（HD23）：Argon 成功的請求實測 7–30 秒，45 秒夠；
 # Gemini 4 Neon（2026-11-19 起）成功的請求 26–43 秒、45 秒時 4／11 次被切成 504 DEADLINE_EXCEEDED，
 # 2026-11-20 產品負責人決定拉長到 90 秒試看看（AI 步驟整體預算照舊）
-TIMEOUT_S = {"claude": 60, "gemini": 90}
+# OpenAI 還沒實跑，先照 Gemini 的 90 秒
+TIMEOUT_S = {"claude": 60, "gemini": 90, "openai": 90}
 # 只重試一次的錯誤（HD17）：閘道沒回應，不是模型回了壞東西、也不計費；同一個請求、不改內容。
 # 400、`bad_format`、`bad_wording`、`refusal`、`timeout` 都不重試；429 另外看 `RETRY_429_WAIT_S`
 RETRY_CODES = ("http_503", "http_504")
 # 429（額度用完、RESOURCE_EXHAUSTED）等幾秒再重試一次，只有列在這裡的模型（2026-11-20 產品負責人
 # 決定）：Gemini 4 Neon 3 條並行時 10 筆有 5 筆一回來就是 429；降回 2 條並行 20 個機場約 300 秒、
 # 超過 240 秒預算，所以維持 3 條、改成等一下再送一次。快失敗、剩餘預算與每日上限的條件同 503／504
-RETRY_429_WAIT_S: dict[str, float] = {"gemini": 20.0}
+# OpenAI 同一套（HD63）；額度用完的 429（`QUOTA_TAG`）重試也沒用，不重試
+RETRY_429_WAIT_S: dict[str, float] = {"gemini": 20.0, "openai": 20.0}
+QUOTA_TAG = "quota"
 # 2026-11-20 第二次手動 build：等 5 秒重試一次，8 筆 429 只救回 2 筆（4/10）。產品負責人決定改成
 # 等 20 秒、最多重試 2 次；重試完還是失敗就改用 `ALT_MODEL` 評一次
 RETRY_429_TIMES = 2
@@ -90,6 +140,11 @@ PRICES: dict[str, list[tuple[str | None, dict[str, float | None]]]] = {
         ("2026-11-18", {"input": 2.0, "output": 10.0, "cacheRead": 0.10}),
         (None, {"input": 3.0, "output": 15.0, "cacheRead": 0.15}),
     ],
+    # OpenAI（HD63）：**待查**。官方價目頁（2026-12-22 讀不到內文，所以先不填）：
+    # https://developers.openai.com/api/docs/pricing
+    # 沒填時 `costUsd` 是 null，其他照跑。`prompt_tokens` 含快取命中與寫入的部分、
+    # `completion_tokens` 含推理
+    "openai": [(None, {"input": None, "output": None, "cacheWrite": None, "cacheRead": None})],
 }
 
 # ---- 哪幾報要評（HD50，Shawn 2026-11-11 00:51 定案；`ai/schedule.py`）----
@@ -123,11 +178,12 @@ EVENING_RESERVE = 3
 # HD60 看了 12/11–12/22 十二報的送出時間：429 和同時幾條無關，和「前 60 秒成功送出幾個」有關（3 個
 # 以內 12/62、4 個以上 36/54），前三個一起送的幾乎不會撞；降成 2 條或拉開間隔都會讓排在後面的
 # 機場超過預算、照模擬反而少評到，所以不改
-PARALLEL = {"claude": 4, "gemini": 3}
+PARALLEL = {"claude": 4, "gemini": 3, "openai": 3}
 # 每報第一個機場先單獨評完再開線（HD26，把系統提示寫進快取；HD47 起共用前綴每一種各先評一個）。
 # 只開 Claude：Gemini 4 隱含快取最小 4,096 token，SYSTEM＋規則燈說明（HD47 的共用前綴）約 3,800
 # 還是不到，先評一個沒有好處、504 時還拖慢備援
-WARMUP = {"claude": True, "gemini": False}
+# OpenAI 開：快取斷點自己放（`openai_api.py`），先評一個把共用前綴寫進快取
+WARMUP = {"claude": True, "gemini": False, "openai": True}
 
 LEVELS = ("low", "medium", "high")
 LANGS = ("zh-TW", "zh-HK", "zh-CN", "en")
@@ -219,6 +275,9 @@ BLEND_SOURCE = "multi"
 # HD43：數值不公開的模式（WeatherNext 3）給 AI 時那段的代號；`vote` 模式才有
 HIDDEN_MODELS = tuple(m.id for m in WEATHER_MODELS if m.values_hidden)
 BLEND_SOURCES = (BLEND_SOURCE,) if HIDDEN_MODELS else ()
+# 哪幾家拿得到多模式綜合那段（HD63）：10/28 的定案只寫 Claude、Gemini，OpenAI 先不給
+# （待 Shawn 決定）
+BLEND_KEYS = ("claude", "gemini")
 SOURCES = (*OFFICIAL_SOURCES, *MODEL_SOURCES, *BLEND_SOURCES, *DERIVED_SOURCES)
 _SOURCE_NAMES = {
     "taf": {

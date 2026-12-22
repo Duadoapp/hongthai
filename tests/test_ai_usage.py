@@ -180,7 +180,7 @@ def timed_model(delay: float, fail_first: bool = False):
 
 
 def test_warmup_only_claude_hd26():
-    assert config.WARMUP == {"claude": True, "gemini": False}
+    assert config.WARMUP == {"claude": True, "gemini": False, "openai": True}
     assert set(config.WARMUP) == set(config.MODELS)
 
 
@@ -416,3 +416,18 @@ def test_ai_cost_unknown_price_null(tmp_path, prices):
     res = ai_cost.summarize(ai_cost.load(tmp_path, "2026-10-21", None))
     assert res["total"]["gemini"]["costUsd"] is None  # 假單價表 11/1 起 cacheRead 是 None
     assert res["total"]["claude"]["calls"] == 0 and res["total"]["claude"]["hitRate"] is None
+
+
+def test_ai_cost_openai_only_when_used_hd63(tmp_path):
+    """OpenAI 啟用以前的期間沒有它那一行；啟用後才有，另外兩家的數字不變。"""
+    u = {"input": 1000, "output": 800, "cacheRead": 0, "cacheWrite": 0}
+    row = _row("2026-12-24T01:15:00Z", "RCTP", u)
+    before = ai_cost.summarize([("2026-12-24", row)])
+    assert "openai" not in json.dumps(before) and "openai" not in ai_cost.render(before)
+    light = {"status": "ok", "level": "low", "usage": u}
+    after = ai_cost.summarize(
+        [("2026-12-24", row), ("2026-12-25", {**row, "claude": {}, "openai": light})]
+    )
+    assert after["total"]["openai"]["calls"] == 1 and "openai" in ai_cost.render(after)
+    assert after["total"]["openai"]["costUsd"] is None  # 單價待查
+    assert after["total"]["claude"] == before["total"]["claude"]

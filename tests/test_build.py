@@ -1399,15 +1399,22 @@ def _timing_lines(workspace):
 def test_budget_timeout_recorded_and_next_sources_run(workspace, monkeypatch, airports):
     _, gf, *_ = sample_inputs(airports)
 
+    # 其他步驟本身在 CI 上就要約 1.5 秒（73 個機場的 3 小時格），所以拿 30 秒的等待和 10 秒的
+    # 上限比：真的去等就一定超過，機器忙不會誤判
+    release = threading.Event()
+
     def slow(*a, **k):
-        time.sleep(2)
+        release.wait(30)
         raise AssertionError("不該等到這裡")
 
     _fail_all_but(monkeypatch, ecmwf=slow, gfs=lambda *a, **k: gf)
     monkeypatch.setitem(build.BUDGET_S, "ecmwf", 0.2)
     t0 = time.monotonic()
-    assert build.main([]) == 0
-    assert time.monotonic() - t0 < 1.5  # 沒有等 slow 跑完
+    try:
+        assert build.main([]) == 0
+        assert time.monotonic() - t0 < 10  # 沒有等 slow 跑完
+    finally:
+        release.set()
     out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
     assert out["sources"]["ecmwf"] == {"ok": False, "error": "timeout", "seconds": 0.2}
     assert out["sources"]["gfs"]["ok"] is True

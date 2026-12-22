@@ -76,6 +76,11 @@
   數加進 `usage` 合計。
   `sources.ai` 多 `wn3Retries`（各模型因 WN3 重生幾次）、`wn3Dropped`（其中拿掉那段的次數），
   只記次數、**不記違規的內容**；這一報沒有機場有那段時沒有這兩個鍵。提示詞（含 WN3 等級）不存檔
+- 第三家 OpenAI（HD63，預設關）：這一報用哪幾家是 `config.active_keys()`（`Duel.keys`）。關著時上面
+  每一項的輸出都和只有兩家時一樣（沒有 `openai` 鍵）；開著時每個機場的 `ai`、頂層 `models`、
+  `sources.ai`、戰績、次數檔、`timing/` 多 `openai` 那一份，名額、重試、並行各算各的，不動另外兩家。
+  沒有 `openai` 鍵＝那天還沒啟用，和 `error` 不同。同一天中途關掉時，次數檔留著它今天用掉的次數
+  （再打開不會從 0 算）。多模式綜合那段只給 `BLEND_KEYS`；額度用完的 429（`QUOTA_TAG`）不重試
 """
 
 from __future__ import annotations
@@ -85,27 +90,30 @@ import logging
 import threading
 import time
 from collections import Counter
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 
-from . import claude, gemini, prompt, select, usage
+from . import claude, gemini, openai_api, prompt, select, usage
 from .config import (
     ALT_MODEL,
     ALT_SKIP,
+    BLEND_KEYS,
     CONTENT_ERRORS,
     DAILY_CAP,
     DISCLAIMER,
     FALLBACK_AFTER,
     FALLBACK_CODES,
     FALLBACK_GIVE_UP,
-    KEYS,
     MAX_AIRPORTS,
     MODELS,
     NO_RISK,
+    OPTIONAL_KEYS,
     PARALLEL,
+    QUOTA_TAG,
     RETRY_429_TIMES,
     RETRY_429_WAIT_S,
     RETRY_CODES,
@@ -115,12 +123,18 @@ from .config import (
     TIMEOUT_S,
     UNBILLED_CODES,
     WARMUP,
+    active_keys,
+    ordered,
 )
 from .parse import AiError, Wn3Leak, check_wn3
 
 log = logging.getLogger("hongthai")
 
-EVALUATORS: dict[str, ModuleType] = {"claude": claude, "gemini": gemini}
+EVALUATORS: dict[str, ModuleType] = {
+    "claude": claude,
+    "gemini": gemini,
+    "openai": openai_api,
+}
 
 
 @dataclass(frozen=True)
@@ -131,9 +145,9 @@ class Wn3Input:
     plain: str
 
 
-def top_level() -> dict:
-    """`latest.json` 頂層的 `ai`。"""
-    return {"disclaimer": dict(DISCLAIMER), "models": dict(MODELS)}
+def top_level(keys: Iterable[str]) -> dict:
+    """`latest.json` 頂層的 `ai`；`keys` 是這一報有的模型（`config.active_keys`）。"""
+    return {"disclaimer": dict(DISCLAIMER), "models": {k: MODELS[k] for k in keys}}
 
 
 def skipped(key: str) -> dict:
@@ -169,10 +183,10 @@ def ok(key: str, result: dict) -> dict:
 
 
 def airport_ai(lights: dict[str, dict], run: str) -> dict:
-    """`airports[].ai`：兩顆都 `error` 時 `evaluatedAt` 是 `null`，其他（含 `skipped`）是
+    """`airports[].ai`：每顆都 `error` 時 `evaluatedAt` 是 `null`，其他（含 `skipped`）是
     這一報的時間。"""
-    all_error = all(lights[k]["status"] == "error" for k in KEYS)
-    return {"evaluatedAt": None if all_error else run, **{k: lights[k] for k in KEYS}}
+    all_error = all(light["status"] == "error" for light in lights.values())
+    return {"evaluatedAt": None if all_error else run, **lights}
 
 
 # ---- 每日上限 ----
@@ -182,7 +196,8 @@ def calls_path(history: Path, now: datetime) -> Path:
     return history / "ai" / f"calls-{now:%Y-%m-%d}.json"
 
 
-def load_calls(history: Path, now: datetime) -> dict[str, int]:
+def load_calls(history: Path, now: datetime, keys: Iterable[str]) -> dict[str, int]:
+    """今天每個模型用掉幾次；`keys` 以外的只留有開關的那幾家已經記過的（HD63：今天中途關掉）。"""
     path = calls_path(history, now)
     try:
         old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -190,7 +205,8 @@ def load_calls(history: Path, now: datetime) -> dict[str, int]:
         log.warning("%s 讀不了，當作今天還沒呼叫", path)
         old = {}
     old = old if isinstance(old, dict) else {}
-    return {k: v if isinstance(v := old.get(k), int) and v >= 0 else 0 for k in KEYS}
+    keep = ordered([*keys, *(k for k in OPTIONAL_KEYS if k in old)])
+    return {k: v if isinstance(v := old.get(k), int) and v >= 0 else 0 for k in keep}
 
 
 # ---- 對決戰績 ----
@@ -256,7 +272,7 @@ def record(
                 messages.get(k),
                 MODELS[k],
             )
-            for k in KEYS
+            for k in lights
         },
         "slots": [{"from": s.get("from"), "level": s.get("level")} for s in slots],
     }
@@ -392,7 +408,9 @@ class Duel:
         budget_s: float | None = None,
         evaluators: dict[str, ModuleType] | None = None,
         reserve: int = 0,
+        keys: tuple[str, ...] | None = None,
     ):
+        self.keys = active_keys() if keys is None else ordered(keys)  # 這一報用哪幾家（HD63）
         self.latest = latest
         self.now = now
         self.history = history
@@ -402,29 +420,31 @@ class Duel:
         self.overflow = {a.get("icao") for a, _ in qualified[MAX_AIRPORTS:]}
         self.evaluators = evaluators or EVALUATORS
         self.deadline = time.monotonic() + budget_s if budget_s else None
-        self.calls = load_calls(history, now)  # 今天到目前為止用掉的名額（含這一報、含還在路上的）
+        # 今天到目前為止用掉的名額（含這一報、含還在路上的）
+        self.calls = load_calls(history, now, self.keys)
         self.before = dict(self.calls)  # 這一報開始以前
         # HD52：這一報次數檔最多到多少（0＝不限）、每個模型排到名額的機場。HD60：`held` 是手上有
         # 名額還沒用掉的機場（還沒開始評的，與被 429 擋掉、名額還回來等著重試的）。不管怎麼並行，
         # `calls + len(held) <= cap`
         self.reserve = max(0, reserve)
         self.cap = max(0, DAILY_CAP - self.reserve) if DAILY_CAP > 0 else 0
-        self.seats = {k: self._seats(k) for k in KEYS}
-        self.held = {k: set(self.seats[k]) for k in KEYS}
-        self.made = dict.fromkeys(KEYS, 0)  # 這一報送出幾次（含被 429 擋掉的）
-        self.lights: dict[str, dict[str, dict]] = {k: {} for k in KEYS}
-        self.details: dict[str, dict[str, str]] = {k: {} for k in KEYS}  # 呼叫失敗的 trace
-        self.seconds: dict[str, dict[str, float]] = {k: {} for k in KEYS}  # 送出的呼叫花幾秒
-        self.usage: dict[str, dict[str, dict | None]] = {k: {} for k in KEYS}  # 送出的呼叫（HD26）
+        self.seats = {k: self._seats(k) for k in self.keys}
+        self.held = {k: set(self.seats[k]) for k in self.keys}
+        self.made = dict.fromkeys(self.keys, 0)  # 這一報送出幾次（含被 429 擋掉的）
+        self.lights: dict[str, dict[str, dict]] = {k: {} for k in self.keys}
+        self.details: dict[str, dict[str, str]] = {k: {} for k in self.keys}  # 呼叫失敗的 trace
+        self.seconds: dict[str, dict[str, float]] = {k: {} for k in self.keys}  # 送出的呼叫花幾秒
+        # 送出的呼叫（HD26）
+        self.usage: dict[str, dict[str, dict | None]] = {k: {} for k in self.keys}
         # 失敗的錯誤代碼（HD30 的 `message`；HD56 起只放代碼）
-        self.messages: dict[str, dict[str, str]] = {k: {} for k in KEYS}
+        self.messages: dict[str, dict[str, str]] = {k: {} for k in self.keys}
         self.first_message: dict[str, str] = {}  # 各模型這一報第一則錯誤的代碼（HD30、HD56）
         self.model_errors: dict[str, str] = {}  # 整個模型不能用（no_api_key）
         self.regions: dict[str, Regions] = {}  # 有呼叫的模型（HD23）
         self.wn3: dict[str, Wn3Input] = {}  # HD43：有多模式綜合那段的機場
-        self.wn3_retries = dict.fromkeys(KEYS, 0)
-        self.wn3_dropped = dict.fromkeys(KEYS, 0)
-        self.dropped_usage: dict[str, list[dict | None]] = {k: [] for k in KEYS}  # 重生前那次
+        self.wn3_retries = dict.fromkeys(self.keys, 0)
+        self.wn3_dropped = dict.fromkeys(self.keys, 0)
+        self.dropped_usage: dict[str, list[dict | None]] = {k: [] for k in self.keys}  # 重生前那次
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self._result: dict | None = None
@@ -441,8 +461,12 @@ class Duel:
         for a, _ in self.selected:  # HD43
             if prompt.has_blend(a):
                 self.wn3[a["icao"]] = Wn3Input(prompt.airport_text(a, self.run_at, wn3=False))
-        with ThreadPoolExecutor(len(KEYS), thread_name_prefix="ai") as ex:
-            for f in [ex.submit(self._run_model, k, texts) for k in KEYS]:
+        plain = {icao: self.wn3[icao].plain if icao in self.wn3 else t for icao, t in texts.items()}
+        with ThreadPoolExecutor(len(self.keys), thread_name_prefix="ai") as ex:
+            for f in [
+                ex.submit(self._run_model, k, texts if k in BLEND_KEYS else plain)
+                for k in self.keys
+            ]:
                 f.result()
         return self.result()
 
@@ -518,7 +542,7 @@ class Duel:
                 self.lights[key][icao] = error(key, "daily_cap")
             return
         t0 = time.monotonic()
-        wn3 = self.wn3.get(icao)
+        wn3 = self.wn3.get(icao) if key in BLEND_KEYS else None
         blend = wn3 is not None
         light, err, backup, used, tag = self._try(key, mod, icao, text, blend, timeout)
         rounds = 0  # HD43：WN3 違規重生的次數（最多兩次：照原文、拿掉那段）
@@ -572,6 +596,8 @@ class Duel:
         elif err and err.code == "http_429" and key in RETRY_429_WAIT_S:  # 2026-11-20
             sent = t0
             for _ in range(RETRY_429_TIMES):
+                if err.tag == QUOTA_TAG:  # 額度用完，重試也一樣（HD63）
+                    break
                 if time.monotonic() - sent >= RETRY_FAST_FAIL_S:  # 慢回的 429 不重試
                     break
                 if self.stop.wait(RETRY_429_WAIT_S[key]):  # 等一下；預算到了（stop）就不重試
@@ -732,16 +758,16 @@ class Duel:
             for a in self.latest["airports"]:
                 icao = a["icao"]
                 if icao in reasons:
-                    lights = {k: self.lights[k].get(icao) or error(k, missing) for k in KEYS}
+                    lights = {k: self.lights[k].get(icao) or error(k, missing) for k in self.keys}
                 elif icao in self.overflow:
-                    lights = {k: error(k, "run_cap") for k in KEYS}
+                    lights = {k: error(k, "run_cap") for k in self.keys}
                 else:
-                    lights = {k: skipped(k) for k in KEYS}
+                    lights = {k: skipped(k) for k in self.keys}
                 airports[icao] = airport_ai(lights, self.run_at)
-                details = {k: self.details[k].get(icao) for k in KEYS}
-                seconds = {k: self.seconds[k].get(icao) for k in KEYS}
-                used = {k: self.usage[k][icao] for k in KEYS if icao in self.usage[k]}
-                messages = {k: self.messages[k].get(icao) for k in KEYS}
+                details = {k: self.details[k].get(icao) for k in self.keys}
+                seconds = {k: self.seconds[k].get(icao) for k in self.keys}
+                used = {k: self.usage[k][icao] for k in self.keys if icao in self.usage[k]}
+                messages = {k: self.messages[k].get(icao) for k in self.keys}
                 rows.append(
                     record(
                         a, self.run_at, reasons.get(icao), lights, details, seconds, used, messages
@@ -749,17 +775,18 @@ class Duel:
                 )
             source = self._source(airports)
             totals = {
-                k: usage.total(k, [*self.usage[k].values(), *self.dropped_usage[k]]) for k in KEYS
+                k: usage.total(k, [*self.usage[k].values(), *self.dropped_usage[k]])
+                for k in self.keys
             }
             day = f"{self.now:%Y-%m-%d}"
             self._result = {
-                "ai": top_level(),
+                "ai": top_level(self.keys),
                 "airports": airports,
                 "source": source,
-                "counted": {k: self.calls[k] - self.before[k] for k in KEYS},
+                "counted": {k: self.calls[k] - self.before[k] for k in self.keys},
                 "usage": totals,
-                "costUsd": {k: usage.cost_usd(k, totals[k], day) for k in KEYS},
-                "errorMessages": {k: self.first_message.get(k) for k in KEYS},
+                "costUsd": {k: usage.cost_usd(k, totals[k], day) for k in self.keys},
+                "errorMessages": {k: self.first_message.get(k) for k in self.keys},
             }
             calls = dict(self.calls)
         self._write(calls, rows)
@@ -768,7 +795,7 @@ class Duel:
     def _source(self, airports: dict[str, dict]) -> dict:
         errors: dict[str, str] = dict(self.model_errors)
         any_ok = False
-        for k in KEYS:
+        for k in self.keys:
             codes = Counter(
                 ai[k]["error"]
                 for icao, ai in airports.items()
@@ -812,14 +839,15 @@ def evaluate_all(
 
 def fallback(latest: dict, code: str) -> dict:
     """整個 AI 步驟壞掉（程式錯）時的結果：每個機場兩顆都 `error`。"""
+    keys = active_keys()
     airports = {
-        a["icao"]: airport_ai({k: error(k, code) for k in KEYS}, latest["generatedAt"])
+        a["icao"]: airport_ai({k: error(k, code) for k in keys}, latest["generatedAt"])
         for a in latest["airports"]
     }
     return {
-        "ai": top_level(),
+        "ai": top_level(keys),
         "airports": airports,
-        "source": {"ok": False, "error": code, "calls": dict.fromkeys(KEYS, 0)},
+        "source": {"ok": False, "error": code, "calls": dict.fromkeys(keys, 0)},
     }
 
 

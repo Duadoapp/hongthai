@@ -23,7 +23,9 @@
   - 上一份那顆是 `skipped`（「沒看到明顯風險」）或等級比這一報的規則燈低（`confirmed` 當
     `high` 比），而這一報規則燈是中以上：那顆改 `error: "stale"`
   - 上一份那顆是 `error`：照樣沿用（含 `error` 代碼）
-  - 處理完兩顆都是 `error` 時 `evaluatedAt` 是 `null`（同 `run.airport_ai`）"""
+  - 處理完每顆都是 `error` 時 `evaluatedAt` 是 `null`（同 `run.airport_ai`）
+  - 有開關的 OpenAI（HD63）：開著、而且上一份那個機場已經有 `openai` 才沿用；上一份沒有（剛打開、
+    還沒評過）就不放這個鍵，等第一次評了才出現，不補一顆假的 `error`。關著時上一份有也不帶過來"""
 
 from __future__ import annotations
 
@@ -33,8 +35,8 @@ from datetime import UTC, datetime, timedelta
 
 from ..timeutil import iso, parse_time
 from . import select, usage
-from .config import CARRY_MAX_AGE_H, EVENING_RESERVE, KEYS, SCHEDULE
-from .run import error, top_level
+from .config import CARRY_MAX_AGE_H, EVENING_RESERVE, KEYS, SCHEDULE, active_keys, ordered
+from .run import airport_ai, error, top_level
 
 MODES = ("auto", "on", "off")
 MORNING, TYPHOON_HIGH, OFF_SCHEDULE, FORCED, DISABLED = (
@@ -139,22 +141,23 @@ def carry_light(key: str, old: object, rule: str | None) -> dict:
     return copy.deepcopy(old)
 
 
-def carry_airport(airport: dict, old: object, run_at: datetime) -> dict:
-    """一個機場的 `ai`：`old` 是上一份同機場的 `ai`（沒有是 None）。"""
+def carry_airport(
+    airport: dict, old: object, run_at: datetime, active: tuple[str, ...] = KEYS
+) -> dict:
+    """一個機場的 `ai`：`old` 是上一份同機場的 `ai`（沒有是 None）；`active` 是現在開著的模型。"""
+    keys = [k for k in active if k in KEYS or (isinstance(old, dict) and k in old)]
     evaluated = _time(old.get("evaluatedAt")) if isinstance(old, dict) else None
     if (
         not isinstance(old, dict)
         or evaluated is None
         or run_at - evaluated > timedelta(hours=CARRY_MAX_AGE_H)
     ):
-        return {"evaluatedAt": None, **{k: error(k, OFF_SCHEDULE) for k in KEYS}}
+        return {"evaluatedAt": None, **{k: error(k, OFF_SCHEDULE) for k in keys}}
     rule, _ = select.max_level(airport)
-    lights = {k: carry_light(k, old.get(k), rule) for k in KEYS}
-    all_error = all(lights[k]["status"] == "error" for k in KEYS)
-    return {"evaluatedAt": None if all_error else iso(evaluated), **lights}
+    return airport_ai({k: carry_light(k, old.get(k), rule) for k in keys}, iso(evaluated))
 
 
-def carry_over(latest: dict, prev: dict | None) -> dict[str, dict]:
+def carry_over(latest: dict, prev: dict | None, active: tuple[str, ...] = KEYS) -> dict[str, dict]:
     """每個機場的 `ai`（`{icao: airports[].ai}`），沿用上一份 `prev`。"""
     run_at = _time(latest.get("generatedAt"))
     old: dict[object, object] = {}
@@ -166,7 +169,7 @@ def carry_over(latest: dict, prev: dict | None) -> dict[str, dict]:
         if run_at is None:
             out[icao] = {"evaluatedAt": None, **{k: error(k, OFF_SCHEDULE) for k in KEYS}}
         else:
-            out[icao] = carry_airport(a, old.get(icao), run_at)
+            out[icao] = carry_airport(a, old.get(icao), run_at, active)
     return out
 
 
@@ -174,13 +177,14 @@ def skipped_result(latest: dict, prev: dict | None, sched: dict) -> dict:
     """不評的那報，形狀同 `run.Duel.result()`：每個機場沿用上一份（`carry_over`）、`sources.ai` 是
     `{"ok": true, "calls": 全 0, "skipped": 原因}`（`off_schedule`／`disabled`）、`counted`、`usage`
     與 `costUsd` 是 0。不呼叫任何模型、不寫戰績與每日次數檔。"""
-    totals = {k: usage.total(k, []) for k in KEYS}
+    airports = carry_over(latest, prev, active_keys())
+    keys = ordered([*KEYS, *(k for ai in airports.values() for k in ai)])  # 真的有帶到的（HD63）
     return {
-        "ai": {**top_level(), "schedule": sched},
-        "airports": carry_over(latest, prev),
-        "source": {"ok": True, "calls": dict.fromkeys(KEYS, 0), "skipped": sched["reason"]},
-        "counted": dict.fromkeys(KEYS, 0),
-        "usage": totals,
-        "costUsd": dict.fromkeys(KEYS, 0.0),
-        "errorMessages": dict.fromkeys(KEYS),
+        "ai": {**top_level(keys), "schedule": sched},
+        "airports": airports,
+        "source": {"ok": True, "calls": dict.fromkeys(keys, 0), "skipped": sched["reason"]},
+        "counted": dict.fromkeys(keys, 0),
+        "usage": {k: usage.total(k, []) for k in keys},
+        "costUsd": dict.fromkeys(keys, 0.0),
+        "errorMessages": dict.fromkeys(keys),
     }

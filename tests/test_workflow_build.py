@@ -46,6 +46,11 @@ def test_build_job_has_secrets_but_read_only_token():
     assert job["environment"] == "sources"
     text = yaml.safe_dump(job)
     assert "secrets.ANTHROPIC_API_KEY" in text
+    # HD63：OpenAI 的金鑰是 secret、開關是 Variable，只給「產生 latest.json」那一步
+    env = next(s for s in job["steps"] if s.get("id") == "build")["env"]
+    assert env["OPENAI_API_KEY"] == "${{ secrets.OPENAI_API_KEY }}"
+    assert env["AI_OPENAI"] == "${{ vars.AI_OPENAI }}"
+    assert text.count("OPENAI_API_KEY") == 2 and text.count("AI_OPENAI") == 2
     assert "git push" not in text and "push_data.sh" not in text
     assert "deploy-pages" not in text
 

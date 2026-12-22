@@ -499,6 +499,8 @@ AI 對決（HD5，下面「AI 對決」）的金鑰也只從環境變數讀：
 | `GOOGLE_CLOUD_PROJECT` | GCP 專案 ID |
 | `GOOGLE_CLOUD_LOCATION` | `global`（Gemini 4 Neon 只開 global、us、eu；2026-11-18（含）以前是 Argon） |
 | `GOOGLE_CLOUD_LOCATION_FALLBACK` | 選填（HD23）：Gemini 備援區域，沒設是 `us`、空字串＝關掉；`build.yml` 目前沒帶，用預設 |
+| `OPENAI_API_KEY` | 選填（HD63）：第三家 OpenAI 的金鑰；放 `sources` environment 的 secret，只有它不會打開 |
+| `AI_OPENAI` | 選填（HD63）：repo 的 Variable（不是 secret），`1` 才開 OpenAI；沒設或其他值是關 |
 
 少任一個時那個模型記 `error: "no_api_key"`、不呼叫，另一個照跑；本機沒設就是兩個都 `no_api_key`，
 其他照出。
@@ -961,6 +963,8 @@ HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 
   `claude`／`gemini` 換模型版本也不改。**每顆燈的 `model` 是實際評的模型**，2026-11-20 起 Gemini 換模型
   （`ALT_MODEL`）時是 `gemini-4-argon`、和頂層不同；網頁照燈上的 `model` 顯示名稱，沒有才用頂層
 - `airports[].ai`：`{ "evaluatedAt", "claude": <燈>, "gemini": <燈> }`，每個機場都有
+  - HD63 起**可能**多 `"openai": <燈>`（形狀一樣）：只有打開 OpenAI、而且評過第一次以後才有，頂層 `ai.models`、
+    `sources.ai.calls` 也跟著多一個鍵。沒有這個鍵＝沒啟用（網頁照舊兩家），和 `status: "error"` 不同
   - `evaluatedAt`：這一報的時間（＝`generatedAt`）；兩顆燈都是 `error` 時 `null`（`skipped` 也填時間）。
     HD50 起不評的那報沿用上一份，這裡是**原本評估的時間**（見下面 `ai.schedule`）
   - `<燈>`：`{ "status", "level", "comment", "model", "sentences" }`，`error` 時多 `"error"`（`sentences` 是 HD40 加的，見下一段）
@@ -1957,6 +1961,19 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   同機場同 `from` 的格 `level` 不同（「等級有變」，`unknown` 和 `low` 互換也算）。依「5 天內最高等級
   （已確認 > 高 > 中 > 低）、再依第一個達到那級的格早的」排序，**每報最多評 20 個**；其他機場兩顆 AI 燈
   直接寫「沒看到明顯風險」、不呼叫（`skipped`）；符合條件但排在 20 個之後的記 `error: "run_cap"`
+- **第三家 OpenAI**（HD63，Shawn 2026-12-18 決定加；**預設關**，`ai/openai_api.py`）：模型 `gpt-6.3-astra`（`config.MODELS`）。
+  - **打開**：`sources` environment 加 secret `OPENAI_API_KEY`、repo 的 Variables 加 `AI_OPENAI`＝`1`，兩個都有才開
+    （`config.active_keys`；只有開關沒有金鑰時當作關、日誌印一行）。下一次有評的那報起出現 `openai` 那顆；不評的那報不會
+    先冒出一顆「資料不足」。**關掉**：Variable 刪掉或改成別的值，下一報就沒有這一家
+  - **關著時所有輸出和只有兩家時一樣**。開著時名額（每天 10 次、颱風日留 3 次、429 不算）、重試、並行都各家獨立，
+    `history/ai/` 的戰績多 `openai`、另外兩家那幾欄不變；回測報告（`tools/calibration_report.py`）從它有紀錄那天起另外列，
+    「兩個 AI 都有評的窗」那幾組不受影響，三家同一批窗另成一組
+  - 送法照官方 Python SDK 3.74.1 的型別說明（2026-12-22 查；官方網站的內文當天讀不到）：Chat Completions、`store: false`、
+    嚴格 JSON 格式、`reasoning_effort: low`、`max_completion_tokens` 6000、不送 `temperature`；快取斷點同 Claude 放兩個。
+    逾時 90 秒、3 條並行、429 等 20 秒最多重試 2 次（額度用完的不重試）。**還沒實跑**，逾時與輸出上限第一次打開後看戰績調
+  - **單價待查**（`config.PRICES["openai"]` 是 `None`）：填之前 `costUsd.openai` 是 `null`，其他照跑
+  - 多模式綜合那段（WeatherNext 3 的等級）**先不給 OpenAI**（`config.BLEND_KEYS`）：2026-10-28 的定案只寫 Claude、Gemini。
+    投票結果與規則燈本來就含 WeatherNext 3 那一票，三家看到的一樣
 - **哪幾報評**（HD50，Shawn 2026-11-11 00:51 定案；`ai/schedule.py`，設定 `config.SCHEDULE`）：平常 Claude、Gemini
   **只評台灣早上那一報**（09:05，01:05Z 那個時段）；**有颱風而且有高**時多評晚上那一報（21:05，13:05Z 那個時段）。
   「有颱風」＝這一報的 `typhoons.json` 的 `storms` 有還沒結束的颱風（減弱或結束的在 `ended`、範圍外的在 `outOfRange`，
@@ -2454,7 +2471,7 @@ HD43 改成 WN3 投一票（上面 `vote`），**等級不再單獨公開**，R2
 
 | job | secrets | token 權限 | 做什麼 |
 | --- | --- | --- | --- |
-| `build` | 來源與 AI 的全部（`CWA_API_KEY`、`ANTHROPIC_API_KEY`、`GOOGLE_*`、`TDX_*`） | `contents: read` | 裝套件、取出 `data` 分支（只讀）、跑 `python -m hongthai.build`，把結果包成兩個 artifact |
+| `build` | 來源與 AI 的全部（`CWA_API_KEY`、`ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GOOGLE_*`、`TDX_*`） | `contents: read` | 裝套件、取出 `data` 分支（只讀）、跑 `python -m hongthai.build`，把結果包成兩個 artifact |
 | `publish`（`needs: build`） | 沒有 | `contents: write`、`pages: write`、`id-token: write`，`environment: github-pages` | 下載 artifact → 推 `data` 分支 → 發布 Pages。**不裝 Python 套件、不執行這個 repo 的 Python 程式** |
 
 兩個 job 之間只靠 artifact（都只留 **1 天**）：
