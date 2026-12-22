@@ -191,7 +191,8 @@ def render(rows: Sequence[Row], metars: dict, airports: Sequence[Airport]) -> st
         f"{len({r.run for r in rows})} 報、{len({r.icao for r in rows})} 個機場",
         "",
         "| 地區（改前→改後） | 中以上的格 | 5 天燈中以上（每報每機場） | "
-        "30 h 以外只因模式霧亮過的格，後來官方也達中 | 官方達中的格，30 h 以前亮過 | METAR < 1,000 公尺的格，亮過 |",
+        "30 h 以外只因模式霧亮過的格，後來官方也達中 | 官方達中的格，30 h 以前亮過 | "
+        "METAR < 1,000 公尺的格，亮過 |",
         "|---|---|---|---|---|---|",
     ]
     for name, rs in groups:
