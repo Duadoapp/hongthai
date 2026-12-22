@@ -1866,6 +1866,7 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
         *("run", "source", "ok", "error", "seconds", "bytes", "calls"),
         *("usage", "costUsd"),  # HD26
         "errorMessages",  # HD30
+        "counted",  # HD60
     }
     assert ai_line["bytes"] == 0 and ai_line["calls"] == {"claude": 0, "gemini": 0}
     # 兩個都沒金鑰：沒有回應，合計全是 null、calls 0、費用 null
