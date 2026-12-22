@@ -399,9 +399,11 @@ class Timing:
       `rain`／`rainError`（HD49：雨量有沒有讀到、讀不到的錯誤碼）
     - 分享預覽圖（HD1）：`{"run", "source": "og", "ok", "error", "seconds", "bytes": <圖的總大小>}`
     - AI 對決（HD5）：`{"run", "source": "ai", "ok", "error", "seconds", "bytes": 0,
-      "calls": {"claude": n, "gemini": n}, "usage": {...}, "costUsd": {"claude": x, "gemini": y},
+      "calls": {"claude": n, "gemini": n}, "counted": {"claude": n, "gemini": n}, "usage": {...},
+      "costUsd": {"claude": x, "gemini": y},
       "errorMessages": {"claude": 代碼或 null, "gemini": 代碼或 null}}`
-      （`calls` 是這一報的呼叫次數；HD26 的 `usage` 是各模型這一報的 token 合計，鍵同戰績的 `usage`
+      （`calls` 是這一報送出的次數；HD60 的 `counted` 是其中算進每日上限的（不含被 429 擋掉、不計費
+      的）；HD26 的 `usage` 是各模型這一報的 token 合計，鍵同戰績的 `usage`
       再加 `calls`（有回應的次數），`costUsd` 是估計費用（美元），見 `ai/usage.py`；HD30 的
       `errorMessages` 是各模型這一報第一則 HTTP／逾時／網路錯誤的**代碼**（例如 `http_400`，
       HD56 起不放供應商回的訊息；沒有這類錯誤是 null），見 `ai/run.py`）
@@ -434,6 +436,7 @@ class Timing:
         if name == "ai":
             fields["bytes"] = 0
             fields["calls"] = st.get("calls")
+            fields["counted"] = st.get("counted")  # HD60
             fields["usage"] = st.get("usage")  # HD26
             fields["costUsd"] = st.get("costUsd")
             fields["errorMessages"] = st.get("errorMessages")  # HD30
@@ -1814,9 +1817,9 @@ def run_ai(
     source = {"ok": src["ok"], "seconds": seconds, **{k: v for k, v in src.items() if k != "ok"}}
     ai.apply(latest, result, source)
     log.info("AI 對決（%s）：%s", sched and sched["reason"], source)
-    if timing is not None:  # token 合計、估計費用、錯誤訊息只進 timing/，`latest.json` 不加
-        extra = {k: result.get(k) for k in ("usage", "costUsd", "errorMessages")}  # HD26、HD30
-        timing.source("ai", {**source, **extra}, budget.Context())
+    if timing is not None:  # 算進名額的次數、token 合計、估計費用、錯誤訊息只進 timing/
+        keys = ("counted", "usage", "costUsd", "errorMessages")  # HD60、HD26、HD30
+        timing.source("ai", {**source, **{k: result.get(k) for k in keys}}, budget.Context())
 
 
 def publish(
