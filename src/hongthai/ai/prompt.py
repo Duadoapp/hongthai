@@ -50,7 +50,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from ..assess import ENS_ID, MODEL_CAUSE_ORDER, ONLY_HIGH, ai_hidden, model_vote, non_voting, tally
-from ..config import GUST_FACTOR_RANGE, Thresholds
+from ..config import GUST_FACTOR_RANGE, MODEL_FOG_NEEDS_OFFICIAL_REGIONS, Thresholds
 from ..og import slot_text
 from ..timeutil import parse_time
 from .config import BLEND_SOURCE, BLEND_SOURCES, HIDDEN_MODELS, MODEL_SOURCES, SOURCES
@@ -604,6 +604,11 @@ def airport_text(airport: dict, generated_at: str, wn3: bool = True) -> Prompt:
     slots = [s for s in airport.get("slots") or [] if isinstance(s, dict)]
     empty = empty_fields(slots)
     omit = "；模式明細不列這個機場每一格都沒有資料的欄位" if any(empty.values()) else ""
+    if airport.get("region") in MODEL_FOG_NEEDS_OFFICIAL_REGIONS:  # HD61；共用前綴不動
+        lines.append(
+            f"{tag('rule')} 這個機場的霧多一條：美國模式的能見度再低，也要同一格的官方層自己判霧達 "
+            "medium 才算 medium，不然算 low"
+        )
     lines.append(f"每格（{len(slots)} 格、每格 6 小時、當地時間{omit}）：")
     lines += [slot_line(i, s, tz, empty) for i, s in enumerate(slots, 1)]
     blend = has_blend(airport)

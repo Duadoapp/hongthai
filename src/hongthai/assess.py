@@ -74,7 +74,10 @@
     Shawn 2026-10-19）：< 1000 公尺 → 中，< 400 公尺也只是中。到高要官方層（TAF／METAR）真的
     報霧或低雲幕。理由：GFS 能見度不準、又只有一個模式沒有對照（釜山 06:56Z 那報兩格只靠 GFS
     能見度 308 公尺、幾乎沒雨就判高），大雨時也會被壓得很低（花蓮、台東 76–92 公尺，同時 6 小時
-    雨量 63–174 mm）
+    雨量 63–174 mm）。**北方三個地區**（北海道・東北・北陸、韓國、華北・東北，HD61；
+    `Thresholds.model_fog_needs_official`）**再嚴一點**：這一格的官方層自己也判霧 ≥ 中（TAF 或第一格
+    METAR 的 `wx.fog`，`official_fog`；警報不算）時才到中，不然是低。所以官方層管不到的格（30 小時
+    以外、沒有 TAF 的機場）模式的霧撐不起燈；`visibilityM` 照寫
   - 一格的雨量、降水型態是「格結束時間」那個時間點的（EC 是 `tp` 差、GFS 是前 6 小時那桶）；
     GFS 能見度取格頭尾兩個時間點的最小值
   - `model.agreement` **還是只看陣風**（值域不變）
@@ -622,10 +625,20 @@ def snow_model_level(mm6h: object, ptype: object, th: Thresholds) -> str | None:
     return "low"
 
 
-def fog_model_level(vis_m: object, th: Thresholds) -> str | None:
-    """GFS 能見度；門檻同官方，但封頂在中（HD10）。"""
+def official_fog(official: object) -> bool:
+    """這一格的官方層（`slots[].official`）自己判霧 ≥ 中：TAF 或第一格 METAR 的 `wx.fog`；只有警報
+    （`wx` 是 None）、沒有官方層都不算（HD61）。"""
+    wx = official.get("wx") if isinstance(official, dict) else None
+    return isinstance(wx, dict) and rank(wx.get("fog")) >= rank("medium")
+
+
+def fog_model_level(vis_m: object, th: Thresholds, official: object = None) -> str | None:
+    """GFS 能見度；門檻同官方，但封頂在中（HD10）。`th.model_fog_needs_official`（北方機場，HD61）：
+    `official`（這一格的官方層）自己也判霧才到中，不然是低。"""
     level = fog_level(_num(vis_m), None, th)
-    return "medium" if level == "high" else level
+    if level not in ("medium", "high"):
+        return level
+    return "low" if th.model_fog_needs_official and not official_fog(official) else "medium"
 
 
 def ec_rain_level(ec: dict, th: Thresholds) -> str | None:
@@ -636,13 +649,14 @@ def ec_rain_level(ec: dict, th: Thresholds) -> str | None:
     return max_level([by_rain, by_ens])
 
 
-def fill_model_wx(ec: dict, gfs: dict, th: Thresholds) -> None:
-    """模式層每個模式的 `rain`／`snow`（GFS 加 `fog`）等級（輸出用，HD8）。"""
+def fill_model_wx(ec: dict, gfs: dict, th: Thresholds, official: object = None) -> None:
+    """模式層每個模式的 `rain`／`snow`（GFS 加 `fog`）等級（輸出用，HD8）。`official` 是這一格的
+    官方層（`fog_model_level`，HD61）。"""
     ec["rain"] = ec_rain_level(ec, th)
     ec["snow"] = snow_model_level(ec.get("rain6hMm"), ec.get("ptype"), th)
     gfs["rain"] = rain_model_level(gfs.get("rain6hMm"), th)
     gfs["snow"] = snow_model_level(gfs.get("rain6hMm"), gfs.get("ptype"), th)
-    gfs["fog"] = fog_model_level(gfs.get("visibilityM"), th)
+    gfs["fog"] = fog_model_level(gfs.get("visibilityM"), th, official)
 
 
 def _wind_level(gust_kt: object, crosswind: object, th: Thresholds) -> str | None:
@@ -792,7 +806,12 @@ def refactor_estimated(entry: dict, factor: GustFactor) -> None:
 
 
 def model_entries(
-    ec: dict, gfs: dict, others: dict[str, dict], runs: dict[str, str | None], th: Thresholds
+    ec: dict,
+    gfs: dict,
+    others: dict[str, dict],
+    runs: dict[str, str | None],
+    th: Thresholds,
+    official: object = None,
 ) -> list[dict]:
     """`slots[].model.models[]`（HD14）：照 `config.MODELS` 的順序，每個模式一筆，沒資料的也有
     （數字、`levels`、`level` 全是 null；旁觀模式也照寫，HD16）。`ec`／`gfs` 要先
@@ -810,12 +829,19 @@ def model_entries(
       有降水型態才投雪；旁觀模式（`voting=False`，HD33b）不判霧（`levels.fog` 永遠 null）
     - `p49Kt`（HD16）：只有「IFS 系集以外、只投高」的那筆有值，其他 null
     - `windKtP90`（HD15）：只有 WeatherNext 3 那筆有這個鍵（`wn3_for_slot`）
+    - `official`（HD61）：這一格的官方層，給 `fog_model_level`（GFS 的在 `fill_model_wx` 算好了）
     """
-    return [model_entry(m, ec, gfs, others.get(m.id) or {}, runs, th) for m in MODELS]
+    return [model_entry(m, ec, gfs, others.get(m.id) or {}, runs, th, official) for m in MODELS]
 
 
 def model_entry(
-    m: Model, ec: dict, gfs: dict, src: dict, runs: dict[str, str | None], th: Thresholds
+    m: Model,
+    ec: dict,
+    gfs: dict,
+    src: dict,
+    runs: dict[str, str | None],
+    th: Thresholds,
+    official: object = None,
 ) -> dict:
     """`models[]` 的一筆（規則見 `model_entries`）；`src` 是這個模式自己的數字。HD15 的
     `report-only` 也用這個算 WeatherNext 3 那筆（不經過 `MODELS`）。"""
@@ -846,7 +872,7 @@ def model_entry(
         # 旁觀模式不判霧（HD33b，2026-10-25 主對話定案）：CMA 有能見度，數字照存 `visibilityM`，
         # 但不進 `levels`／`level`，同「模式的濃霧只看 GFS 能見度」
         if m.voting:
-            lv["fog"] = fog_model_level(nums["visibilityM"], th)
+            lv["fog"] = fog_model_level(nums["visibilityM"], th, official)
     if not m.votes_only_high:
         lv["wind"] = _wind_level(nums["gustKt"], nums["crosswindKt"], th)
     estimated = nums["gustKt"] is not None and m.gust_estimated
@@ -1023,8 +1049,8 @@ def slot_causes(slot: dict, th: Thresholds, official_levels: dict | None = None)
         entries = m.get("models")
         if not isinstance(entries, list):
             ec, gfs = dict(m.get("ec") or {}), dict(m.get("gfs") or {})
-            fill_model_wx(ec, gfs, th)
-            entries = model_entries(ec, gfs, {}, {}, th)
+            fill_model_wx(ec, gfs, th, slot.get("official"))
+            entries = model_entries(ec, gfs, {}, {}, th, slot.get("official"))
         return causes_from(model_levels(entries) or {}, MODEL_CAUSE_ORDER)
     return []
 
@@ -1073,36 +1099,6 @@ def assess_slots(
     metar_xw = metar_crosswind(metar, now, runways)
     out = []
     for start, end in slots:
-        ec_v = ec_for_slot(ec, start, end, runways)
-        gfs_v = gfs_for_slot(gfs, start, end, runways)
-        fill_model_wx(ec_v, gfs_v, thresholds)
-        others = {
-            "ifs": {"windKt": ec_wind_for_slot(ec, start, end)},
-            "gfs": {"windKt": gfs_wind_for_slot(gfs, start, end)},
-            "aifs": estimated_for_slot(aifs, start, end, runways, gust_factor),
-            "aigfs": estimated_for_slot(aigfs, start, end, runways, gust_factor),
-            # HD16：Open-Meteo
-            **{
-                mid: hourly_for_slot(
-                    hours, start, end, runways, gust_factor if mid in ESTIMATED else None
-                )
-                for mid, hours in (("icon", icon), ("jma", jma), *(om_hourly or {}).items())
-            },
-            "wn2-ens": ensemble_for_slot(wn2, start, end, thresholds, gust_factor),
-            WN3_ID: wn3_for_slot(wn3, start, end, runways, gust_factor),  # HD15
-        }
-        entries = model_entries(ec_v, gfs_v, others, runs or {}, thresholds)
-        _, vote_v = model_vote(entries)
-        m_level = vote_v["level"]
-        model = {
-            "ec": ec_v,
-            "gfs": gfs_v,
-            "level": m_level,
-            "agreement": agreement(ec_v, gfs_v, thresholds),
-            "models": entries,
-            "vote": vote_v,
-        }
-
         official = None
         off_levels: dict[str, str | None] | None = None
         if start < official_until:
@@ -1182,6 +1178,37 @@ def assess_slots(
                 if taf is None and not by_metar:
                     official["kind"] = "warning"
 
+        # 模式層（HD61 起在官方層後面算：北方機場的霧要看官方層）
+        ec_v = ec_for_slot(ec, start, end, runways)
+        gfs_v = gfs_for_slot(gfs, start, end, runways)
+        fill_model_wx(ec_v, gfs_v, thresholds, official)
+        others = {
+            "ifs": {"windKt": ec_wind_for_slot(ec, start, end)},
+            "gfs": {"windKt": gfs_wind_for_slot(gfs, start, end)},
+            "aifs": estimated_for_slot(aifs, start, end, runways, gust_factor),
+            "aigfs": estimated_for_slot(aigfs, start, end, runways, gust_factor),
+            # HD16：Open-Meteo
+            **{
+                mid: hourly_for_slot(
+                    hours, start, end, runways, gust_factor if mid in ESTIMATED else None
+                )
+                for mid, hours in (("icon", icon), ("jma", jma), *(om_hourly or {}).items())
+            },
+            "wn2-ens": ensemble_for_slot(wn2, start, end, thresholds, gust_factor),
+            WN3_ID: wn3_for_slot(wn3, start, end, runways, gust_factor),  # HD15
+        }
+        entries = model_entries(ec_v, gfs_v, others, runs or {}, thresholds, official)
+        _, vote_v = model_vote(entries)
+        m_level = vote_v["level"]
+        model = {
+            "ec": ec_v,
+            "gfs": gfs_v,
+            "level": m_level,
+            "agreement": agreement(ec_v, gfs_v, thresholds),
+            "models": entries,
+            "vote": vote_v,
+        }
+
         if official is not None:
             level, basis = official["level"], "official"
         elif m_level is not None:
@@ -1224,7 +1251,7 @@ def rescore(
     HD35）都用這個。"""
     m = slot["model"]
     fill_kt(m["ec"], m["gfs"])
-    fill_model_wx(m["ec"], m["gfs"], th)
+    fill_model_wx(m["ec"], m["gfs"], th, slot["official"])
     old = {e.get("id"): e for e in m.get("models") or [] if isinstance(e, dict)}
     if factor is not None:
         for mod in MODELS:
@@ -1232,7 +1259,7 @@ def rescore(
                 refactor_estimated(old[mod.id], factor)
     if runs is None:
         runs = {i: e.get("run") for i, e in old.items() if isinstance(i, str)}
-    m["models"] = model_entries(m["ec"], m["gfs"], old, runs, th)
+    m["models"] = model_entries(m["ec"], m["gfs"], old, runs, th, slot["official"])
     _, m["vote"] = model_vote(m["models"])
     m["level"] = m["vote"]["level"]
     m["agreement"] = agreement(m["ec"], m["gfs"], th)
