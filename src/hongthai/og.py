@@ -671,6 +671,7 @@ def rule_light(airport: dict, label: str | None = None) -> Light:
 
 
 AI_LABELS = {"claude": "Claude", "gemini": "Gemini"}
+OPTIONAL_AI_LABELS = {"openai": "GPT"}  # 機場的 `ai` 有這個鍵才畫（HD63）
 
 
 def ai_light(light: object, label: str) -> Light:
@@ -684,11 +685,12 @@ def ai_light(light: object, label: str) -> Light:
 
 
 def lights_for(airport: dict) -> list[Light]:
-    """一顆規則燈；`ai` 任一顆是 `ok` 時三顆（規則、Claude、Gemini）。"""
+    """一顆規則燈；`ai` 任一顆是 `ok` 時三顆（規則、Claude、Gemini），有 `openai` 時四顆。"""
     ai = airport.get("ai") if isinstance(airport.get("ai"), dict) else {}
-    if not any(isinstance(ai.get(k), dict) and ai[k].get("status") == "ok" for k in AI_LABELS):
+    labels = {**AI_LABELS, **{k: v for k, v in OPTIONAL_AI_LABELS.items() if k in ai}}
+    if not any(isinstance(ai.get(k), dict) and ai[k].get("status") == "ok" for k in labels):
         return [rule_light(airport)]
-    return [rule_light(airport, "規則"), *(ai_light(ai.get(k), v) for k, v in AI_LABELS.items())]
+    return [rule_light(airport, "規則"), *(ai_light(ai.get(k), v) for k, v in labels.items())]
 
 
 def render_all(latest: dict, out_dir: Path) -> dict:

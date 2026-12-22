@@ -79,6 +79,8 @@ MAX_MESSAGE_CHARS = 200
 # 看起來像金鑰或權杖的片段：Anthropic 金鑰、Google API 金鑰、Bearer 後面、長度 ≥ 32 的英數字串
 _SECRETS = [
     (re.compile("sk-" + r"ant-[A-Za-z0-9_\-]*"), "***"),  # 拆開寫：test_no_keys_in_code
+    # OpenAI 金鑰（HD63）；401 的訊息會帶回遮過一半的金鑰（中間是 `*`）
+    (re.compile("sk-" + r"[A-Za-z0-9_\-*]*"), "***"),
     (re.compile(r"AIza[A-Za-z0-9_\-]*"), "***"),
     (re.compile(r"(Bearer\s+)\S+", re.IGNORECASE), r"\1***"),
     (re.compile(r"[A-Za-z0-9_\-]{32,}"), "***"),

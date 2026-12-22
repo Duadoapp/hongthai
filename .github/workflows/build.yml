@@ -100,6 +100,10 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
           GOOGLE_CLOUD_LOCATION: ${{ secrets.GOOGLE_CLOUD_LOCATION }}
+          # 第三家 OpenAI（HD63，預設關）：金鑰放 `sources` environment 的 secret、開關是 repo 的 Variable，
+          # AI_OPENAI=1 而且有金鑰才用；拿掉或改成別的值，下一報就沒有這一家
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_OPENAI: ${{ vars.AI_OPENAI }}
           # WeatherNext 3（HD15）用同一把服務帳號（上面兩個）；開關是 repo 的 Variables（不是 secret），
           # 沒設就是 src/hongthai/config.py 的預設（HD43 起 WN3_MODE=vote、WN3_VOTING 投；設成 private
           # 會變回只旁觀、不投票；observe 在 HD56 拿掉了，設了也退回 vote）。WN3_PUBLIC_LEVEL（HD48）沒設就公開 WN3 每格自己的整體等級，設 0 關掉

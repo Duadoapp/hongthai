@@ -5,11 +5,14 @@
 - Claude：`{"input", "output", "cacheRead", "cacheWrite"}`＝`input_tokens`、`output_tokens`
   （含思考）、`cache_read_input_tokens`、`cache_creation_input_tokens`。`input_tokens` **不含**
   快取讀寫的部分
+- OpenAI（HD63）：`{"input", "output", "cacheRead", "cacheWrite"}`＝`prompt_tokens`（**含**快取
+  讀寫的部分）、`completion_tokens`（含推理）、`prompt_tokens_details` 的 `cached_tokens`、
+  `cache_write_tokens`
 - Gemini：`{"input", "output", "thinking", "cacheRead"}`＝`prompt_token_count`（**含**快取命中的
   部分）、`candidates_token_count`、`thoughts_token_count`、`cached_content_token_count`
 
-命中率（`hit_rate`）：Claude 是 `cacheRead ÷ (input + cacheRead + cacheWrite)`、Gemini 是
-`cacheRead ÷ input`，兩個都是「整個輸入裡有多少是從快取讀的」。Gemini 沒命中時回應不帶
+命中率（`hit_rate`）：Claude 是 `cacheRead ÷ (input + cacheRead + cacheWrite)`、Gemini、OpenAI
+是 `cacheRead ÷ input`，都是「整個輸入裡有多少是從快取讀的」。Gemini 沒命中時回應不帶
 `cached_content_token_count`、沒思考時不帶 `thoughts_token_count`（proto 的 0 不輸出），
 所以算命中率與費用時 `cacheRead`、`cacheWrite`、`thinking` 缺的當 0；`input`、`output` 缺的整筆不算
 （費用、命中率是 `None`）。
@@ -24,6 +27,7 @@ from .config import PRICES
 FIELDS = {
     "claude": ("input", "output", "cacheRead", "cacheWrite"),
     "gemini": ("input", "output", "thinking", "cacheRead"),
+    "openai": ("input", "output", "cacheRead", "cacheWrite"),
 }
 # 缺了當 0 的欄位（見上面）
 OPTIONAL = ("cacheRead", "cacheWrite", "thinking")
@@ -73,6 +77,14 @@ def cost_usd(key: str, usage: dict | None, day: str) -> float | None:
         return None
     if key == "claude":
         parts = {f: n[f] for f in ("input", "output", "cacheRead", "cacheWrite")}
+    elif key == "openai":  # `input` 含快取讀寫的部分；推理已經在 `output` 裡
+        cached, written = n["cacheRead"] or 0, n["cacheWrite"] or 0
+        parts = {
+            "input": max(0, n["input"] - cached - written),
+            "cacheRead": cached,
+            "cacheWrite": written,
+            "output": n["output"],
+        }
     else:  # Gemini：`input` 含快取命中的部分；思考算 output
         cached = n["cacheRead"] or 0
         parts = {
