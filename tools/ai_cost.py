@@ -17,6 +17,8 @@
   11/30 是促銷價）；有回應的呼叫裡只要有一次算不出來（單價是 `None`、`input`／`output` 缺），
   那一組的費用就是 `null`
 - HD26 之前的戰績沒有 `usage`，不算（呼叫數是 0）
+- OpenAI（HD63）只有這段期間真的送過才列；命中率同 Gemini 的算法。單價還沒填時費用是 `null`。
+  `--breakdown` 只看 Claude、Gemini
 
 `--breakdown`（HD47）：一次呼叫的輸入拆成幾段各佔多少 token，與快取前綴、改排序前後的估計
 
@@ -50,7 +52,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from hongthai.ai.usage import FIELDS, cost_usd, hit_rate, price, total  # noqa: E402
 
-KEYS = tuple(FIELDS)
+KEYS = ("claude", "gemini")  # 一定列的兩家；OpenAI（HD63）有紀錄才列（`keys_of`）
 DAY_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.json$")
 
 
@@ -71,6 +73,13 @@ def load(archive: Path, since: str, until: str | None) -> list[tuple[str, dict]]
             [(m.group(1), r) for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
         )
     return out
+
+
+def keys_of(items: list[tuple[str, dict]]) -> tuple[str, ...]:
+    """這段期間要列的模型：固定兩家，加上真的送出過的（HD63：OpenAI 啟用以前的期間不多一行）。"""
+    return tuple(
+        k for k in FIELDS if k in KEYS or any("usage" in (r.get(k) or {}) for _, r in items)
+    )
 
 
 def stats(key: str, items: list[tuple[str, dict]]) -> dict:
@@ -97,6 +106,7 @@ def summarize(items: list[tuple[str, dict]]) -> dict:
     for day, r in items:
         days.setdefault(day, []).append((day, r))
     out_days = []
+    keys = keys_of(items)
     for day, rows in sorted(days.items()):
         runs: dict[str, list[tuple[str, dict]]] = {}
         for item in rows:
@@ -104,9 +114,9 @@ def summarize(items: list[tuple[str, dict]]) -> dict:
         out_days.append(
             {
                 "day": day,
-                **{k: stats(k, rows) for k in KEYS},
+                **{k: stats(k, rows) for k in keys},
                 "runs": [
-                    {"run": run, **{k: stats(k, rs) for k in KEYS}}
+                    {"run": run, **{k: stats(k, rs) for k in keys}}
                     for run, rs in sorted(runs.items())
                 ],
             }
@@ -115,9 +125,10 @@ def summarize(items: list[tuple[str, dict]]) -> dict:
         "formula": {
             "claudeHitRate": "cacheRead / (input + cacheRead + cacheWrite)",
             "geminiHitRate": "cacheRead / input",
+            **({"openaiHitRate": "cacheRead / input"} if "openai" in keys else {}),
         },
         "days": out_days,
-        "total": {k: stats(k, items) for k in KEYS},
+        "total": {k: stats(k, items) for k in keys},
     }
 
 
@@ -139,15 +150,16 @@ def render(res: dict) -> str:
         "命中率：Claude cacheRead ÷ (input + cacheRead + cacheWrite)；Gemini cacheRead ÷ input",
         "",
     ]
+    keys = list(res["total"])
     for d in res["days"]:
         out.append(d["day"])
-        out += [f"  {line(k, d[k])}" for k in KEYS]
+        out += [f"  {line(k, d[k])}" for k in keys]
         for r in d["runs"]:
             out.append(f"  {r['run']}")
-            out += [f"    {line(k, r[k])}" for k in KEYS]
+            out += [f"    {line(k, r[k])}" for k in keys]
         out.append("")
     out.append("合計")
-    out += [f"  {line(k, res['total'][k])}" for k in KEYS]
+    out += [f"  {line(k, res['total'][k])}" for k in keys]
     return "\n".join(out)
 
 

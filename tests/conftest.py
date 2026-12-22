@@ -26,6 +26,13 @@ def _no_alt_model(monkeypatch):
     monkeypatch.setattr(ai_run, "ALT_MODEL", {})
 
 
+@pytest.fixture(autouse=True)
+def _openai_off(monkeypatch):
+    """OpenAI（HD63）預設關：跑測試的機器有設這兩個環境變數也不影響；要測的測試自己打開。"""
+    monkeypatch.delenv("AI_OPENAI", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+
 @pytest.fixture
 def airports():
     from hongthai.config import load_airports

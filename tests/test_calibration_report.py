@@ -284,3 +284,27 @@ def test_cli_writes_files(archive, tmp_path):
     assert doc["meta"]["runs"] == 3  # 10/21 那報在 `--to` 之外
     assert doc["calibration"]["c25"]["high"]["0–24 h"]["k"] == 1
     assert set(doc["calibration"]) == {e.key for e in cal.EVENTS}
+
+
+def test_later_ai_does_not_move_the_first_two_hd63():
+    """OpenAI 從啟用那天起另外算：兩家原本每一組數字不變，三家都有評的窗另一組。"""
+    days = [utc(2026, 12, d, 1) for d in (20, 21, 22)]
+
+    def window(run, **lights):
+        base = {"claude": ("ok", "high"), "gemini": ("ok", "low")}
+        return cal.AiWindow("RCTP", run, {**base, **lights}, "high", (run,))
+
+    old = [window(r) for r in days]
+    new = [old[0], window(days[1], openai=("ok", "high")), window(days[2], openai=("error", None))]
+    t = cal.TruthSet(
+        {("RCTP", r): cal.SlotTruth(100, 80, 0, 0, "x", False) for r in days},
+        {"RCTP": days[-1] + timedelta(days=1)},
+    )
+    a, b = cal.ai_stats(old, t, 1), cal.ai_stats(new, t, 1)
+    assert a.windows == b.windows == 3
+    assert {k: v for k, v in b.rows.items() if "openai" not in k} == a.rows
+    assert {k: v for k, v in b.confusion.items() if "openai" not in k} == a.confusion
+    assert b.skipped == {"openai:error": 1} and not a.skipped
+    assert b.rows["openai:high"]["c50"].n == 1
+    c = b.confusion["claude(openai-ok)"]["c50"]["high"]
+    assert c.tp + c.fp == 1

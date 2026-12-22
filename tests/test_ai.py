@@ -1302,7 +1302,7 @@ def test_duel_models_run_in_parallel(tmp_path):
     """每個模型 5 個機場、每次 0.4 秒；Claude 第一個先單獨評（HD26），其他 4 個 4 條並行，
     約 0.8 秒；Gemini 直接 3 條並行，約 0.8 秒（HD6：Gemini 4 條時撞過 429、降到 2；HD12 升回 3）。
     兩個模型同時跑，總時間約 0.8 秒（不是 1.6 秒；模型內也不平行的話是 4.0 秒）。"""
-    assert config.PARALLEL == {"claude": 4, "gemini": 3}
+    assert config.PARALLEL == {"claude": 4, "gemini": 3, "openai": 3}
     ev = {"claude": concurrent_model(0.4), "gemini": concurrent_model(0.4)}
     t0 = time.monotonic()
     res = ai_run.evaluate_all(duel_doc(5, 0), None, NOW, tmp_path, evaluators=ev)
@@ -1457,7 +1457,7 @@ def test_duel_detail_only_for_call_failures(tmp_path, monkeypatch):
 def test_budget_and_parallel_hd12():
     """HD12：AI 預算 180 → 240 秒、Gemini 2 → 3 條並行（429 回來就降回 2）。"""
     assert build.BUDGET_S["ai"] == 240
-    assert config.PARALLEL == {"claude": 4, "gemini": 3}
+    assert config.PARALLEL == {"claude": 4, "gemini": 3, "openai": 3}
 
 
 def test_duel_records_seconds(tmp_path, monkeypatch):
@@ -1624,7 +1624,11 @@ def _gemini_row(tmp_path, ge, **kwargs) -> dict:
 
 def test_retry_504_then_ok_hd17(tmp_path):
     assert config.RETRY_CODES == ("http_503", "http_504")
-    assert config.RETRY_MIN_LEFT_S == {"claude": 70, "gemini": 100}  # 該模型逾時＋10（HD23）
+    assert config.RETRY_MIN_LEFT_S == {
+        "claude": 70,
+        "gemini": 100,
+        "openai": 100,
+    }  # 該模型逾時＋10（HD23）
     ge = seq_model("http_504", None, delay=0.1)
     g = _gemini_row(tmp_path, ge)
     assert len(ge.timeouts) == 2
@@ -1705,9 +1709,9 @@ def clock(monkeypatch):
 
 
 def test_hd23_constants():
-    assert config.TIMEOUT_S == {"claude": 60, "gemini": 90}
+    assert config.TIMEOUT_S == {"claude": 60, "gemini": 90, "openai": 90}
     assert config.RETRY_FAST_FAIL_S == 15
-    assert config.SEND_MIN_LEFT_S == {"claude": 65, "gemini": 95}
+    assert config.SEND_MIN_LEFT_S == {"claude": 65, "gemini": 95, "openai": 95}
     assert (config.FALLBACK_AFTER, config.FALLBACK_GIVE_UP) == (3, 2)
     assert config.FALLBACK_CODES == ("http_503", "http_504", "timeout", "http_429")
 
@@ -2035,11 +2039,11 @@ def test_good_wording_hd16():
 
 
 def test_retry_429_constants():
-    assert config.RETRY_429_WAIT_S == {"gemini": 20.0}  # Claude 不重試 429
+    assert config.RETRY_429_WAIT_S == {"gemini": 20.0, "openai": 20.0}  # Claude 不重試 429
     assert config.RETRY_429_TIMES == 2
     assert config.ALT_MODEL == {"gemini": "gemini-4-argon"}
     assert "http_429" not in config.RETRY_CODES
-    assert config.PARALLEL == {"claude": 4, "gemini": 3}  # 不降並行
+    assert config.PARALLEL == {"claude": 4, "gemini": 3, "openai": 3}  # 不降並行
 
 
 def test_gemini_429_waits_then_retries(tmp_path, monkeypatch):
