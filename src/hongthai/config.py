@@ -50,6 +50,14 @@ class Thresholds:
     model_snow_medium_mm6h: float = 5  # 降雪（水當量）
     model_snow_high_mm6h: float = 10
     model_freezing_rain_high_mm6h: float = 1
+    # HD61：模式層的霧（GFS 能見度）要這一格的官方層自己也判霧才到中，不然是低
+    model_fog_needs_official: bool = False
+
+
+# HD61（2026-12-22，Shawn 授權照建議做）：這些地區的機場 `modelFogNeedsOfficial` 預設是真（單一機場
+# 可以在 `airports.json` 的 `thresholds` 覆寫）。冬天 GFS 的能見度在下雪、甚至沒降水時都壓得很低，
+# 30 小時以外只因為它亮中的格，之後官方也說霧或雪達中的只有 8%。要改回去：清空這個 tuple
+MODEL_FOG_NEEDS_OFFICIAL_REGIONS = ("japan-north", "korea", "north-china")
 
 
 # 多模式投票（HD14，Shawn 2026-10-19）：沒有陣風的模式用 10 米平均風 × 係數 G 估算陣風
@@ -400,14 +408,17 @@ _THRESHOLD_KEYS = {
     "modelSnowMediumMm6h": "model_snow_medium_mm6h",
     "modelSnowHighMm6h": "model_snow_high_mm6h",
     "modelFreezingRainHighMm6h": "model_freezing_rain_high_mm6h",
+    "modelFogNeedsOfficial": "model_fog_needs_official",
 }
 
 
-def _thresholds(icao: str, raw: dict) -> Thresholds:
-    """`airports.json` 的 `thresholds`；HD2 以前的 m/s 鍵（`modelHighGustMs` 等）不再接受。"""
+def _thresholds(icao: str, raw: dict, region: str) -> Thresholds:
+    """`airports.json` 的 `thresholds`；HD2 以前的 m/s 鍵（`modelHighGustMs` 等）不再接受。
+    `modelFogNeedsOfficial` 沒寫時照地區（`MODEL_FOG_NEEDS_OFFICIAL_REGIONS`，HD61）。"""
     unknown = sorted(set(raw) - set(_THRESHOLD_KEYS))
     if unknown:
         raise ValueError(f"airports.json {icao} 的 thresholds 有不認得的鍵：{', '.join(unknown)}")
+    raw = {"modelFogNeedsOfficial": region in MODEL_FOG_NEEDS_OFFICIAL_REGIONS, **raw}
     return Thresholds(**{_THRESHOLD_KEYS[k]: v for k, v in raw.items()})
 
 
@@ -450,7 +461,7 @@ def load_airports(path: str | Path) -> list[Airport]:
                 lat=float(a["lat"]),
                 lon=float(a["lon"]),
                 warning_sources=tuple(a.get("warningSources", [])),
-                thresholds=_thresholds(a["icao"], a.get("thresholds", {})),
+                thresholds=_thresholds(a["icao"], a.get("thresholds", {}), a["region"]),
                 runways=tuple(
                     Runway(r["id"], tuple(float(h) for h in r["headings"]))
                     for r in a.get("runways", [])

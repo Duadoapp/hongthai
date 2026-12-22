@@ -663,8 +663,10 @@ def test_content_from_samples(latest):
 
 
 def test_airports_thresholds_in_knots(airports, tmp_path):
-    # 51 個機場目前都用預設門檻（節），airports.json 不寫 thresholds
-    assert all(a.thresholds == Thresholds() for a in airports)
+    # 全部機場的門檻數字都用預設（節），airports.json 不寫 thresholds；只有霧那個開關照地區（HD61）
+    assert all(
+        replace(a.thresholds, model_fog_needs_official=False) == Thresholds() for a in airports
+    )
     raw = json.loads((ROOT / "airports.json").read_text("utf-8"))
     assert not any("thresholds" in a for a in raw["airports"])
     raw["airports"][0]["thresholds"] = {"crosswindMediumKt": 20, "ecP49High": 0.5}
