@@ -2218,3 +2218,4 @@
 {"run": "2026-12-23T01:06:00Z", "source": "ai", "ok": true, "error": null, "seconds": 91.9, "bytes": 0, "calls": {"claude": 10, "gemini": 12}, "counted": {"claude": 10, "gemini": 10}, "usage": {"claude": {"input": 158645, "output": 13542, "cacheRead": 43674, "cacheWrite": 6232, "calls": 10}, "gemini": {"input": 156289, "output": 6368, "thinking": 19639, "cacheRead": 2587, "calls": 10}}, "costUsd": {"claude": 0.945315, "gemini": 0.851599}, "errorMessages": {"claude": null, "gemini": "http_429"}}
 {"run": "2026-12-23T01:06:00Z", "source": "og", "ok": true, "error": null, "seconds": 4.1, "bytes": 1034375}
 {"run": "2026-12-23T01:06:00Z", "source": "done", "ok": true, "seconds": 425.5}
+{"run": "2026-12-23T07:07:00Z", "source": "skip", "ok": true, "seconds": 0, "trigger": "schedule", "slot": "2026-12-23T01:05:00Z", "startedAt": "2026-12-23T07:04:46Z", "delayMinutes": 359.8, "generatedAt": "2026-12-23T01:06:00Z"}
