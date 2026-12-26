@@ -1205,10 +1205,11 @@ def test_models_entries_numbers_and_levels():
     assert g["levels"] == {"wind": "low", "rain": "medium", "snow": "low", "fog": "low"}
     assert g["visibilityM"] == 5000 and g["level"] == "medium"
     assert ens["levels"]["wind"] == "low" and ens["gustKt"] is None
-    # AIFS：平均風 31 節 × 1.4 → 估算陣風 43.4 節 → 中；側風用估算陣風（風向 140°、跑道 050°）
-    assert (ai["gustKt"], ai["gustEstimated"], ai["crosswindKt"]) == (43.4, True, 43.4)
+    # AIFS：平均風 31 節 × 1.4 → 估算陣風 43.4 節 → 中；側風用平均風 31 → 中
+    # （HD67；風向 140°、跑道 050°）
+    assert (ai["gustKt"], ai["gustEstimated"], ai["crosswindKt"]) == (43.4, True, 31.0)
     assert (ai["rain6hMm"], ai["ptype"], ai["visibilityM"]) == (3.1, "rain", None)
-    assert ai["levels"] == {"wind": "high", "rain": "low", "snow": "low", "fog": None}
+    assert ai["levels"] == {"wind": "medium", "rain": "low", "snow": "low", "fog": None}
     assert ai["run"] == "2026-10-18T00:00:00Z"
     # AIGFS：14 節、沒有型態 → 不投雪；run 是 null（這一報沒有時次）
     assert (ag["gustKt"], ag["gustEstimated"], ag["ptype"]) == (14.0, True, None)
@@ -1315,11 +1316,12 @@ def test_default_factor_is_1_4():
     assert (ai["gustKt"], ai["gustFactor"], ai["gustFactorBasis"]) == (43.4, 1.4, "default")
 
 
-def test_estimated_crosswind_uses_factor():
+def test_estimated_crosswind_uses_mean_wind():
+    """HD67：陣風乘機場的 G，側風用平均風。"""
     rwy = (Runway("05/23", (50.0, 230.0)),)
     s = run(aifs=flat_aifs(20.0, 140.0), runways=rwy, gust_factor=GustFactor(1.5, "run"))[0]
     ai = s["model"]["models"][3]
-    assert (ai["gustKt"], ai["crosswindKt"]) == (30.0, 30.0)  # 風向和跑道垂直
+    assert (ai["gustKt"], ai["crosswindKt"]) == (30.0, 20.0)  # 風向和跑道垂直
 
 
 def test_wind_kt_ifs_slot_end_and_gfs_at_max_gust():

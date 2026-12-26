@@ -50,7 +50,12 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from ..assess import ENS_ID, MODEL_CAUSE_ORDER, ONLY_HIGH, ai_hidden, model_vote, non_voting, tally
-from ..config import GUST_FACTOR_RANGE, MODEL_FOG_NEEDS_OFFICIAL_REGIONS, Thresholds
+from ..config import (
+    GUST_FACTOR_RANGE,
+    MEAN_CROSSWIND_MODELS,
+    MODEL_FOG_NEEDS_OFFICIAL_REGIONS,
+    Thresholds,
+)
 from ..og import slot_text
 from ..timeutil import parse_time
 from .config import BLEND_SOURCE, BLEND_SOURCES, HIDDEN_MODELS, MODEL_SOURCES, SOURCES
@@ -425,7 +430,12 @@ def rules_text(th: Thresholds | None = None, blend: bool = False) -> str:
             f"≥ {th.model_medium_gust_kt:g} 節 → medium；"
             f"TAF 平均風 ≥ {th.taf_high_wind_kt:g} 節 → high",
             f"- 含陣風側風（所有跑道裡最小的）：≥ {th.crosswind_high_kt:g} 節 → high，"
-            f"≥ {th.crosswind_medium_kt:g} 節 → medium",
+            f"≥ {th.crosswind_medium_kt:g} 節 → medium"
+            + (
+                "；陣風標「（估）」的模式沒有自己的陣風，側風用平均風算"
+                if MEAN_CROSSWIND_MODELS
+                else ""
+            ),
             "- 模式層是投票（每格）：歐洲模式、美國模式、歐洲系集、歐洲 AI 模式、美國 AI 模式、"
             "德國模式、日本模式、Google 的 AI 系集各一票；某一級的票（認為 ≥ 這一級的模式數）"
             "達到有資料模式數的一半就成立，取成立的最高級；強風、雨、雪、霧各自投，再取最高；"
