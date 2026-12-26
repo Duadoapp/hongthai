@@ -45,9 +45,9 @@
   其他錯誤都不重試
 - 換模型（2026-11-20）：`ALT_MODEL` 列出的模型（Gemini：Neon → Argon）重試完還是失敗（`ALT_SKIP`
   與 WN3 違規以外的任何錯），同一個機場改用那個模型評一次（條件同重試：剩餘預算、每日上限，
-  也算一次呼叫）；燈的 `model` 是實際評的模型，`detail` 尾巴加 `:alt`，戰績那筆多 `model`
-  （成功也有）。主要模型那次的 token 照 WN3 重生的做法加進 `usage` 合計；換模型那次的成敗不算
-  主要模型的備援區域連續次數
+  也算一次呼叫）；燈的 `model` 是實際評的模型，`detail` 尾巴加 `:alt`（戰績送出的每筆
+  都寫 `model`，HD69）。主要模型那次的 token 照 WN3 重生的做法加進 `usage` 合計；
+  換模型那次的成敗不算主要模型的備援區域連續次數
 - 備援區域（HD23，`Regions`）：模組有 `locations()` 的模型（Gemini）記這一報主要區域連續幾次
   `FALLBACK_CODES`（`http_503`／`http_504`／`timeout`／`http_429`（2026-11-20 加）；成功或其他
   錯誤歸零），到 `FALLBACK_AFTER`（3）次之後的請求（含重試）改用備援區域的 client（第一次要用
@@ -221,10 +221,9 @@ def _outcome(
     seconds: float | None,
     used: object,
     message: str | None,
-    default_model: str | None = None,
 ) -> dict:
     out = {"status": light["status"], "level": light["level"]}
-    if light.get("model") and light["model"] != default_model:  # 換模型評的（2026-11-20）
+    if light.get("model") and used is not _UNSENT:  # HD69：真的送出的都寫是哪個模型評的
         out["model"] = light["model"]
     if detail:
         out["detail"] = detail
@@ -270,7 +269,6 @@ def record(
                 seconds.get(k),
                 usages.get(k, _UNSENT),
                 messages.get(k),
-                MODELS[k],
             )
             for k in lights
         },
@@ -444,7 +442,8 @@ class Duel:
         self.wn3: dict[str, Wn3Input] = {}  # HD43：有多模式綜合那段的機場
         self.wn3_retries = dict.fromkeys(self.keys, 0)
         self.wn3_dropped = dict.fromkeys(self.keys, 0)
-        self.dropped_usage: dict[str, list[dict | None]] = {k: [] for k in self.keys}  # 重生前那次
+        # 重生、換模型之前那次的（模型, `usage`）
+        self.dropped_usage: dict[str, list[tuple[str, dict | None]]] = {k: [] for k in self.keys}
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self._result: dict | None = None
@@ -553,7 +552,7 @@ class Duel:
             rounds += 1
             with self.lock:
                 self.wn3_retries[key] += 1
-                self.dropped_usage[key].append(used)
+                self.dropped_usage[key].append((light["model"], used))
                 if rounds == 2:
                     self.wn3_dropped[key] += 1
             if rounds == 2:
@@ -620,7 +619,7 @@ class Duel:
         ):  # 換模型評一次（2026-11-20）
             log.info("AI %s %s %s，改用 %s 評一次", key, icao, err.code, alt)
             with self.lock:  # 主要模型那次的 token（有回應的照樣計費）照 WN3 重生的做法加進合計
-                self.dropped_usage[key].append(used)
+                self.dropped_usage[key].append((light["model"], used))
             light, err, backup, used = self._send(key, mod, icao, text, retry, blend, alt)
             tag += ":alt"
         return light, err, backup, used, tag
@@ -774,10 +773,14 @@ class Duel:
                     )
                 )
             source = self._source(airports)
-            totals = {
-                k: usage.total(k, [*self.usage[k].values(), *self.dropped_usage[k]])
+            sent = {
+                k: [
+                    *((airports[icao][k]["model"], u) for icao, u in self.usage[k].items()),
+                    *self.dropped_usage[k],
+                ]
                 for k in self.keys
             }
+            totals = {k: usage.total(k, (u for _, u in sent[k])) for k in self.keys}
             day = f"{self.now:%Y-%m-%d}"
             self._result = {
                 "ai": top_level(self.keys),
@@ -785,7 +788,7 @@ class Duel:
                 "source": source,
                 "counted": {k: self.calls[k] - self.before[k] for k in self.keys},
                 "usage": totals,
-                "costUsd": {k: usage.cost_usd(k, totals[k], day) for k in self.keys},
+                "costUsd": {k: usage.cost_of_calls(k, sent[k], day) for k in self.keys},
                 "errorMessages": {k: self.first_message.get(k) for k in self.keys},
             }
             calls = dict(self.calls)

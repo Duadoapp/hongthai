@@ -308,3 +308,35 @@ def test_later_ai_does_not_move_the_first_two_hd63():
     assert b.rows["openai:high"]["c50"].n == 1
     c = b.confusion["claude(openai-ok)"]["c50"]["high"]
     assert c.tp + c.fp == 1
+
+
+def test_model_change_is_counted_separately_hd69():
+    """換模型以後不和舊的混在一起算；沒換過時每個鍵和以前一樣。"""
+    days = [utc(2026, 12, d, 1) for d in (25, 26, 27)]
+    ok = {"claude": ("ok", "high"), "gemini": ("ok", "low")}
+
+    def window(run, claude):
+        models = {"claude": claude, "gemini": "gemini-4-neon"}
+        return cal.AiWindow("RCTP", run, ok, "high", (run,), models)
+
+    t = cal.TruthSet(
+        {("RCTP", r): cal.SlotTruth(100, 80, 0, 0, "x", False) for r in days},
+        {"RCTP": days[-1] + timedelta(days=1)},
+    )
+    old, new = "claude-opus-5-5", "claude-opus-5-6"
+    same = cal.ai_stats([window(r, old) for r in days], t, 1)
+    assert set(same.confusion) == {
+        *("rule", "claude", "gemini", "rule(ai-ok)", "claude(ai-ok)", "gemini(ai-ok)"),
+    }
+    res = cal.ai_stats([window(days[0], old), window(days[1], old), window(days[2], new)], t, 1)
+    assert "claude:high" not in res.rows and "claude" not in res.confusion
+    assert res.rows[f"claude@{old}:high"]["c50"].n == 2
+    assert res.rows[f"claude@{new}:high"]["c50"].n == 1
+    assert res.rows["gemini:low"]["c50"].n == 3  # 沒換的那家不拆
+    # 同一批窗的比較：規則燈、兩家都照模型組合分開
+    assert res.rows[f"rule(ai-ok@{new}+gemini-4-neon):high"]["c50"].n == 1
+    assert [k for k, _ in res.variants("claude(ai-ok)")] == [
+        f"claude(ai-ok@{old}+gemini-4-neon)",
+        f"claude(ai-ok@{new}+gemini-4-neon)",
+    ]
+    assert res.variants("claude")[1] == (f"claude@{new}", f"・{new}")

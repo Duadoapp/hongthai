@@ -746,7 +746,7 @@ def test_claude_request_and_parse():
     fake = FakeAnthropic(_msg(_resp()))
     assert claude.evaluate("文字", client=fake, timeout=42)["comment"] == COMMENT
     kw = fake.calls[0]
-    assert kw["model"] == "claude-opus-5-5" and kw["max_tokens"] == config.MAX_TOKENS == 3000
+    assert kw["model"] == "claude-opus-5-6" and kw["max_tokens"] == config.MAX_TOKENS == 3000
     # HD26：一個 text block 加 cache_control，文字和 SYSTEM 完全相同
     assert kw["system"] == [
         {"type": "text", "text": prompt.SYSTEM, "cache_control": {"type": "ephemeral"}}
@@ -989,7 +989,7 @@ def test_duel_output_structure(tmp_path):
     )
     assert res["ai"] == {
         "disclaimer": config.DISCLAIMER,
-        "models": {"claude": "claude-opus-5-5", "gemini": "gemini-4-neon"},
+        "models": {"claude": "claude-opus-5-6", "gemini": "gemini-4-neon"},
     }
     assert set(res["ai"]["disclaimer"]) == set(LANGS)
     risky = res["airports"]["RC00"]
@@ -999,7 +999,7 @@ def test_duel_output_structure(tmp_path):
             "status": "ok",
             "level": "high",
             "comment": COMMENT,
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "sentences": SENTENCES,  # HD40
         },
         "gemini": {
@@ -1384,11 +1384,18 @@ def test_duel_records_written_and_merged(tmp_path):
         "selected": "level",
         "rule": {"maxLevel": "high", "firstFrom": "2026-10-19T00:00:00Z"},
         # 假模型沒有 usage：送出的呼叫寫 `usage: null`（HD26，數字另外測）
-        "claude": {"status": "ok", "level": "high", "usage": None},
+        # HD69：送出的每筆（成功、失敗）都寫是哪個模型評的
+        "claude": {
+            "status": "ok",
+            "level": "high",
+            "model": "claude-opus-5-6",
+            "usage": None,
+        },
         # 呼叫失敗的那顆有 detail（HD6）：<代碼>:<stop_reason>:<輸出 token 數>[:<標記>]，不記內容
         "gemini": {
             "status": "error",
             "level": None,
+            "model": "gemini-4-neon",
             "detail": "bad_format:MAX_TOKENS:2400+600:not_json",
             "usage": None,
         },
@@ -1447,6 +1454,7 @@ def test_duel_detail_only_for_call_failures(tmp_path, monkeypatch):
     assert row["claude"] == {
         "status": "error",
         "level": None,
+        "model": "claude-opus-5-6",  # HD69
         "detail": "http_429:-:-",
         "usage": None,  # 沒有回應（HD26）
     }
@@ -2417,7 +2425,7 @@ def test_alt_keeps_primary_usage(tmp_path, monkeypatch):
     rows = json.loads((tmp_path / "ai" / "2026-10-19.json").read_text("utf-8"))
     assert n["i"] == 2
     assert rows[0]["gemini"]["model"] == "gemini-4-argon"  # 戰績記實際評的模型
-    assert "model" not in rows[0]["claude"]
+    assert rows[0]["claude"]["model"] == "claude-opus-5-6"  # HD69：送出的每筆都寫
     assert res["usage"]["gemini"]["calls"] == 2  # Neon 那次（有回應）也算進合計
 
 

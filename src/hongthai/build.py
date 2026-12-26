@@ -442,6 +442,7 @@ class Timing:
       （`calls` 是這一報送出的次數；HD60 的 `counted` 是其中算進每日上限的（不含被 429 擋掉、不計費
       的）；HD26 的 `usage` 是各模型這一報的 token 合計，鍵同戰績的 `usage`
       再加 `calls`（有回應的次數），`costUsd` 是估計費用（美元），見 `ai/usage.py`；HD30 的
+      `models`（HD69）是這一報設定用的模型 id（換 `ALT_MODEL` 評的看戰績每筆的 `model`）；
       `errorMessages` 是各模型這一報第一則 HTTP／逾時／網路錯誤的**代碼**（例如 `http_400`，
       HD56 起不放供應商回的訊息；沒有這類錯誤是 null），見 `ai/run.py`）
     - 結束：`{"run", "source": "done", "ok": <有沒有產出 latest.json>, "seconds": <總秒數>}`
@@ -473,6 +474,7 @@ class Timing:
         if name == "ai":
             fields["bytes"] = 0
             fields["calls"] = st.get("calls")
+            fields["models"] = st.get("models")  # HD69
             fields["counted"] = st.get("counted")  # HD60
             fields["usage"] = st.get("usage")  # HD26
             fields["costUsd"] = st.get("costUsd")
@@ -1917,7 +1919,8 @@ def run_ai(
     log.info("AI 對決（%s）：%s", sched and sched["reason"], source)
     if timing is not None:  # 算進名額的次數、token 合計、估計費用、錯誤訊息只進 timing/
         keys = ("counted", "usage", "costUsd", "errorMessages")  # HD60、HD26、HD30
-        timing.source("ai", {**source, **{k: result.get(k) for k in keys}}, budget.Context())
+        extra = {k: result.get(k) for k in keys} | {"models": result["ai"].get("models")}
+        timing.source("ai", {**source, **extra}, budget.Context())
 
 
 def publish(

@@ -855,7 +855,7 @@ H10（2026-10-18）之後：
   "sources": { "ecmwf": { "ok": true }, "gfs": { "ok": true }, "taf": { "ok": true }, "hko": { "ok": true }, "cwa": { "ok": false, "error": "no_api_key" }, "ai": { "ok": true, "seconds": 41.7, "calls": { "claude": 12, "gemini": 12 }, "errors": { "gemini": "bad_format" } } },
   "ai": {
     "disclaimer": { "zh-TW": "AI 評論僅供參考，以航空公司與機場公告為準", "zh-HK": "AI 評論僅供參考，以航空公司及機場公告為準", "zh-CN": "AI 评论仅供参考，以航空公司与机场公告为准", "en": "AI commentary is for reference only; follow airline and airport announcements." },
-    "models": { "claude": "claude-opus-5-5", "gemini": "gemini-4-neon" }
+    "models": { "claude": "claude-opus-5-6", "gemini": "gemini-4-neon" }
   },
   "regions": [
     { "id": "taiwan", "name": { "zh-TW": "台灣", "zh-HK": "台灣", "zh-CN": "台湾", "en": "Taiwan" } },
@@ -884,7 +884,7 @@ H10（2026-10-18）之後：
       "confirmed": [ { "from": "…", "to": "…", "note": { "zh-TW": "…", "en": "…" } } ],
       "ai": {
         "evaluatedAt": "2026-10-18T08:10:00Z",
-        "claude": { "status": "ok", "level": "medium", "comment": { "zh-TW": "…", "zh-HK": "…", "zh-CN": "…", "en": "…" }, "model": "claude-opus-5-5",
+        "claude": { "status": "ok", "level": "medium", "comment": { "zh-TW": "…", "zh-HK": "…", "zh-CN": "…", "en": "…" }, "model": "claude-opus-5-6",
                     "sentences": { "zh-TW": [ { "text": "…", "src": ["vote"] }, { "text": "…", "src": ["taf", "ifs"] } ], "zh-HK": [ … ], "zh-CN": [ … ], "en": [ … ] } },
         "gemini": { "status": "error", "level": null, "comment": null, "model": "gemini-4-neon", "error": "bad_format", "sentences": null }
       }
@@ -995,7 +995,7 @@ HD58（2026-12-06，Open-Meteo 429 的部分成功與沿用；只加值，`schem
 
 HD5（2026-10-19，AI 對決「三顆燈」，第四階段）加的欄位（照 Duado spec 第 16 節；既有欄位不改名、不改型別）：
 
-- 頂層 `ai`：`{ "disclaimer": { 四語 }, "models": { "claude": "claude-opus-5-5", "gemini": "gemini-4-neon" } }`。
+- 頂層 `ai`：`{ "disclaimer": { 四語 }, "models": { "claude": "claude-opus-5-6", "gemini": "gemini-4-neon" } }`。
   免責四語是固定字串（`ai/config.py` 的 `DISCLAIMER`）；`models` 是平常用的模型，鍵名
   `claude`／`gemini` 換模型版本也不改。**每顆燈的 `model` 是實際評的模型**，2026-11-20 起 Gemini 換模型
   （`ALT_MODEL`）時是 `gemini-4-argon`、和頂層不同；網頁照燈上的 `model` 顯示名稱，沒有才用頂層
@@ -1992,13 +1992,20 @@ WN2 這一個請求（HD53 起 73 個機場）：1 個變數 × 64 個成員 ÷ 
 ## AI 對決
 
 HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈——**規則**（現有等級）、**Claude**
-（`claude-opus-5-5`）、**Gemini**（`gemini-4-neon`，Vertex AI）。兩個 AI 各自讀該機場的全部數據，
+（`claude-opus-5-6`）、**Gemini**（`gemini-4-neon`，Vertex AI）。兩個 AI 各自讀該機場的全部數據，
 給自己的等級（低／中／高）與一段短評，像評論員；數據照舊全部保留給讀者。程式在 `src/hongthai/ai/`。
 
 - **只評哪些機場**（`ai/select.py`）：未來 5 天任一格 `level` 是中／高／已確認，或和上一份 `latest.json`
   同機場同 `from` 的格 `level` 不同（「等級有變」，`unknown` 和 `low` 互換也算）。依「5 天內最高等級
   （已確認 > 高 > 中 > 低）、再依第一個達到那級的格早的」排序，**每報最多評 20 個**；其他機場兩顆 AI 燈
   直接寫「沒看到明顯風險」、不呼叫（`skipped`）；符合條件但排在 20 個之後的記 `error: "run_cap"`
+- **換模型**（HD69，2026-12-26，Shawn 決定更新到最新）：Claude 從 `claude-opus-5-5` 換成 **`claude-opus-5-6`**
+  （12/21 出，[同價](https://platform.claude.com/docs/en/models/opus-5-6/overview)；思考一直開著、不收 `temperature`，和 5.5 一樣；
+  `effort` 照舊明寫 `low`，不用預設的 `medium`）。Gemini 照舊 `gemini-4-neon`，備援照舊 `gemini-4-argon`：它在 Gemini API
+  12/15 停了，但我們走 Vertex，那邊[生命週期頁](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)寫
+  「2027-10-13 或之後」才停（12/26 查），12/25 那報也真的評成功兩次。**成績照模型分開**：戰績每筆送出的都寫 `model`、
+  `timing/` 的 `ai` 那行多 `models`；沒寫 `model` 的舊紀錄照日期判斷（`config.UNLABELED_MODELS`：Claude 是 5.5，Gemini 到 11/18 是
+  Argon、之後 Neon）。`tools/calibration_report.py` 期間裡換過模型時分開列、不合計，`tools/ai_cost.py` 合計下面每個模型再列一行
 - **第三家 OpenAI**（HD63，Shawn 2026-12-18 決定加；**預設關**，`ai/openai_api.py`）：模型 `gpt-6.3-astra`（`config.MODELS`）。
   - **打開**：`sources` environment 加 secret `OPENAI_API_KEY`、repo 的 Variables 加 `AI_OPENAI`＝`1`，兩個都有才開
     （`config.active_keys`；只有開關沒有金鑰時當作關、日誌印一行）。下一次有評的那報起出現 `openai` 那顆；不評的那報不會
@@ -2117,9 +2124,9 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   **重試完還是失敗就改用 Gemini 4 Argon 評一次**（同一天 Shawn 決定；`config.ALT_MODEL`）：WN3 違規與
   `no_api_key`／`http_401`／`http_403`／`daily_cap`（`ALT_SKIP`）以外的任何錯都換；條件同重試、也算一次呼叫。
   燈的 `model` 是實際評的模型（`gemini-4-argon`，網頁照燈上的 `model` 顯示名稱），戰績 `detail` 尾巴加
-  `:alt`（換了還是失敗才有 `detail`），戰績那筆多 `"model": "gemini-4-argon"`（成功也有）。Neon 那次的
+  `:alt`（換了還是失敗才有 `detail`），戰績那筆的 `model` 是 `"gemini-4-argon"`（成功也有）。Neon 那次的
   token（內容錯也有計費）照 WN3 重生的做法加進 `usage` 合計；Argon 那次的成敗不算 Neon 備援區域的連續次數。
-  費用估算照 Neon 的單價算（Argon 比較便宜，估計值偏高）。**時間預算**：剩不到該模型逾時＋5／＋10 秒
+  費用估算照實際評的模型算（HD69 前一律照 Neon；Argon 12/1 起比 Neon 貴）。**時間預算**：剩不到該模型逾時＋5／＋10 秒
   （Gemini 95／100 秒）就不再送新請求、重試或換模型，所以 240 秒裡大約前 140 秒才送得出去；Neon 全面 429
   時每個機場約 55–75 秒（3 次快失敗＋等 40 秒＋Argon）、等的時候佔著一條線，3 條線約評得到 6–9 個機場，
   其他記 `timeout`；Neon 本身逾時（90 秒）或慢回的 504 再換 Argon，一個機場可以佔一條線約 2 分鐘。
@@ -2151,7 +2158,7 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   約 US$12.9）：**只改送法與紀錄**，提示文字、順序、模型、`effort`／`thinking_level`、溫度、`max_tokens` 都沒動，
   `latest.json` 沒加欄位
   - **Claude**：`system` 改成一個 text block（內容就是 `SYSTEM`）加 `cache_control: {"type": "ephemeral"}`
-    （預設 5 分鐘 TTL；一報 AI 約 1.5–2 分鐘，夠）。Opus 5.5 最小可快取長度 512 token（低於的話 API 不報錯、只是不快取，
+    （預設 5 分鐘 TTL；一報 AI 約 1.5–2 分鐘，夠）。Opus 5.5、5.6 最小可快取長度 512 token（低於的話 API 不報錯、只是不快取，
     `cacheRead` 一直是 0）。第一次寫入 1.25 倍 input 單價、之後讀取 0.05 倍
   - **Gemini**：靠 Vertex 的**隱含快取**（所有專案預設開、自動、不用改送法；`system_instruction` 每次一樣就是前綴），
     命中時 `cached_content_token_count` > 0、那段打 1 折。**Gemini 4 的最小長度是 4,096 token**，`SYSTEM` 比這短、
@@ -2163,7 +2170,7 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
     先評一個沒有好處、504 時還拖慢備援
   - **`usage`**：每次有回應的呼叫（成功或失敗）在戰績那筆記 token 數（下面「對決戰績」）；`timing/` 的 `ai` 那行
     多兩家的合計 `usage` 與估計費用 `costUsd`（上面「耗時紀錄」）
-  - **單價**（`ai/config.py` 的 `PRICES`，美元／百萬 token，2026-10-21 查）：Claude Opus 5.5 input 4、output 20、
+  - **單價**（`ai/config.py` 的 `PRICES`，美元／百萬 token，2026-10-21 查；HD69 起鍵是模型 id、舊模型留著）：Claude Opus 5.5、5.6 input 4、output 20、
     cache write（5 分鐘）5、cache read 0.20（[prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)）；
     Gemini 4 Argon（Vertex、global）到 11/30 促銷價 input 2、output 10（含思考，"response and reasoning"）、cached input
     0.10，12/1 起 4／20／0.20；非 global（備援 `us`）貴 10%，估計一律用 global
@@ -2250,7 +2257,7 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
     **US$0.09**；一報合計約 US$0.27（一天 4 報約 US$1.1）。每次重生是整個機場再評一次（Claude 約 US$0.08、Gemini
     約 US$0.04）
 - **模型參數**：Claude 用官方 `anthropic` SDK（Messages API），`max_tokens` 3000（HD6；HD5 是 1200）、
-  `effort: "low"`；**不送 `temperature`**——Opus 5.5 不接受取樣參數（送了回 400），思考也關不掉、思考的
+  `effort: "low"`；**不送 `temperature`**——Opus 5.5、5.6 不接受取樣參數（送了回 400），思考也關不掉、思考的
   token 算在 `max_tokens` 裡，所以用 `low` 留空間給四語短評；沒開 server-side fallback（換別的模型回答，
   戰績會記錯人）。Gemini 用 `google-genai` SDK（`vertexai=True`、`location` 用 `GOOGLE_CLOUD_LOCATION`、
   服務帳號憑證），`max_output_tokens` 3000、`temperature` 0.3、`response_mime_type: application/json`、
@@ -2320,13 +2327,15 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
 ```json
 { "run": "2026-10-19T02:15:00Z", "airport": "RCKH", "selected": "level",
   "rule": { "maxLevel": "high", "firstFrom": "2026-10-23T00:00:00Z" },
-  "claude": { "status": "ok", "level": "high", "seconds": 21.7 },
-  "gemini": { "status": "ok", "level": "medium", "seconds": 34.2 },
+  "claude": { "status": "ok", "level": "high", "model": "claude-opus-5-6", "seconds": 21.7 },
+  "gemini": { "status": "ok", "level": "medium", "model": "gemini-4-neon", "seconds": 34.2 },
   "slots": [ { "from": "2026-10-19T00:00:00Z", "level": "low" } ] }
 ```
 
 - `selected`：被選的原因 `"level"`／`"changed"`，沒被選（含 `run_cap`）是 `null`；`rule.maxLevel` 是 5 天內最高
   等級（全部 `unknown` 是 `null`）、`firstFrom` 是第一個達到那級的格；`slots` 是 20 格的 `from` 與 `level`
+- `model`：真的送出的呼叫（成功、失敗）是哪個模型評的（HD69 起每筆都寫；以前只有換 `ALT_MODEL` 時寫，沒寫的照日期判斷，
+  見上面「換模型」）
 - `claude`／`gemini` 呼叫失敗時多一個 `detail`（HD6，不記短評內容；`latest.json` 不加）：
   `"<代碼>:<stop_reason>:<輸出 token 數>[:<標記>]"`，例如 `"bad_format:max_tokens:3000"`（被截斷）、
   `"bad_format:end_turn:1650:en_too_long"`、`"bad_wording:STOP:700+900:zh-HK/喺"`、`"http_429:-:-"`（沒拿到

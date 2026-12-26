@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from .config import PRICES
+from .config import PRICES, UNLABELED_MODELS
 
 FIELDS = {
     "claude": ("input", "output", "cacheRead", "cacheWrite"),
@@ -53,9 +53,19 @@ def total(key: str, usages: Iterable[dict | None]) -> dict:
     return {**out, "calls": calls}
 
 
-def price(key: str, day: str) -> dict[str, float | None] | None:
-    """`day`（`YYYY-MM-DD`，UTC）那天的單價（美元／百萬 token）；沒有是 `None`。"""
-    for last, p in PRICES.get(key, []):
+def model_of(key: str, light: object, day: str) -> str:
+    """戰績或 `latest.json` 的一顆燈（`light`）是哪個模型評的：有 `model` 就是它；沒有（HD69 以前的
+    戰績）照 `day` 查 `config.UNLABELED_MODELS`。"""
+    name = light.get("model") if isinstance(light, dict) else None
+    if isinstance(name, str) and name:
+        return name
+    return next(m for last, m in UNLABELED_MODELS[key] if last is None or day <= last)
+
+
+def price(model: str, day: str) -> dict[str, float | None] | None:
+    """模型 `model`（id）在 `day`（`YYYY-MM-DD`，UTC）那天的單價（美元／百萬 token）；沒有是
+    `None`。"""
+    for last, p in PRICES.get(model, []):
         if last is None or day <= last:
             return p
     return None
@@ -66,10 +76,11 @@ def _n(u: dict, f: str) -> int | None:
     return 0 if v is None and f in OPTIONAL else v
 
 
-def cost_usd(key: str, usage: dict | None, day: str) -> float | None:
-    """一次（或加總後）的估計費用（美元，6 位小數）；`usage` 是 `None`、`input`／`output` 缺、
+def cost_usd(key: str, usage: dict | None, day: str, model: str | None = None) -> float | None:
+    """一次（或同一個模型加總後）的估計費用（美元，6 位小數）；`model` 沒給照沒寫模型的舊紀錄算
+    （`model_of`）。`usage` 是 `None`、`input`／`output` 缺、
     或用到的單價是 `None` 都回 `None`。"""
-    p = price(key, day)
+    p = price(model or model_of(key, None, day), day)
     if not isinstance(usage, dict) or p is None:
         return None
     n = {f: _n(usage, f) for f in FIELDS[key]}
@@ -100,6 +111,19 @@ def cost_usd(key: str, usage: dict | None, day: str) -> float | None:
             return None
         total_usd += tokens * rate / 1_000_000
     return round(total_usd, 6)
+
+
+def cost_of_calls(key: str, calls: Iterable[tuple[str, dict | None]], day: str) -> float | None:
+    """`[(模型, usage)]` 的估計費用合計：每個模型各自加總、照自己的單價算（HD69）。都沒有回應、或
+    任一個模型算不出來是 `None`。"""
+    by: dict[str, list[dict]] = {}
+    for model, u in calls:
+        if isinstance(u, dict):
+            by.setdefault(model, []).append(u)
+    costs = [cost_usd(key, total(key, us), day, m) for m, us in by.items()]
+    if not costs or any(c is None for c in costs):
+        return None
+    return round(sum(c for c in costs if c is not None), 6)
 
 
 def hit_rate(key: str, usage: dict | None) -> float | None:

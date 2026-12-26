@@ -28,13 +28,20 @@ ai_cost = importlib.util.module_from_spec(_spec)
 sys.modules["ai_cost"] = ai_cost
 _spec.loader.exec_module(ai_cost)
 
+CLAUDES, GEMINIS = ("claude-opus-5-5", "claude-opus-5-6"), ("gemini-4-argon", "gemini-4-neon")
 # 好算的假單價（美元／百萬 token）
 FAKE_PRICES = {
-    "claude": [(None, {"input": 1.0, "output": 10.0, "cacheWrite": 2.0, "cacheRead": 0.1})],
-    "gemini": [
-        ("2026-10-31", {"input": 1.0, "output": 10.0, "cacheRead": 0.1}),
-        (None, {"input": 2.0, "output": 20.0, "cacheRead": None}),
-    ],
+    **{
+        m: [(None, {"input": 1.0, "output": 10.0, "cacheWrite": 2.0, "cacheRead": 0.1})]
+        for m in CLAUDES
+    },
+    **{
+        m: [
+            ("2026-10-31", {"input": 1.0, "output": 10.0, "cacheRead": 0.1}),
+            (None, {"input": 2.0, "output": 20.0, "cacheRead": None}),
+        ]
+        for m in GEMINIS
+    },
 }
 
 
@@ -338,17 +345,40 @@ def test_cost_with_fake_prices(prices):
     assert usage.cost_usd("claude", None, "2026-10-21") is None
 
 
-def test_real_prices_hd26():
-    """單價表：Opus 5.5（2026-10-21 查）；Gemini 到 11/19 是 Argon global 促銷價，11/20 起 Neon。"""
-    assert usage.price("claude", "2026-10-21") == {
-        "input": 4.0,
-        "output": 20.0,
-        "cacheWrite": 5.0,
-        "cacheRead": 0.20,
-    }
-    assert usage.price("gemini", "2026-11-18") == {"input": 2.0, "output": 10.0, "cacheRead": 0.10}
-    assert usage.price("gemini", "2026-11-19") == {"input": 3.0, "output": 15.0, "cacheRead": 0.15}
-    assert set(config.PRICES) == set(config.MODELS)
+def test_real_prices():
+    """單價表照模型（HD69）：Opus 5.6 和 5.5 同價，舊的留著；Argon 12/1 起漲價。"""
+    opus = {"input": 4.0, "output": 20.0, "cacheWrite": 5.0, "cacheRead": 0.20}
+    assert usage.price("claude-opus-5-5", "2026-10-21") == opus
+    assert usage.price("claude-opus-5-6", "2026-12-27") == opus
+    argon = usage.price("gemini-4-argon", "2026-11-30"), usage.price("gemini-4-argon", "2026-12-01")
+    assert argon[0] == {"input": 2.0, "output": 10.0, "cacheRead": 0.10}
+    assert argon[1] == {"input": 4.0, "output": 20.0, "cacheRead": 0.20}
+    neon = {"input": 3.0, "output": 15.0, "cacheRead": 0.15}
+    assert usage.price("gemini-4-neon", "2026-11-19") == neon
+    named = {*config.MODELS.values(), *config.ALT_MODEL.values()}
+    old = {m for hist in config.UNLABELED_MODELS.values() for _, m in hist}
+    assert named | old <= set(config.PRICES)  # 現在用的、以前用過的都算得出來
+
+
+def test_model_of_old_records_hd69():
+    """沒寫 `model` 的舊戰績照日期判斷；寫了就照寫的。"""
+    assert usage.model_of("claude", {"status": "ok"}, "2026-12-26") == "claude-opus-5-5"
+    assert usage.model_of("claude", {"model": "claude-opus-5-6"}, "2026-12-27") == "claude-opus-5-6"
+    assert usage.model_of("gemini", {}, "2026-11-18") == "gemini-4-argon"
+    assert usage.model_of("gemini", {}, "2026-11-19") == "gemini-4-neon"
+    # 舊紀錄的費用和以前一樣
+    g = {"input": 1_000_000, "output": 0, "thinking": 0, "cacheRead": 0}
+    assert usage.cost_usd("gemini", g, "2026-11-18") == 2.0
+    assert usage.cost_usd("gemini", g, "2026-11-19") == 3.0
+
+
+def test_cost_of_calls_per_model_hd69():
+    """同一報有主要模型也有換模型評的：各照自己的單價。"""
+    g = {"input": 1_000_000, "output": 0, "thinking": 0, "cacheRead": 0}
+    calls = [("gemini-4-neon", g), ("gemini-4-argon", g), ("gemini-4-neon", None)]
+    assert usage.cost_of_calls("gemini", calls, "2026-12-26") == 7.0
+    assert usage.cost_of_calls("gemini", [("gemini-4-neon", None)], "2026-12-26") is None
+    assert usage.cost_of_calls("gemini", [("沒有的模型", g)], "2026-12-26") is None
 
 
 # ---- tools/ai_cost.py ----
@@ -431,3 +461,16 @@ def test_ai_cost_openai_only_when_used_hd63(tmp_path):
     assert after["total"]["openai"]["calls"] == 1 and "openai" in ai_cost.render(after)
     assert after["total"]["openai"]["costUsd"] is None  # 單價待查
     assert after["total"]["claude"] == before["total"]["claude"]
+
+
+def test_ai_cost_splits_models_hd69():
+    """期間裡換過模型：合計下面每個模型再列一行。"""
+    u = {"input": 100, "output": 10, "cacheRead": 0, "cacheWrite": 0}
+    old = {"run": "a", "claude": {"status": "ok", "usage": u}}
+    new = {"run": "b", "claude": {"status": "ok", "usage": u, "model": "claude-opus-5-6"}}
+    res = ai_cost.summarize([("2026-12-26", old), ("2026-12-27", new)])
+    split = res["byModel"]["claude"]
+    assert list(split) == ["claude-opus-5-5", "claude-opus-5-6"]
+    assert [s["calls"] for s in split.values()] == [1, 1] and res["total"]["claude"]["calls"] == 2
+    assert "claude-opus-5-6" in ai_cost.render(res)
+    assert "claude-opus-5-5" not in ai_cost.render(ai_cost.summarize([("2026-12-26", old)]))
