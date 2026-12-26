@@ -468,6 +468,16 @@ python tools/gust_factor_report.py ../hongthai-data --days 7
 偏差中位數（模式 − METAR，節）、平均比值；(2) `history/gustfactor/` 每個機場 IFS、GFS 各自的中位數、合併
 中位數與樣本數，最後一行全部機場合併（G 目前只用 IFS，HD19；GFS 與合併是對照）。
 
+冬季回顧（HD65；純讀、不連網、不改燈號）：`tools/winter_review.py` 拿北方 28 個機場的燈號對機場 METAR 實測（它們沒有
+停飛紀錄），列出漏掉與誤報、模擬幾種門檻、統計每報的來源失敗與 AI 評了幾個機場。`--out` 只換報告裡標記那行以後的表，
+前面人寫的結論留著：
+
+```sh
+python -m tools.winter_review --archive ../hongthai-data --from 2026-12-06 --to 2026-12-26 \
+  --split 2026-12-22T20:00Z --compare 2026-10-18 2026-11-10 \
+  --out report/winter-review-2026-12.md --json report/winter-review-2026-12.json
+```
+
 回測校準報告（HD46，`tools/calibration_report.py`；純讀、只用標準函式庫，不改 `assess.py`、門檻、每報的輸出）：
 「說高／中／低的時候，實際上各有多少比例真的大量取消或延誤」。
 

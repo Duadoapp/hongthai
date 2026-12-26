@@ -1,0 +1,4020 @@
+{
+ "from": "2026-12-06T00:00:00Z",
+ "to": "2026-12-26T01:07:00Z",
+ "runs": 87,
+ "byCause": {
+  "wind": [
+   198,
+   28,
+   19
+  ],
+  "snow": [
+   46,
+   7,
+   7
+  ],
+  "fog": [
+   381,
+   7,
+   6
+  ],
+  "rain": [
+   0,
+   0,
+   0
+  ]
+ },
+ "windObs": {
+  "20": 96,
+  "25": 71,
+  "30": 39,
+  "37": 13,
+  "n": 198
+ },
+ "split": {
+  "afterRuns": 14,
+  "afterEvents": 10
+ },
+ "episodes": [
+  [
+   "RJCK",
+   "12/25 12Z–12/25 18Z"
+  ],
+  [
+   "RJCM",
+   "12/26 00Z–12/26 06Z"
+  ],
+  [
+   "RJCW",
+   "12/19 06Z–12/19 12Z"
+  ],
+  [
+   "RJCW",
+   "12/23 06Z–12/23 12Z"
+  ],
+  [
+   "RJCW",
+   "12/26 00Z–12/26 06Z"
+  ],
+  [
+   "RJEC",
+   "12/06 18Z–12/07 00Z"
+  ],
+  [
+   "RJEC",
+   "12/25 12Z–12/25 18Z"
+  ],
+  [
+   "RJNK",
+   "12/25 18Z–12/26 00Z"
+  ],
+  [
+   "RJSI",
+   "12/12 00Z–12/12 06Z"
+  ],
+  [
+   "RJSI",
+   "12/18 00Z–12/18 12Z"
+  ],
+  [
+   "RJSN",
+   "12/17 18Z–12/18 00Z"
+  ],
+  [
+   "RJSS",
+   "12/07 12Z–12/07 18Z"
+  ],
+  [
+   "RJSS",
+   "12/17 18Z–12/18 00Z"
+  ],
+  [
+   "RKPC",
+   "12/07 06Z–12/07 12Z"
+  ],
+  [
+   "RKPC",
+   "12/25 06Z–12/25 18Z"
+  ],
+  [
+   "ZBAD",
+   "12/06 00Z–12/06 18Z"
+  ],
+  [
+   "ZBTJ",
+   "12/06 12Z–12/06 18Z"
+  ],
+  [
+   "ZYHB",
+   "12/22 18Z–12/23 06Z"
+  ],
+  [
+   "ZYTL",
+   "12/07 00Z–12/07 06Z"
+  ],
+  [
+   "ZYTX",
+   "12/23 00Z–12/23 06Z"
+  ]
+ ],
+ "falseAlarmsNow": [
+  [
+   "ZYTL",
+   "12/06 18Z–12/09 12Z",
+   193.0,
+   {
+    "litRuns": 83,
+    "highRuns": 55,
+    "causes": {
+     "snow": 2,
+     "wind": 81
+    },
+    "days": 3,
+    "basis": {
+     "official": 2,
+     "model": 81
+    },
+    "maxGust": 27,
+    "minVis": 6000
+   }
+  ],
+  [
+   "ZYTL",
+   "12/24 12Z–12/25 18Z",
+   96.0,
+   {
+    "litRuns": 54,
+    "highRuns": 21,
+    "causes": {
+     "wind": 54
+    },
+    "days": 5,
+    "basis": {
+     "model": 54
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCK",
+   "12/18 00Z–12/19 18Z",
+   78.0,
+   {
+    "litRuns": 78,
+    "highRuns": 0,
+    "causes": {
+     "wind": 78
+    },
+    "days": 6,
+    "basis": {
+     "model": 76,
+     "official": 2
+    },
+    "maxGust": 24,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZYTL",
+   "12/10 00Z–12/11 06Z",
+   51.0,
+   {
+    "litRuns": 51,
+    "highRuns": 0,
+    "causes": {
+     "wind": 51
+    },
+    "days": 4,
+    "basis": {
+     "model": 51
+    },
+    "maxGust": 25,
+    "minVis": 6000
+   }
+  ],
+  [
+   "RJCM",
+   "12/19 00Z–12/19 12Z",
+   31.0,
+   {
+    "litRuns": 27,
+    "highRuns": 2,
+    "causes": {
+     "wind": 27
+    },
+    "days": 4,
+    "basis": {
+     "model": 27
+    },
+    "maxGust": 19,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCW",
+   "12/18 06Z–12/18 12Z",
+   16.0,
+   {
+    "litRuns": 16,
+    "highRuns": 0,
+    "causes": {
+     "wind": 16
+    },
+    "days": 6,
+    "basis": {
+     "model": 16
+    },
+    "maxGust": 23,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJNK",
+   "12/17 00Z–12/18 06Z",
+   15.0,
+   {
+    "litRuns": 15,
+    "highRuns": 0,
+    "causes": {
+     "wind": 15
+    },
+    "days": 2,
+    "basis": {
+     "official": 15
+    },
+    "maxGust": 23,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/18 00Z–12/18 12Z",
+   11.0,
+   {
+    "litRuns": 11,
+    "highRuns": 0,
+    "causes": {
+     "wind": 11
+    },
+    "days": 4,
+    "basis": {
+     "model": 11
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/19 06Z–12/20 00Z",
+   10.0,
+   {
+    "litRuns": 10,
+    "highRuns": 0,
+    "causes": {
+     "snow": 10
+    },
+    "days": 2,
+    "basis": {
+     "official": 10
+    },
+    "maxGust": 14,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJSS",
+   "12/25 00Z–12/25 12Z",
+   10.0,
+   {
+    "litRuns": 10,
+    "highRuns": 0,
+    "causes": {
+     "snow": 10
+    },
+    "days": 3,
+    "basis": {
+     "model": 4,
+     "official": 6
+    },
+    "maxGust": 9,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RJCW",
+   "12/24 06Z–12/24 12Z",
+   8.0,
+   {
+    "litRuns": 8,
+    "highRuns": 0,
+    "causes": {
+     "wind": 8
+    },
+    "days": 2,
+    "basis": {
+     "model": 8
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/20 00Z–12/20 06Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "wind": 7
+    },
+    "days": 3,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCK",
+   "12/23 18Z–12/24 00Z",
+   6.0,
+   {
+    "litRuns": 2,
+    "highRuns": 2,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "official": 2
+    },
+    "maxGust": 4,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/11 06Z–12/11 12Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "snow": 4
+    },
+    "days": 2,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/26 00Z–12/26 06Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "wind": 4
+    },
+    "days": 1,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZSQD",
+   "12/25 00Z–12/25 12Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "wind": 4
+    },
+    "days": 1,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 16,
+    "minVis": 7000
+   }
+  ],
+  [
+   "ZYTX",
+   "12/20 18Z–12/21 06Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "fog": 4
+    },
+    "days": 1,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 4,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJSN",
+   "12/24 00Z–12/24 12Z",
+   3.0,
+   {
+    "litRuns": 3,
+    "highRuns": 0,
+    "causes": {
+     "wind": 3
+    },
+    "days": 2,
+    "basis": {
+     "official": 3
+    },
+    "maxGust": 21,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/24 00Z–12/24 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "wind": 2
+    },
+    "days": 1,
+    "basis": {
+     "official": 2
+    },
+    "maxGust": 6,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJNK",
+   "12/12 00Z–12/12 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 9,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/13 00Z–12/13 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSN",
+   "12/18 12Z–12/18 18Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 20,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSS",
+   "12/24 00Z–12/24 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSI",
+   "12/21 18Z–12/22 00Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 4,
+    "minVis": 8000
+   }
+  ],
+  [
+   "ZBAA",
+   "12/26 00Z–12/26 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 2,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZBTJ",
+   "12/06 12Z–12/06 18Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "snow": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 8,
+    "minVis": 8000
+   }
+  ]
+ ],
+ "misses": [
+  [
+   "RJEC",
+   "12/06 18Z–12/07 00Z",
+   3.0,
+   {
+    "level": 2,
+    "causes": [
+     "fog"
+    ],
+    "darkRuns": 9,
+    "runs": 9,
+    "lastDarkSlots": 1,
+    "metar": "METAR RJEC 062000Z AUTO 16003KT 0100 R34/0500VP2000D FG OVC000 M11/M12 Q1023"
+   }
+  ],
+  [
+   "RJSS",
+   "12/07 12Z–12/07 18Z",
+   3.0,
+   {
+    "level": 2,
+    "causes": [
+     "fog"
+    ],
+    "darkRuns": 12,
+    "runs": 12,
+    "lastDarkSlots": 1,
+    "metar": "METAR RJSS 071300Z AUTO 35004KT 1700 -RA BR BKN001 OVC008 09/08 Q1017"
+   }
+  ],
+  [
+   "RJCW",
+   "12/23 06Z–12/23 12Z",
+   2.75,
+   {
+    "level": 2,
+    "causes": [
+     "fog",
+     "snow"
+    ],
+    "darkRuns": 7,
+    "runs": 8,
+    "lastDarkSlots": 1,
+    "metar": "METAR RJCW 230900Z 12003KT 0500 R08/0550V1700D SHSN VV005 M01/M01 Q1020"
+   }
+  ],
+  [
+   "RJSI",
+   "12/18 00Z–12/18 12Z",
+   2.125,
+   {
+    "level": 2,
+    "causes": [
+     "wind"
+    ],
+    "darkRuns": 9,
+    "runs": 16,
+    "lastDarkSlots": 2,
+    "metar": "METAR RJSI 180800Z 28017G37KT 230V310 9999 -SHRA FEW010 SCT020 BKN035 03/01 Q1016"
+   }
+  ],
+  [
+   "RJSS",
+   "12/17 18Z–12/18 00Z",
+   1.75,
+   {
+    "level": 1,
+    "causes": [
+     "wind"
+    ],
+    "darkRuns": 6,
+    "runs": 8,
+    "lastDarkSlots": 1,
+    "metar": "METAR RJSS 172000Z AUTO 27027G38KT 9999 -RA FEW017 11/04 Q1008"
+   }
+  ],
+  [
+   "ZYTL",
+   "12/07 00Z–12/07 06Z",
+   1.75,
+   {
+    "level": 2,
+    "causes": [
+     "snow"
+    ],
+    "darkRuns": 3,
+    "runs": 8,
+    "lastDarkSlots": 1,
+    "metar": "METAR ZYTL 070100Z 33006G12MPS 300V010 6000 -PL SCT009 OVC030 M04/M06 Q1021 NOSIG"
+   }
+  ],
+  [
+   "ZBAD",
+   "12/06 00Z–12/06 18Z",
+   1.667,
+   {
+    "level": 2,
+    "causes": [
+     "snow"
+    ],
+    "darkRuns": 5,
+    "runs": 6,
+    "lastDarkSlots": 0,
+    "metar": "METAR ZBAD 060200Z 10004MPS 9999 -PL OVC033 02/M03 Q1023 NOSIG"
+   }
+  ],
+  [
+   "ZBTJ",
+   "12/06 12Z–12/06 18Z",
+   1.667,
+   {
+    "level": 2,
+    "causes": [
+     "snow"
+    ],
+    "darkRuns": 5,
+    "runs": 6,
+    "lastDarkSlots": 0,
+    "metar": "METAR ZBTJ 061300Z 01004MPS 340V040 8000 -PL BKN010 OVC046 M01/M03 Q1025 REPL BECMG TL1430 BKN009"
+   }
+  ],
+  [
+   "ZYHB",
+   "12/22 18Z–12/23 06Z",
+   1.625,
+   {
+    "level": 2,
+    "causes": [
+     "fog"
+    ],
+    "darkRuns": 13,
+    "runs": 16,
+    "lastDarkSlots": 0,
+    "metar": "METAR ZYHB 230100Z 34002MPS 310V010 0200 R23R/0200N R23L/0800D FZFG VV001 M15/M16 Q1023 BECMG TL0230 1000 BR SCT005"
+   }
+  ],
+  [
+   "ZYTX",
+   "12/23 00Z–12/23 06Z",
+   1.5,
+   {
+    "level": 2,
+    "causes": [
+     "fog"
+    ],
+    "darkRuns": 6,
+    "runs": 8,
+    "lastDarkSlots": 0,
+    "metar": "METAR ZYTX 230100Z VRB01MPS 0100 R24/0125N FZFG NSC M08/M09 Q1028 BECMG TL0230 0700"
+   }
+  ],
+  [
+   "RKPC",
+   "12/07 06Z–12/07 12Z",
+   1.364,
+   {
+    "level": 1,
+    "causes": [
+     "wind"
+    ],
+    "darkRuns": 4,
+    "runs": 11,
+    "lastDarkSlots": 1,
+    "metar": "METAR RKPC 070800Z 25020G38KT 9999 SCT014 BKN025 BKN080 22/19 Q1006 NOSIG"
+   }
+  ],
+  [
+   "RKPC",
+   "12/25 06Z–12/25 18Z",
+   1.25,
+   {
+    "level": 1,
+    "causes": [
+     "wind"
+    ],
+    "darkRuns": 4,
+    "runs": 16,
+    "lastDarkSlots": 1,
+    "metar": "METAR RKPC 250800Z 33022G38KT 9999 -RA BKN025 06/M01 Q1023 WS ALL RWY NOSIG"
+   }
+  ],
+  [
+   "RJSI",
+   "12/12 00Z–12/12 06Z",
+   0.875,
+   {
+    "level": 1,
+    "causes": [
+     "fog"
+    ],
+    "darkRuns": 7,
+    "runs": 8,
+    "lastDarkSlots": 0,
+    "metar": "METAR RJSI 120100Z 29003KT 250V330 2000 R20/1200VP2000U BR FEW001 BKN002 BKN110 01/01 Q1027"
+   }
+  ],
+  [
+   "RJEC",
+   "12/25 12Z–12/25 18Z",
+   0.5,
+   {
+    "level": 1,
+    "causes": [
+     "fog",
+     "snow"
+    ],
+    "darkRuns": 4,
+    "runs": 8,
+    "lastDarkSlots": 0,
+    "metar": "METAR RJEC 251300Z AUTO 35009KT 0900 R34/1300V1900U SN FEW006 OVC008 M06/M07 Q0999"
+   }
+  ],
+  [
+   "RJNK",
+   "12/25 18Z–12/26 00Z",
+   0.5,
+   {
+    "level": 1,
+    "causes": [
+     "wind"
+    ],
+    "darkRuns": 4,
+    "runs": 8,
+    "lastDarkSlots": 0,
+    "metar": "METAR RJNK 252000Z 34021G31KT 5000 -SHRASN FEW015 SCT020 BKN030 04/M00 Q1010"
+   }
+  ]
+ ],
+ "falseAlarms": [
+  [
+   "ZYTL",
+   "12/06 18Z–12/09 12Z",
+   193.0,
+   {
+    "litRuns": 83,
+    "highRuns": 55,
+    "causes": {
+     "snow": 2,
+     "wind": 81
+    },
+    "days": 3,
+    "basis": {
+     "official": 2,
+     "model": 81
+    },
+    "maxGust": 27,
+    "minVis": 6000
+   }
+  ],
+  [
+   "ZYTL",
+   "12/24 12Z–12/25 18Z",
+   96.0,
+   {
+    "litRuns": 54,
+    "highRuns": 21,
+    "causes": {
+     "wind": 54
+    },
+    "days": 5,
+    "basis": {
+     "model": 54
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZYTL",
+   "12/09 18Z–12/11 06Z",
+   65.0,
+   {
+    "litRuns": 65,
+    "highRuns": 0,
+    "causes": {
+     "fog": 14,
+     "wind": 51
+    },
+    "days": 4,
+    "basis": {
+     "model": 65
+    },
+    "maxGust": 25,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJEC",
+   "12/21 00Z–12/23 00Z",
+   43.0,
+   {
+    "litRuns": 43,
+    "highRuns": 0,
+    "causes": {
+     "fog": 43
+    },
+    "days": 4,
+    "basis": {
+     "model": 43
+    },
+    "maxGust": 13,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/07 18Z–12/08 18Z",
+   42.0,
+   {
+    "litRuns": 42,
+    "highRuns": 0,
+    "causes": {
+     "fog": 42
+    },
+    "days": 2,
+    "basis": {
+     "model": 42
+    },
+    "maxGust": 10,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSA",
+   "12/11 06Z–12/13 06Z",
+   33.0,
+   {
+    "litRuns": 33,
+    "highRuns": 0,
+    "causes": {
+     "fog": 33
+    },
+    "days": 6,
+    "basis": {
+     "model": 33
+    },
+    "maxGust": 10,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RJCM",
+   "12/19 00Z–12/19 12Z",
+   31.0,
+   {
+    "litRuns": 27,
+    "highRuns": 2,
+    "causes": {
+     "wind": 27
+    },
+    "days": 4,
+    "basis": {
+     "model": 27
+    },
+    "maxGust": 19,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/10 12Z–12/11 18Z",
+   29.0,
+   {
+    "litRuns": 29,
+    "highRuns": 0,
+    "causes": {
+     "fog": 25,
+     "snow": 4
+    },
+    "days": 4,
+    "basis": {
+     "model": 25,
+     "official": 4
+    },
+    "maxGust": 9,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSA",
+   "12/18 18Z–12/19 12Z",
+   24.0,
+   {
+    "litRuns": 24,
+    "highRuns": 0,
+    "causes": {
+     "fog": 24
+    },
+    "days": 3,
+    "basis": {
+     "model": 24
+    },
+    "maxGust": 20,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSS",
+   "12/24 18Z–12/25 18Z",
+   24.0,
+   {
+    "litRuns": 24,
+    "highRuns": 0,
+    "causes": {
+     "fog": 14,
+     "snow": 10
+    },
+    "days": 5,
+    "basis": {
+     "model": 18,
+     "official": 6
+    },
+    "maxGust": 9,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RKTU",
+   "12/14 06Z–12/15 18Z",
+   24.0,
+   {
+    "litRuns": 24,
+    "highRuns": 0,
+    "causes": {
+     "fog": 24
+    },
+    "days": 3,
+    "basis": {
+     "model": 24
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZYCC",
+   "12/10 06Z–12/11 00Z",
+   22.0,
+   {
+    "litRuns": 22,
+    "highRuns": 0,
+    "causes": {
+     "fog": 22
+    },
+    "days": 4,
+    "basis": {
+     "model": 22
+    },
+    "maxGust": 6,
+    "minVis": 6000
+   }
+  ],
+  [
+   "RJSS",
+   "12/10 12Z–12/11 00Z",
+   21.0,
+   {
+    "litRuns": 21,
+    "highRuns": 0,
+    "causes": {
+     "fog": 21
+    },
+    "days": 2,
+    "basis": {
+     "model": 21
+    },
+    "maxGust": 9,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSS",
+   "12/16 00Z–12/17 06Z",
+   21.0,
+   {
+    "litRuns": 21,
+    "highRuns": 0,
+    "causes": {
+     "fog": 21
+    },
+    "days": 5,
+    "basis": {
+     "model": 21
+    },
+    "maxGust": 11,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJCW",
+   "12/18 06Z–12/18 12Z",
+   16.0,
+   {
+    "litRuns": 16,
+    "highRuns": 0,
+    "causes": {
+     "wind": 16
+    },
+    "days": 6,
+    "basis": {
+     "model": 16
+    },
+    "maxGust": 23,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSS",
+   "12/13 18Z–12/14 18Z",
+   16.0,
+   {
+    "litRuns": 16,
+    "highRuns": 0,
+    "causes": {
+     "fog": 16
+    },
+    "days": 4,
+    "basis": {
+     "model": 16
+    },
+    "maxGust": 13,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKPC",
+   "12/13 00Z–12/14 00Z",
+   16.0,
+   {
+    "litRuns": 16,
+    "highRuns": 0,
+    "causes": {
+     "fog": 16
+    },
+    "days": 4,
+    "basis": {
+     "model": 16
+    },
+    "maxGust": 13,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RKSI",
+   "12/16 00Z–12/17 00Z",
+   16.0,
+   {
+    "litRuns": 16,
+    "highRuns": 0,
+    "causes": {
+     "fog": 16
+    },
+    "days": 4,
+    "basis": {
+     "model": 16
+    },
+    "maxGust": 14,
+    "minVis": 7000
+   }
+  ],
+  [
+   "RJNK",
+   "12/17 00Z–12/18 06Z",
+   15.0,
+   {
+    "litRuns": 15,
+    "highRuns": 0,
+    "causes": {
+     "wind": 15
+    },
+    "days": 2,
+    "basis": {
+     "official": 15
+    },
+    "maxGust": 23,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSA",
+   "12/08 12Z–12/09 00Z",
+   14.0,
+   {
+    "litRuns": 14,
+    "highRuns": 0,
+    "causes": {
+     "fog": 14
+    },
+    "days": 1,
+    "basis": {
+     "model": 14
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSI",
+   "12/10 00Z–12/10 12Z",
+   14.0,
+   {
+    "litRuns": 14,
+    "highRuns": 0,
+    "causes": {
+     "fog": 14
+    },
+    "days": 1,
+    "basis": {
+     "model": 14
+    },
+    "maxGust": 9,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/18 00Z–12/18 12Z",
+   13.0,
+   {
+    "litRuns": 13,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2,
+     "wind": 11
+    },
+    "days": 4,
+    "basis": {
+     "model": 13
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/19 06Z–12/20 00Z",
+   12.0,
+   {
+    "litRuns": 12,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2,
+     "snow": 10
+    },
+    "days": 3,
+    "basis": {
+     "model": 2,
+     "official": 10
+    },
+    "maxGust": 14,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJCW",
+   "12/11 00Z–12/11 12Z",
+   12.0,
+   {
+    "litRuns": 12,
+    "highRuns": 0,
+    "causes": {
+     "fog": 12
+    },
+    "days": 3,
+    "basis": {
+     "model": 12
+    },
+    "maxGust": 22,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/11 06Z–12/11 12Z",
+   10.0,
+   {
+    "litRuns": 10,
+    "highRuns": 0,
+    "causes": {
+     "fog": 10
+    },
+    "days": 4,
+    "basis": {
+     "model": 10
+    },
+    "maxGust": 4,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSN",
+   "12/19 00Z–12/19 18Z",
+   10.0,
+   {
+    "litRuns": 10,
+    "highRuns": 0,
+    "causes": {
+     "fog": 10
+    },
+    "days": 4,
+    "basis": {
+     "model": 10
+    },
+    "maxGust": 9,
+    "minVis": 7000
+   }
+  ],
+  [
+   "RJSN",
+   "12/14 18Z–12/15 06Z",
+   9.0,
+   {
+    "litRuns": 9,
+    "highRuns": 0,
+    "causes": {
+     "fog": 9
+    },
+    "days": 2,
+    "basis": {
+     "model": 9
+    },
+    "maxGust": 18,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/21 18Z–12/22 06Z",
+   8.0,
+   {
+    "litRuns": 8,
+    "highRuns": 0,
+    "causes": {
+     "fog": 8
+    },
+    "days": 2,
+    "basis": {
+     "model": 8
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCK",
+   "12/23 18Z–12/24 12Z",
+   8.0,
+   {
+    "litRuns": 4,
+    "highRuns": 2,
+    "causes": {
+     "fog": 4
+    },
+    "days": 2,
+    "basis": {
+     "official": 2,
+     "model": 2
+    },
+    "maxGust": 4,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCW",
+   "12/24 06Z–12/24 12Z",
+   8.0,
+   {
+    "litRuns": 8,
+    "highRuns": 0,
+    "causes": {
+     "wind": 8
+    },
+    "days": 2,
+    "basis": {
+     "model": 8
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSS",
+   "12/14 12Z–12/15 06Z",
+   8.0,
+   {
+    "litRuns": 8,
+    "highRuns": 0,
+    "causes": {
+     "fog": 8
+    },
+    "days": 1,
+    "basis": {
+     "model": 8
+    },
+    "maxGust": 10,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKTU",
+   "12/09 00Z–12/10 00Z",
+   8.0,
+   {
+    "litRuns": 8,
+    "highRuns": 0,
+    "causes": {
+     "fog": 8
+    },
+    "days": 2,
+    "basis": {
+     "model": 8
+    },
+    "maxGust": 6,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RJCM",
+   "12/20 00Z–12/20 06Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "wind": 7
+    },
+    "days": 3,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCW",
+   "12/09 00Z–12/09 12Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 7
+    },
+    "days": 3,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 26,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJSA",
+   "12/14 00Z–12/14 18Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 7
+    },
+    "days": 2,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 5,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/24 00Z–12/24 12Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5,
+     "wind": 2
+    },
+    "days": 4,
+    "basis": {
+     "model": 5,
+     "official": 2
+    },
+    "maxGust": 6,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RKSI",
+   "12/14 06Z–12/15 00Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 7
+    },
+    "days": 1,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 10,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKTN",
+   "12/09 00Z–12/09 18Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 7
+    },
+    "days": 3,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 7,
+    "minVis": 6000
+   }
+  ],
+  [
+   "RKTN",
+   "12/24 18Z–12/25 06Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 7
+    },
+    "days": 1,
+    "basis": {
+     "model": 7
+    },
+    "maxGust": 7,
+    "minVis": 8000
+   }
+  ],
+  [
+   "ZSQD",
+   "12/24 12Z–12/25 12Z",
+   7.0,
+   {
+    "litRuns": 7,
+    "highRuns": 0,
+    "causes": {
+     "fog": 3,
+     "wind": 4
+    },
+    "days": 3,
+    "basis": {
+     "model": 3,
+     "official": 4
+    },
+    "maxGust": 16,
+    "minVis": 7000
+   }
+  ],
+  [
+   "RJSA",
+   "12/21 18Z–12/22 12Z",
+   6.0,
+   {
+    "litRuns": 6,
+    "highRuns": 0,
+    "causes": {
+     "fog": 6
+    },
+    "days": 2,
+    "basis": {
+     "model": 6
+    },
+    "maxGust": 7,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKTU",
+   "12/13 06Z–12/14 00Z",
+   6.0,
+   {
+    "litRuns": 6,
+    "highRuns": 0,
+    "causes": {
+     "fog": 6
+    },
+    "days": 2,
+    "basis": {
+     "model": 6
+    },
+    "maxGust": 5,
+    "minVis": 6000
+   }
+  ],
+  [
+   "ZBAD",
+   "12/11 12Z–12/12 00Z",
+   6.0,
+   {
+    "litRuns": 6,
+    "highRuns": 0,
+    "causes": {
+     "fog": 6
+    },
+    "days": 2,
+    "basis": {
+     "model": 6
+    },
+    "maxGust": 4,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCH",
+   "12/17 12Z–12/18 06Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 2,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 13,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/12 06Z–12/12 12Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 3,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/25 06Z–12/25 12Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 2,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 5,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RJCW",
+   "12/14 00Z–12/14 12Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 3,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 15,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJNK",
+   "12/19 06Z–12/20 00Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 2,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 18,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSS",
+   "12/19 06Z–12/19 18Z",
+   5.0,
+   {
+    "litRuns": 5,
+    "highRuns": 0,
+    "causes": {
+     "fog": 5
+    },
+    "days": 2,
+    "basis": {
+     "model": 5
+    },
+    "maxGust": 7,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/26 00Z–12/26 06Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "wind": 4
+    },
+    "days": 1,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 25,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZYTX",
+   "12/20 18Z–12/21 06Z",
+   4.0,
+   {
+    "litRuns": 4,
+    "highRuns": 0,
+    "causes": {
+     "fog": 4
+    },
+    "days": 1,
+    "basis": {
+     "official": 4
+    },
+    "maxGust": 4,
+    "minVis": 5000
+   }
+  ],
+  [
+   "RJSI",
+   "12/10 06Z–12/10 12Z",
+   3.0,
+   {
+    "litRuns": 3,
+    "highRuns": 0,
+    "causes": {
+     "fog": 3
+    },
+    "days": 1,
+    "basis": {
+     "model": 3
+    },
+    "maxGust": 5,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSN",
+   "12/24 00Z–12/24 12Z",
+   3.0,
+   {
+    "litRuns": 3,
+    "highRuns": 0,
+    "causes": {
+     "wind": 3
+    },
+    "days": 2,
+    "basis": {
+     "official": 3
+    },
+    "maxGust": 21,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCK",
+   "12/12 12Z–12/13 00Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 5,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/10 00Z–12/10 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 2,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 7,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJCM",
+   "12/15 00Z–12/15 06Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 2,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 6,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSA",
+   "12/16 00Z–12/16 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 2,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSA",
+   "12/22 18Z–12/23 06Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 6,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/22 00Z–12/22 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 2,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKPK",
+   "12/20 12Z–12/21 00Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 10,
+    "minVis": 9000
+   }
+  ],
+  [
+   "RKSI",
+   "12/13 12Z–12/14 00Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 15,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSI",
+   "12/21 00Z–12/21 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 5,
+    "minVis": 9000
+   }
+  ],
+  [
+   "RKSS",
+   "12/10 00Z–12/10 12Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 8,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZBAA",
+   "12/24 06Z–12/24 18Z",
+   2.0,
+   {
+    "litRuns": 2,
+    "highRuns": 0,
+    "causes": {
+     "fog": 2
+    },
+    "days": 1,
+    "basis": {
+     "model": 2
+    },
+    "maxGust": 4,
+    "minVis": 7000
+   }
+  ],
+  [
+   "RJCW",
+   "12/21 00Z–12/21 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 14,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJNK",
+   "12/12 00Z–12/12 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 9,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/08 06Z–12/08 12Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 15,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSI",
+   "12/13 00Z–12/13 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSN",
+   "12/18 12Z–12/18 18Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 20,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RJSS",
+   "12/24 00Z–12/24 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 3,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKPC",
+   "12/08 00Z–12/08 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 6,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSI",
+   "12/21 18Z–12/22 00Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 4,
+    "minVis": 8000
+   }
+  ],
+  [
+   "RKSI",
+   "12/24 18Z–12/25 00Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 7,
+    "minVis": 9999
+   }
+  ],
+  [
+   "RKSS",
+   "12/24 18Z–12/25 00Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 10,
+    "minVis": 6000
+   }
+  ],
+  [
+   "RKTU",
+   "12/20 12Z–12/20 18Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "fog": 1
+    },
+    "days": 1,
+    "basis": {
+     "model": 1
+    },
+    "maxGust": 1,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZBAA",
+   "12/26 00Z–12/26 06Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "wind": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 2,
+    "minVis": 9999
+   }
+  ],
+  [
+   "ZBTJ",
+   "12/06 12Z–12/06 18Z",
+   1.0,
+   {
+    "litRuns": 1,
+    "highRuns": 0,
+    "causes": {
+     "snow": 1
+    },
+    "days": 1,
+    "basis": {
+     "official": 1
+    },
+    "maxGust": 8,
+    "minVis": 8000
+   }
+  ]
+ ],
+ "sims": {
+  "north": {
+   "now": {
+    "all": {
+     "hit": 37,
+     "false": 219,
+     "miss": 56,
+     "quiet": 8513
+    },
+    "near": {
+     "hit": 11,
+     "false": 61,
+     "miss": 12,
+     "quiet": 1877
+    }
+   },
+   "oldfog": {
+    "all": {
+     "hit": 45,
+     "false": 614,
+     "miss": 48,
+     "quiet": 8118
+    },
+    "near": {
+     "hit": 11,
+     "false": 64,
+     "miss": 12,
+     "quiet": 1874
+    }
+   },
+   "max": {
+    "all": {
+     "hit": 41,
+     "false": 355,
+     "miss": 52,
+     "quiet": 8377
+    },
+    "near": {
+     "hit": 15,
+     "false": 197,
+     "miss": 8,
+     "quiet": 1741
+    }
+   },
+   "maxwind": {
+    "all": {
+     "hit": 40,
+     "false": 264,
+     "miss": 53,
+     "quiet": 8468
+    },
+    "near": {
+     "hit": 14,
+     "false": 106,
+     "miss": 9,
+     "quiet": 1832
+    }
+   },
+   "taf35": {
+    "all": {
+     "hit": 40,
+     "false": 232,
+     "miss": 53,
+     "quiet": 8500
+    },
+    "near": {
+     "hit": 14,
+     "false": 74,
+     "miss": 9,
+     "quiet": 1864
+    }
+   },
+   "snow3": {
+    "all": {
+     "hit": 42,
+     "false": 241,
+     "miss": 51,
+     "quiet": 8491
+    },
+    "near": {
+     "hit": 12,
+     "false": 61,
+     "miss": 11,
+     "quiet": 1877
+    }
+   },
+   "warnsnow": {
+    "all": {
+     "hit": 37,
+     "false": 263,
+     "miss": 56,
+     "quiet": 8469
+    },
+    "near": {
+     "hit": 11,
+     "false": 105,
+     "miss": 12,
+     "quiet": 1833
+    }
+   },
+   "warnwind": {
+    "all": {
+     "hit": 37,
+     "false": 246,
+     "miss": 56,
+     "quiet": 8486
+    },
+    "near": {
+     "hit": 11,
+     "false": 88,
+     "miss": 12,
+     "quiet": 1850
+    }
+   },
+   "revote": {
+    "all": {
+     "hit": 37,
+     "false": 231,
+     "miss": 56,
+     "quiet": 8501
+    },
+    "near": {
+     "hit": 11,
+     "false": 61,
+     "miss": 12,
+     "quiet": 1877
+    }
+   },
+   "meancross": {
+    "all": {
+     "hit": 37,
+     "false": 172,
+     "miss": 56,
+     "quiet": 8560
+    },
+    "near": {
+     "hit": 11,
+     "false": 61,
+     "miss": 12,
+     "quiet": 1877
+    }
+   },
+   "cross33": {
+    "all": {
+     "hit": 33,
+     "false": 166,
+     "miss": 60,
+     "quiet": 8566
+    },
+    "near": {
+     "hit": 11,
+     "false": 60,
+     "miss": 12,
+     "quiet": 1878
+    }
+   },
+   "both": {
+    "all": {
+     "hit": 40,
+     "false": 185,
+     "miss": 53,
+     "quiet": 8547
+    },
+    "near": {
+     "hit": 14,
+     "false": 74,
+     "miss": 9,
+     "quiet": 1864
+    }
+   }
+  },
+  "flights": {
+   "now": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "oldfog": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "max": {
+    "all": {
+     "hit": 1,
+     "false": 59,
+     "miss": 87,
+     "quiet": 1482
+    },
+    "near": {
+     "hit": 1,
+     "false": 19,
+     "miss": 21,
+     "quiet": 326
+    }
+   },
+   "maxwind": {
+    "all": {
+     "hit": 1,
+     "false": 52,
+     "miss": 87,
+     "quiet": 1489
+    },
+    "near": {
+     "hit": 1,
+     "false": 12,
+     "miss": 21,
+     "quiet": 333
+    }
+   },
+   "taf35": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "snow3": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "warnsnow": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "warnwind": {
+    "all": {
+     "hit": 0,
+     "false": 48,
+     "miss": 88,
+     "quiet": 1493
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "revote": {
+    "all": {
+     "hit": 0,
+     "false": 44,
+     "miss": 88,
+     "quiet": 1497
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "meancross": {
+    "all": {
+     "hit": 0,
+     "false": 11,
+     "miss": 88,
+     "quiet": 1530
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "cross33": {
+    "all": {
+     "hit": 0,
+     "false": 11,
+     "miss": 88,
+     "quiet": 1530
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   },
+   "both": {
+    "all": {
+     "hit": 0,
+     "false": 11,
+     "miss": 88,
+     "quiet": 1530
+    },
+    "near": {
+     "hit": 0,
+     "false": 8,
+     "miss": 22,
+     "quiet": 337
+    }
+   }
+  },
+  "compare": {
+   "now": {
+    "all": {
+     "hit": 110,
+     "false": 66,
+     "miss": 72,
+     "quiet": 2179
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "oldfog": {
+    "all": {
+     "hit": 110,
+     "false": 66,
+     "miss": 72,
+     "quiet": 2179
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "max": {
+    "all": {
+     "hit": 114,
+     "false": 75,
+     "miss": 68,
+     "quiet": 2170
+    },
+    "near": {
+     "hit": 30,
+     "false": 26,
+     "miss": 7,
+     "quiet": 427
+    }
+   },
+   "maxwind": {
+    "all": {
+     "hit": 110,
+     "false": 76,
+     "miss": 72,
+     "quiet": 2169
+    },
+    "near": {
+     "hit": 26,
+     "false": 27,
+     "miss": 11,
+     "quiet": 426
+    }
+   },
+   "taf35": {
+    "all": {
+     "hit": 110,
+     "false": 68,
+     "miss": 72,
+     "quiet": 2177
+    },
+    "near": {
+     "hit": 26,
+     "false": 19,
+     "miss": 11,
+     "quiet": 434
+    }
+   },
+   "snow3": {
+    "all": {
+     "hit": 110,
+     "false": 66,
+     "miss": 72,
+     "quiet": 2179
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "warnsnow": {
+    "all": {
+     "hit": 110,
+     "false": 66,
+     "miss": 72,
+     "quiet": 2179
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "warnwind": {
+    "all": {
+     "hit": 110,
+     "false": 66,
+     "miss": 72,
+     "quiet": 2179
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "revote": {
+    "all": {
+     "hit": 110,
+     "false": 63,
+     "miss": 72,
+     "quiet": 2182
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "meancross": {
+    "all": {
+     "hit": 109,
+     "false": 53,
+     "miss": 73,
+     "quiet": 2192
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "cross33": {
+    "all": {
+     "hit": 107,
+     "false": 51,
+     "miss": 75,
+     "quiet": 2194
+    },
+    "near": {
+     "hit": 26,
+     "false": 17,
+     "miss": 11,
+     "quiet": 436
+    }
+   },
+   "both": {
+    "all": {
+     "hit": 109,
+     "false": 55,
+     "miss": 73,
+     "quiet": 2190
+    },
+    "near": {
+     "hit": 26,
+     "false": 19,
+     "miss": 11,
+     "quiet": 434
+    }
+   }
+  }
+ },
+ "health": {
+  "runs": 87,
+  "scheduled": 81,
+  "missing": [],
+  "manual": 6,
+  "maxDelayMin": 1.4,
+  "openmeteo": {
+   "runs": 87,
+   "ok": 85,
+   "http429": [
+    {
+     "run": "2026-12-06T01:41:00Z",
+     "reason": "hourly",
+     "ok": false
+    }
+   ],
+   "otherFail": [
+    {
+     "run": "2026-12-11T01:06:00Z",
+     "error": "timeout"
+    }
+   ],
+   "partial": 2
+  },
+  "fails": {
+   "ecmwf": {
+    "timeout": 28
+   },
+   "aifs": {
+    "timeout": 19
+   },
+   "aigfs": {
+    "no_run": 10
+   },
+   "openmeteo": {
+    "http_429": 1,
+    "timeout": 1
+   },
+   "cwa": {
+    "timeout": 4
+   },
+   "cwaTyphoon": {
+    "timeout": 4
+   },
+   "swic": {
+    "timeout": 1
+   },
+   "flights": {
+    "VMMC:http_504": 2
+   },
+   "tdx": {
+    "token_http": 1
+   }
+  },
+  "seconds": {
+   "2026-12-06": [
+    658.1,
+    390.9,
+    236.1,
+    324.7,
+    443.3,
+    450.9,
+    286.0,
+    408.8,
+    620.8,
+    599.2
+   ],
+   "2026-12-07": [
+    508.8,
+    502.5,
+    601.7,
+    603.4
+   ],
+   "2026-12-08": [
+    629.3,
+    536.2,
+    506.7,
+    555.5
+   ],
+   "2026-12-09": [
+    548.1,
+    642.1,
+    708.4,
+    369.1
+   ],
+   "2026-12-10": [
+    851.3,
+    685.9,
+    703.4,
+    377.6
+   ],
+   "2026-12-11": [
+    672.5,
+    568.6,
+    623.3,
+    521.3
+   ],
+   "2026-12-12": [
+    752.5,
+    703.1,
+    591.5,
+    492.4
+   ],
+   "2026-12-13": [
+    667.4,
+    526.0,
+    614.0,
+    654.5
+   ],
+   "2026-12-14": [
+    774.7,
+    608.7,
+    546.3,
+    758.8
+   ],
+   "2026-12-15": [
+    830.7,
+    557.4,
+    453.7,
+    758.2
+   ],
+   "2026-12-16": [
+    746.7,
+    678.3,
+    450.1,
+    542.0
+   ],
+   "2026-12-17": [
+    796.2,
+    721.1,
+    528.6,
+    610.5
+   ],
+   "2026-12-18": [
+    777.5,
+    619.1,
+    692.0,
+    679.1
+   ],
+   "2026-12-19": [
+    901.1,
+    704.6,
+    683.1,
+    724.3
+   ],
+   "2026-12-20": [
+    776.1,
+    760.7,
+    661.6,
+    761.9
+   ],
+   "2026-12-21": [
+    629.5,
+    680.4,
+    706.2,
+    759.9
+   ],
+   "2026-12-22": [
+    714.2,
+    714.7,
+    705.0,
+    238.6
+   ],
+   "2026-12-23": [
+    425.5,
+    391.2,
+    384.2,
+    342.4
+   ],
+   "2026-12-24": [
+    575.2,
+    318.2,
+    225.0,
+    298.6
+   ],
+   "2026-12-25": [
+    343.7,
+    252.8,
+    224.7,
+    317.2
+   ],
+   "2026-12-26": [
+    449.2
+   ]
+  }
+ },
+ "ai": [
+  {
+   "run": "2026-12-06T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 86.7,
+   "costUsd": {
+    "claude": 0.939712,
+    "gemini": 0.429429
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 43,
+      "daily_cap": 10,
+      "ok": 10
+     },
+     "airports": [
+      "RJFK",
+      "RJFF",
+      "RJBB",
+      "RJCW",
+      "RJCK",
+      "RJCC",
+      "RJCH",
+      "RKPC",
+      "RKSI",
+      "RKTN"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 43,
+      "daily_cap": 10,
+      "ok": 5,
+      "http_429": 5
+     },
+     "airports": [
+      "RJFK",
+      "RJBB",
+      "RJCK",
+      "RJCC",
+      "RKSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-07T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 89.2,
+   "costUsd": {
+    "claude": 0.94666,
+    "gemini": 0.450744
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 53,
+      "daily_cap": 10,
+      "ok": 10
+     },
+     "airports": [
+      "ZSSS",
+      "ZYBS",
+      "ZYTL",
+      "RJFK",
+      "RJCW",
+      "RJEC",
+      "RJCK",
+      "RJCC",
+      "RJCH",
+      "RKPC"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 53,
+      "daily_cap": 10,
+      "ok": 5,
+      "http_429": 5
+     },
+     "airports": [
+      "ZSSS",
+      "ZYBS",
+      "ZYTL",
+      "RJFK",
+      "RJEC"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-08T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 111.6,
+   "costUsd": {
+    "claude": 0.974084,
+    "gemini": 0.32629
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 56,
+      "ok": 10,
+      "daily_cap": 7
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "RCFG",
+      "ZYCC",
+      "ZYBS",
+      "ZYTL",
+      "RJCW",
+      "RJCM",
+      "RJEC",
+      "RJSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 56,
+      "ok": 4,
+      "http_429": 6,
+      "daily_cap": 7
+     },
+     "airports": [
+      "RCYU",
+      "ZYCC",
+      "ZYBS",
+      "RJSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-09T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 104.1,
+   "costUsd": {
+    "claude": 0.903227,
+    "gemini": 0.69847
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 51,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "ZGSZ",
+      "VHHH",
+      "VMMC",
+      "ZYCC",
+      "ZYBS",
+      "ZYTL",
+      "RJCM",
+      "RJCH"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 51,
+      "ok": 8,
+      "daily_cap": 10,
+      "http_429": 2,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "ZGSZ",
+      "VHHH",
+      "VMMC",
+      "ZYBS",
+      "ZYTL",
+      "RJCM"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-10T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 85.0,
+   "costUsd": {
+    "claude": 0.957732,
+    "gemini": 0.281685
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 52,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 1
+     },
+     "airports": [
+      "RCYU",
+      "ZYBS",
+      "ZYTL",
+      "RJCM",
+      "RJEC",
+      "RJCK",
+      "RJCC",
+      "RJCH",
+      "RJSA",
+      "RJSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 52,
+      "ok": 3,
+      "daily_cap": 10,
+      "http_429": 7,
+      "run_cap": 1
+     },
+     "airports": [
+      "RCYU",
+      "ZYBS",
+      "ZYTL"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-11T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 92.1,
+   "costUsd": {
+    "claude": 0.947659,
+    "gemini": 0.442627
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "ok": 10,
+      "skipped": 48,
+      "daily_cap": 10,
+      "run_cap": 5
+     },
+     "airports": [
+      "RCTP",
+      "RCYU",
+      "RCQC",
+      "VMMC",
+      "ZYTL",
+      "ROAH",
+      "RJEC",
+      "RJCC",
+      "RJCH",
+      "RJSA"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "ok": 5,
+      "skipped": 48,
+      "daily_cap": 10,
+      "http_429": 5,
+      "run_cap": 5
+     },
+     "airports": [
+      "RCTP",
+      "RCYU",
+      "VMMC",
+      "ZYTL",
+      "RJCC"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-12T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 94.1,
+   "costUsd": {
+    "claude": 0.954019,
+    "gemini": 0.442785
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 55,
+      "bad_format": 1,
+      "ok": 9,
+      "daily_cap": 8
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "ZSSS",
+      "VMMC",
+      "ZYTL",
+      "RJCM",
+      "RJSI",
+      "PGUM"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 55,
+      "http_429": 5,
+      "ok": 5,
+      "daily_cap": 8
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "VMMC",
+      "ZYTL",
+      "RJSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-13T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 101.2,
+   "costUsd": {
+    "claude": 0.963688,
+    "gemini": 0.531744
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 57,
+      "ok": 10,
+      "daily_cap": 6
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "VMMC",
+      "ZYTL",
+      "RJFF",
+      "RJCM",
+      "RJEC",
+      "RJSA"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 57,
+      "ok": 6,
+      "http_429": 4,
+      "daily_cap": 6
+     },
+     "airports": [
+      "RCMQ",
+      "RCQC",
+      "VMMC",
+      "RJFF",
+      "RJCM",
+      "RJEC"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-14T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 90.3,
+   "costUsd": {
+    "claude": 0.927459,
+    "gemini": 0.537957
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 54,
+      "ok": 10,
+      "daily_cap": 9
+     },
+     "airports": [
+      "RCYU",
+      "RCQC",
+      "ZYCC",
+      "ZYBS",
+      "ZYTL",
+      "RJCW",
+      "RJCM",
+      "RJEC",
+      "RKSI",
+      "RKSS"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 54,
+      "ok": 6,
+      "daily_cap": 9,
+      "http_429": 4
+     },
+     "airports": [
+      "RCYU",
+      "ZYCC",
+      "ZYBS",
+      "RJCW",
+      "RJCM",
+      "RKSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-15T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 104.3,
+   "costUsd": {
+    "claude": 0.94309,
+    "gemini": 0.453492
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 50,
+      "daily_cap": 10,
+      "ok": 9,
+      "run_cap": 3,
+      "bad_format": 1
+     },
+     "airports": [
+      "RCYU",
+      "RCFN",
+      "RJFF",
+      "RJCW",
+      "RJEC",
+      "RJSN",
+      "RKPC",
+      "RKSI",
+      "RKSS"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 50,
+      "daily_cap": 10,
+      "ok": 5,
+      "http_429": 5,
+      "run_cap": 3
+     },
+     "airports": [
+      "RCYU",
+      "RJCW",
+      "RJCM",
+      "RJEC",
+      "RJSN"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-16T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 84.5,
+   "costUsd": {
+    "claude": 0.93892,
+    "gemini": 0.370863
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 51,
+      "daily_cap": 10,
+      "ok": 10,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "ZSSS",
+      "ZYBS",
+      "RJCM",
+      "RJEC",
+      "RJCK",
+      "RJCC",
+      "RJSA",
+      "RJSS",
+      "RJSN"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 51,
+      "daily_cap": 10,
+      "ok": 4,
+      "http_429": 6,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "ZSSS",
+      "RJCM",
+      "RJEC"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-17T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 87.8,
+   "costUsd": {
+    "claude": 0.930814,
+    "gemini": 0.727479
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 51,
+      "daily_cap": 10,
+      "ok": 10,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "ZYBS",
+      "ROAH",
+      "RJCW",
+      "RJEC",
+      "RJCK",
+      "RJSA",
+      "RJSI",
+      "RJSN",
+      "RJNK"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 51,
+      "daily_cap": 10,
+      "ok": 8,
+      "run_cap": 2,
+      "http_429": 2
+     },
+     "airports": [
+      "RCYU",
+      "ZYBS",
+      "ROAH",
+      "RJCW",
+      "RJEC",
+      "RJCK",
+      "RJSN",
+      "RJNK"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-18T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 86.5,
+   "costUsd": {
+    "claude": 0.923475,
+    "gemini": 0.411285
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "daily_cap": 10,
+      "skipped": 51,
+      "ok": 10,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "ZSHC",
+      "VHHH",
+      "RJCW",
+      "RJEC",
+      "RJSI",
+      "RJSS",
+      "RJSN"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "daily_cap": 10,
+      "skipped": 51,
+      "http_429": 5,
+      "ok": 5,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCYU",
+      "RJCW",
+      "RJSI",
+      "RJSS",
+      "RJSN"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-19T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 81.1,
+   "costUsd": {
+    "claude": 0.840331,
+    "gemini": 0.433531
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 57,
+      "ok": 10,
+      "daily_cap": 6
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "ZSHC",
+      "VHHH",
+      "ROIG",
+      "ROMY",
+      "RJCW",
+      "RJEC",
+      "RJCH",
+      "VVDN"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 57,
+      "ok": 5,
+      "daily_cap": 6,
+      "http_429": 5
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "VHHH",
+      "RJEC",
+      "RJCH"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-20T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 88.1,
+   "costUsd": {
+    "claude": 0.785075,
+    "gemini": 0.497844
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 51,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "VHHH",
+      "ZYCC",
+      "ROAH",
+      "ROIG",
+      "RJCM",
+      "RJEC",
+      "RJSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 51,
+      "ok": 6,
+      "daily_cap": 10,
+      "http_429": 4,
+      "run_cap": 2
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "VHHH",
+      "ROAH",
+      "RJSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-21T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 85.7,
+   "costUsd": {
+    "claude": 0.888772,
+    "gemini": 0.659169
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 44,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 9
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "ZYCC",
+      "ZYBS",
+      "ZYTL",
+      "RJCW",
+      "RJEC",
+      "RJCC",
+      "RKSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 44,
+      "ok": 8,
+      "daily_cap": 10,
+      "http_429": 2,
+      "run_cap": 9
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "ZYBS",
+      "ZYTL",
+      "RJCW",
+      "RJCC",
+      "RKSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-22T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "counted": null,
+   "seconds": 91.4,
+   "costUsd": {
+    "claude": 0.941099,
+    "gemini": 0.630546
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 44,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 9
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "ZYCC",
+      "ZYBS",
+      "RJCW",
+      "RJCM",
+      "RJEC",
+      "RJSA",
+      "RJSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 44,
+      "ok": 7,
+      "daily_cap": 10,
+      "http_429": 3,
+      "run_cap": 9
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "ZYBS",
+      "RJCM",
+      "RJSA",
+      "RJSI"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-23T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 12
+   },
+   "counted": {
+    "claude": 10,
+    "gemini": 10
+   },
+   "seconds": 91.9,
+   "costUsd": {
+    "claude": 0.945315,
+    "gemini": 0.851599
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 46,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 7
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "ZSPD",
+      "ZYHB",
+      "ZYTX",
+      "ZYTL",
+      "RJCW",
+      "RJSN"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 46,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 7
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "ZSPD",
+      "ZYHB",
+      "ZYTX",
+      "ZYTL",
+      "RJCW",
+      "RJSN"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-24T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 16
+   },
+   "counted": {
+    "claude": 10,
+    "gemini": 9
+   },
+   "seconds": 120.2,
+   "costUsd": {
+    "claude": 0.937519,
+    "gemini": 0.808347
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 47,
+      "ok": 10,
+      "daily_cap": 10,
+      "run_cap": 6
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "ZYTL",
+      "RJCH",
+      "RJSI",
+      "RJSS",
+      "RJSN",
+      "RKTU"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 47,
+      "ok": 9,
+      "daily_cap": 10,
+      "run_cap": 6,
+      "http_429": 1
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCFN",
+      "RCQC",
+      "ZYTL",
+      "RJCH",
+      "RJSI",
+      "RJSS",
+      "RKTU"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-25T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 22
+   },
+   "counted": {
+    "claude": 10,
+    "gemini": 8
+   },
+   "seconds": 142.7,
+   "costUsd": {
+    "claude": 0.916339,
+    "gemini": 0.683403
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 46,
+      "ok": 9,
+      "run_cap": 7,
+      "bad_format": 1,
+      "daily_cap": 10
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "VHHH",
+      "ROAH",
+      "RJBB",
+      "RJGG",
+      "RJCW",
+      "RJSI"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 46,
+      "ok": 8,
+      "run_cap": 7,
+      "http_429": 2,
+      "daily_cap": 10
+     },
+     "airports": [
+      "RCMQ",
+      "RCYU",
+      "RCQC",
+      "VHHH",
+      "ROAH",
+      "RJBB",
+      "RJGG",
+      "RJCW"
+     ]
+    }
+   }
+  },
+  {
+   "run": "2026-12-26T01:06:00Z",
+   "calls": {
+    "claude": 10,
+    "gemini": 14
+   },
+   "counted": {
+    "claude": 10,
+    "gemini": 9
+   },
+   "seconds": 145.4,
+   "costUsd": {
+    "claude": 0.897129,
+    "gemini": 0.69947
+   },
+   "models": {
+    "claude": {
+     "status": {
+      "skipped": 50,
+      "daily_cap": 10,
+      "ok": 10,
+      "run_cap": 3
+     },
+     "airports": [
+      "RCYU",
+      "RCQC",
+      "VHHH",
+      "ZSYT",
+      "RJBB",
+      "RJGG",
+      "RJCW",
+      "RJCM",
+      "RJEC",
+      "RJCC"
+     ]
+    },
+    "gemini": {
+     "status": {
+      "skipped": 50,
+      "daily_cap": 10,
+      "ok": 8,
+      "http_504": 1,
+      "run_cap": 3,
+      "http_429": 1
+     },
+     "airports": [
+      "RCYU",
+      "VHHH",
+      "ZSYT",
+      "RJBB",
+      "RJGG",
+      "RJCW",
+      "RJCM",
+      "RJEC"
+     ]
+    }
+   }
+  }
+ ]
+}
