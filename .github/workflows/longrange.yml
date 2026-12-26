@@ -78,6 +78,7 @@ jobs:
         continue-on-error: true
         env:
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || inputs.trigger || 'manual' }}
+          OPENMETEO_MODE: ${{ vars.OPENMETEO_MODE }} # HD64：direct／off 時不抓 WN2 系集（同 build.yml）
         run: |
           if [ "$TRIGGER" = manual ]; then
             python -m hongthai.longrange --archive data

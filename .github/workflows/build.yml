@@ -117,6 +117,9 @@ jobs:
           WN3_PRIVATE_BUCKET: ${{ vars.WN3_PRIVATE_BUCKET }}
           # WN3_VIA：auto（預設，BigQuery 失敗退 Zarr）／zarr（不查 BigQuery）／bigquery（不退 Zarr）
           WN3_VIA: ${{ vars.WN3_VIA }}
+          # HD64：經 Open-Meteo 的六個模式從哪裡來（repo 的 Variable，longrange.yml、events.yml 同一個）：
+          # 沒設＝openmeteo（照舊）；direct＝不連 Open-Meteo，ICON 直接從 DWD 下載、其他五個拿掉；off＝六個都拿掉
+          OPENMETEO_MODE: ${{ vars.OPENMETEO_MODE }}
           # HD38：TDX 航空即時航班（台中、台南、花蓮、台東、澎湖、金門、馬祖南竿的取消統計），和 events.yml
           # 同一組 secrets；沒設就跳過（sources.tdx 記 not_configured），其他照跑
           TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}

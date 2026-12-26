@@ -189,8 +189,31 @@ WN3_MODEL = Model(
     level_public=wn3_public_level(),
 )
 
-# 之後加模式只改這裡＋一個來源檔（HD15 `wn3` 只在 `vote` 模式才在這裡，見上面）
-MODELS: tuple[Model, ...] = (
+# HD64：經 Open-Meteo 的六個模式從哪裡來（環境變數 `OPENMETEO_MODE`，三支 workflow 都從同名的 repo
+# Variable 帶進來；沒設或不認得用 `OPENMETEO_MODE_DEFAULT`）：
+# - `openmeteo`（預設）：照舊，全部經 Open-Meteo（`sources/openmeteo.py`）
+# - `direct`：完全不連 Open-Meteo。`DIRECT_MODELS`（現在只有 ICON）改從原機構直接下載
+#   （`sources/icon_dwd.py`），其他五個從 `MODELS` 拿掉：不在 `models[]`、不算分母、不投票
+# - `off`：完全不連 Open-Meteo，六個都拿掉
+# `direct`、`off` 時遠期關注的 WN2 系集（`longrange.py`）與事件回補（`events backfill-openmeteo`）也
+# 不連。各模式的去留與授權出處：`docs/surveys/2026-12-26-openmeteo-exit.md`
+OPENMETEO_MODES = ("openmeteo", "direct", "off")
+OPENMETEO_MODE_DEFAULT = "openmeteo"
+OPENMETEO_MODELS = ("icon", "jma", "wn2-ens", "gem", "arpege", "cma")
+DIRECT_MODELS = ("icon",)
+
+
+def openmeteo_mode(env: dict[str, str] | None = None) -> str:
+    """`OPENMETEO_MODE` 環境變數（`OPENMETEO_MODES`）；沒設用預設，不認得的值印一行警告、用預設。"""
+    v = (os.environ if env is None else env).get("OPENMETEO_MODE", "").strip()
+    if v and v not in OPENMETEO_MODES:
+        log.warning("OPENMETEO_MODE=%s 不認得，改用預設 %s", v, OPENMETEO_MODE_DEFAULT)
+    return v if v in OPENMETEO_MODES else OPENMETEO_MODE_DEFAULT
+
+
+# 之後加模式只改這裡＋一個來源檔（HD15 `wn3` 只在 `vote` 模式才在這裡，見上面）。這是全部的模式；
+# 這一次真的用的是下面的 `MODELS`（HD64：照 `OPENMETEO_MODE` 拿掉沒有來源的）
+ALL_MODELS: tuple[Model, ...] = (
     Model(
         "ifs",
         {
@@ -296,6 +319,15 @@ MODELS: tuple[Model, ...] = (
     ),
     *((WN3_MODEL,) if wn3_mode() == "vote" else ()),
 )
+
+
+def models_for(mode: str) -> tuple[Model, ...]:
+    """`OPENMETEO_MODE` 是 `mode` 時用的模式（HD64），順序不變。"""
+    keep = {"openmeteo": OPENMETEO_MODELS, "direct": DIRECT_MODELS, "off": ()}[mode]
+    return tuple(m for m in ALL_MODELS if m.id not in OPENMETEO_MODELS or m.id in keep)
+
+
+MODELS: tuple[Model, ...] = models_for(openmeteo_mode())
 
 
 @dataclass(frozen=True)

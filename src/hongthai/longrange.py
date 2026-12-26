@@ -73,7 +73,7 @@ import requests
 
 from . import budget
 from .assess import _round, estimated_gust
-from .config import GUST_FACTOR_DEFAULT, Airport, load_airports
+from .config import GUST_FACTOR_DEFAULT, Airport, load_airports, openmeteo_mode
 from .sources import ecmwf, gefs, openmeteo
 from .sources.ecmwf import ProbWindow
 from .sources.gefs import MemberPoint
@@ -313,12 +313,16 @@ def run(now: datetime, archive: Path, airports: list[Airport], workdir: Path) ->
         sources,
     )
     start, end = windows[0][0].date(), windows[-1][1].date()
-    results["wn2Ens"] = _call(
-        "wn2Ens",
-        lambda: openmeteo.fetch_longrange(airports, start, end),
-        _wn2_extra,
-        sources,
-    )
+    if openmeteo_mode() == "openmeteo":
+        results["wn2Ens"] = _call(
+            "wn2Ens",
+            lambda: openmeteo.fetch_longrange(airports, start, end),
+            _wn2_extra,
+            sources,
+        )
+    else:  # HD64：設定成不連 Open-Meteo，這一套每格是 null
+        results["wn2Ens"] = None
+        sources["wn2Ens"] = {"ok": False, "error": openmeteo.DISABLED, "seconds": 0.0, "bytes": 0}
     if all(results[k] is None for k in SOURCES):
         raise AllFailed(sources)
     doc = assemble(now, base, windows, airports, results, sources, factors, factors_at)

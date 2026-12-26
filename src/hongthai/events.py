@@ -96,7 +96,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import flights_log
-from .config import Airport, Event, load_airports, load_events
+from .config import Airport, Event, load_airports, load_events, openmeteo_mode
 from .sources import SourceError, cwa, flights, http_get, openmeteo_backfill, taf, tdx
 from .timeutil import floor_6h, iso, parse_time, utcnow
 
@@ -925,6 +925,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {day}：" + ("失敗" if v is None else f"回應裡 {v} 班"))
         return 0
     if args.command == "backfill-openmeteo":
+        if openmeteo_mode() != "openmeteo":  # HD64
+            print(f"OPENMETEO_MODE={openmeteo_mode()}：不連 Open-Meteo，不回補", file=sys.stderr)
+            return 1
         if args.event is not None and all(e.id != args.event for e in events):
             print(f"{args.events} 沒有事件 {args.event}", file=sys.stderr)
             return 1
