@@ -14,7 +14,7 @@
 
 ## 下一個
 
-1. **切換到不靠 Open-Meteo 的來源**（HD64 做好了、預設不開）：切換日等 Shawn 決定（pending）；之前要先試抓 DWD、改 Duado 網頁的出處
+1. **切換到不靠 Open-Meteo 的來源**（HD64 做好了、預設不開）：切換日等 Shawn 決定（pending）；試抓成功（HD68，13.7 秒、沒缺檔）；之前要先看陣風差最大的是哪些機場、改 Duado 網頁的出處
 2. **改名「行雲」／Hsingyun＋搬到 `hsingyun.com`**（Duado spec 第 16 節「改名與獨立網域」；**Shawn 12/6 定案**，取代 HongTai／`hongtai.app`；網域他已經有）：
    開工條件（HD57～HD59 合併、發布穩定）已經滿足；開工前先問對外文字的清單（pending）；商標「行雲及圖」12/6 查過、沒有延展申請，2027/2/15 之後再查一次。順序：
    HW25（前置）→ Duado 總指揮加建置目標與轉送 → 改名、副標題（HW，編號到時再排）、canonical、sitemap、隱私頁 → HD48 分享圖上的名稱與網址 →
