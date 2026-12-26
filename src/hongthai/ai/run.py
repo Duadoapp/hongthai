@@ -46,8 +46,8 @@
 - 換模型（2026-11-20）：`ALT_MODEL` 列出的模型（Gemini：Neon → Argon）重試完還是失敗（`ALT_SKIP`
   與 WN3 違規以外的任何錯），同一個機場改用那個模型評一次（條件同重試：剩餘預算、每日上限，
   也算一次呼叫）；燈的 `model` 是實際評的模型，`detail` 尾巴加 `:alt`（戰績送出的每筆
-  都寫 `model`，HD69）。主要模型那次的 token 照 WN3 重生的做法加進 `usage` 合計；換模型那次的成敗不算
-  主要模型的備援區域連續次數
+  都寫 `model`，HD69）。主要模型那次的 token 照 WN3 重生的做法加進 `usage` 合計；
+  換模型那次的成敗不算主要模型的備援區域連續次數
 - 備援區域（HD23，`Regions`）：模組有 `locations()` 的模型（Gemini）記這一報主要區域連續幾次
   `FALLBACK_CODES`（`http_503`／`http_504`／`timeout`／`http_429`（2026-11-20 加）；成功或其他
   錯誤歸零），到 `FALLBACK_AFTER`（3）次之後的請求（含重試）改用備援區域的 client（第一次要用
