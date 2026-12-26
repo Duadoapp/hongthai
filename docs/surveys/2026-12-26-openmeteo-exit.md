@@ -199,7 +199,8 @@ data.gouv.fr 約 15 天（第三方），沒查到「提前幾天的預報」的
 
 ## 7. 切換的步驟
 
-1. 在連得到 DWD 的電腦上試抓（不用金鑰、不寫檔、不連 Open-Meteo），`latest.json` 用當時網站上的那份：
+1. 試抓：在 GitHub Actions 手動跑「試抓 DWD ICON（手動）」（`dwd-trial.yml`，HD68；只印在 log，和同一報的 Open-Meteo ICON 比）。
+   或在連得到 DWD 的電腦上跑（不用金鑰、不寫檔、不連 Open-Meteo），`latest.json` 用當時網站上的那份：
 
    ```
    curl -o latest.json https://duadoapp.github.io/hongthai/latest.json

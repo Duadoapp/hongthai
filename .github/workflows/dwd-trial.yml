@@ -1,0 +1,43 @@
+name: 試抓 DWD ICON（手動）
+
+# HD68：在 GitHub 的機器上試抓一次 DWD ICON，看 `OPENMETEO_MODE=direct` 切換前要知道的數字：花幾秒、幾個檔、
+# 多大、缺哪些，以及和 data 分支最新一份 latest.json 裡「同一報、經 Open-Meteo 的 ICON」的陣風差。
+# 只能手動按、只印在 log：不寫回 repo、不發布、不上傳 artifact、不用 `sources` environment 與任何 secrets，
+# 也不讀不改 `OPENMETEO_MODE`（正式的更新照舊走 build.yml）。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dwd-trial
+  cancel-in-progress: false
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04 # 和 build.yml 一樣，秒數才比得上
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 裝套件
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libeccodes-dev
+          pip install --require-hashes -r requirements.txt
+
+      - name: 拿最新的 latest.json（只讀）
+        run: |
+          git fetch --depth=1 --filter=blob:none origin data
+          git show FETCH_HEAD:latest.json > "$RUNNER_TEMP/latest.json"
+
+      - name: 試抓並印出結果
+        env:
+          PYTHONPATH: src
+        run: python -m hongthai.sources.icon_dwd --airports airports.json --latest "$RUNNER_TEMP/latest.json"

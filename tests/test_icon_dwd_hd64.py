@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 import requests
+import yaml
 from conftest import utc
 from test_build import (  # noqa: F401
     NOW,
@@ -421,10 +422,13 @@ def test_backfill_openmeteo_refuses(monkeypatch, tmp_path, capsys):
 def test_probe_cli_compares(monkeypatch, tmp_path, airports, capsys):
     """切換前的試抓：印下載量與秒數，和一份經 Open-Meteo 的 `latest.json` 比。"""
     slot0 = utc(2026, 10, 18, 0)
-    monkeypatch.setattr(icon_dwd, "fetch", lambda a, now, s: _icon(a, 40.0))
+    asked = []
+    data = _icon(airports, 40.0)
+    monkeypatch.setattr(icon_dwd, "fetch", lambda a, at, s: asked.append((at, s)) or data)
     entry = {"id": "icon", "gustKt": 42.0, "rain6hMm": 2.0}
     slot = {"from": "2026-10-18T00:00:00Z", "model": {"models": [entry]}}
-    doc = {"runs": {"icon": "x"}, "airports": [{"icao": "RCTP", "slots": [slot]}]}
+    runs = {"icon": icon_dwd.iso(data.run)}
+    doc = {"runs": runs, "airports": [{"icao": "RCTP", "slots": [slot]}]}
     path = tmp_path / "latest.json"
     path.write_text(json.dumps(doc), "utf-8")
     argv = ["--airports", str(ROOT / "airports.json"), "--latest", str(path)]
@@ -432,3 +436,16 @@ def test_probe_cli_compares(monkeypatch, tmp_path, airports, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["files"] == 152 and out["compare"]["slots"] == 1
     assert out["compare"]["gustDiffMedianKt"] == -2.0
+    # HD68：抓那份 latest.json 用的同一報，時段照現在
+    assert asked == [(data.run, slot0)] and out["compare"]["sameRun"] is True
+
+
+def test_trial_workflow_is_manual_and_read_only():
+    """HD68：只能手動按、只讀、沒有 secrets／environment／變數，不寫回、不上傳。"""
+    text = (ROOT / ".github" / "workflows" / "dwd-trial.yml").read_text("utf-8")
+    body = "\n".join(x for x in text.splitlines() if not x.lstrip().startswith("#"))
+    doc = yaml.safe_load(text)
+    assert set(doc[True]) == {"workflow_dispatch"} and doc["permissions"] == {"contents": "read"}
+    assert "environment" not in doc["jobs"]["trial"] and "permissions" not in doc["jobs"]["trial"]
+    for word in ("secrets.", "vars.", "OPENMETEO_MODE", "artifact", "git push", "write"):
+        assert word not in body
