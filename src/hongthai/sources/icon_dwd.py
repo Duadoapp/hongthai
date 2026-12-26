@@ -61,7 +61,16 @@ import requests
 from .. import budget
 from ..config import Airport, load_airports
 from ..grib import GRIB_LOCK, wind_dir_from_uv
-from ..timeutil import SLOT_COUNT, SLOT_HOURS, floor_6h, hours_between, iso, slot_bounds, utcnow
+from ..timeutil import (
+    SLOT_COUNT,
+    SLOT_HOURS,
+    floor_6h,
+    hours_between,
+    iso,
+    parse_time,
+    slot_bounds,
+    utcnow,
+)
 from ..units import ms_to_kt
 from . import SourceError, http_get
 from .openmeteo import OmHour
@@ -104,6 +113,7 @@ class IconData:
     bytes_downloaded: int = 0
     files: int = 0
     missing: dict[str, int] = field(default_factory=dict)  # 原因 → 檔數（`http_404`、`late`…）
+    missing_files: list[str] = field(default_factory=list)  # 哪幾個（只給試抓印，不進 latest.json）
 
 
 @dataclass(frozen=True)
@@ -259,6 +269,7 @@ class Fetcher:
         self.deadline = deadline
         self.values: dict[Key, np.ndarray] = {}
         self.missing: Counter[str] = Counter()
+        self.missing_files: list[str] = []
         self.bytes = 0
         self.files = 0
         self.grid = ""
@@ -315,6 +326,7 @@ class Fetcher:
             for key, values, size, error in ex.map(self._job, keys):
                 if values is None:
                     self.missing[error or "error"] += 1
+                    self.missing_files.append(f"{key[1]} {iso(key[0])} +{key[2]}: {error}")
                     continue
                 self.values[key] = values
                 self.bytes += size
@@ -420,6 +432,7 @@ def fetch(
         bytes_downloaded=f.bytes,
         files=f.files,
         missing=dict(f.missing),
+        missing_files=f.missing_files,
     )
     log.info(
         "DWD ICON %s（尾巴 %s）：%d 個檔、%d bytes、%.1f 秒；沒抓到 %s",
@@ -463,15 +476,19 @@ def compare(data: IconData, latest: dict, airports: list[Airport], now: datetime
 
 def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) -> int:
     """`python -m hongthai.sources.icon_dwd`：真的抓一報，印大小、秒數、沒抓到的檔；給 `--latest`
-    就和那份比。不寫檔、不用金鑰、不連 Open-Meteo。"""
+    就抓那份的 ICON 用的同一報（DWD 只留最近 4 報，沒有就用更早的，看 `compare.sameRun`）來比。
+    不寫檔、不用金鑰、不連 Open-Meteo。GitHub 上用 `dwd-trial.yml` 手動跑（HD68）。"""
     ap = argparse.ArgumentParser(prog="python -m hongthai.sources.icon_dwd")
     ap.add_argument("--airports", type=Path, default=Path("airports.json"))
     ap.add_argument("--latest", type=Path, help="拿來比的 latest.json（預設設定出的那一份）")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
-    airports, now, t0 = load_airports(args.airports), clock(), time.monotonic()
+    airports, now = load_airports(args.airports), clock()
+    latest = json.loads(args.latest.read_text(encoding="utf-8")) if args.latest else None
+    om_run = parse_time(((latest or {}).get("runs") or {}).get("icon"))
+    t0 = time.monotonic()
     try:
-        data = fetch(airports, now, floor_6h(now))
+        data = fetch(airports, om_run or now, floor_6h(now))
     except IconError as e:
         print(f"失敗（{e.code}）：{e}", file=sys.stderr)
         return 1
@@ -482,10 +499,10 @@ def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) 
         "bytes": data.bytes_downloaded,
         "seconds": round(time.monotonic() - t0, 1),
         "missing": data.missing,
+        "missingFiles": data.missing_files,
     }
-    if args.latest is not None:
-        latest = json.loads(args.latest.read_text(encoding="utf-8"))
-        out["compare"] = compare(data, latest, airports, now)
+    if latest is not None:
+        out["compare"] = {"sameRun": data.run == om_run} | compare(data, latest, airports, now)
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return 0
 
