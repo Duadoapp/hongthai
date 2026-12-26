@@ -332,10 +332,12 @@ def test_cost_counts_cache_inside_input(monkeypatch):
     assert usage.hit_rate("openai", u) == pytest.approx(4 / 14)
 
 
-def test_price_unknown_until_checked():
-    """官方單價還沒查到：不猜，費用是 `None`。"""
-    u = {"input": 14000, "output": 2500, "cacheRead": 0, "cacheWrite": 0}
-    assert usage.cost_usd("openai", u, "2026-12-25") is None
+def test_real_prices_hd70():
+    """官方價目頁 2026-12-26 的 Standard 單價；便宜一級的 Sol 是四分之一。"""
+    u = {"input": 14000, "output": 2500, "cacheRead": 4000, "cacheWrite": 1000}
+    # (14000−4000−1000)×8 + 4000×0.4 + 1000×10 + 2500×40
+    assert usage.cost_usd("openai", u, "2026-12-27") == pytest.approx(0.1836)
+    assert usage.cost_usd("openai", u, "2026-12-27", "gpt-6.2-sol") == pytest.approx(0.0459)
 
 
 def test_clean_message_masks_openai_keys():

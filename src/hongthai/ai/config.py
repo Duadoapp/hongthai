@@ -17,7 +17,7 @@ from ..config import MODELS as WEATHER_MODELS
 log = logging.getLogger("hongthai")
 
 # OpenAI 的模型字串出自官方 Python SDK 3.74.1 的 `ChatModel`（2026-12-22 查），等級對應 Claude
-# Opus。要換便宜一級的 Sol 改成 `gpt-6.2-sol`（`PRICES` 一起加）
+# Opus。要換便宜一級的 Sol 改成 `gpt-6.2-sol`（`PRICES` 已經有）
 # Claude 2026-12-26 起是 Opus 5.6（HD69；12/21 出，價錢和 5.5 一樣）。換模型時 `PRICES` 加新的、
 # 舊的留著；戰績每筆寫 `model`，統計照模型分開
 MODELS = {
@@ -149,13 +149,15 @@ PRICES: dict[str, list[tuple[str | None, dict[str, float | None]]]] = {
     # 2026-11-18 GA（global／us／eu）。官方公告的 API 價（9to5google、TestingCatalog
     # 2026-11-18；Vertex 價目頁 11 月與 12/26 都沒讀到這一列，之後對一次）
     "gemini-4-neon": [(None, {"input": 3.0, "output": 15.0, "cacheRead": 0.15})],
-    # OpenAI（HD63）：**待查**。官方價目頁（2026-12-22 讀不到內文，所以先不填）：
-    # https://developers.openai.com/api/docs/pricing
-    # 沒填時 `costUsd` 是 null，其他照跑。`prompt_tokens` 含快取命中與寫入的部分、
-    # `completion_tokens` 含推理
+    # OpenAI Standard、輸入 272,000 token 以內（我們一次約 1.5–2 萬）；cacheWrite 是 30 分鐘的價
+    # （12 小時加倍，我們沒指定時間）：
+    # https://developers.openai.com/api/docs/pricing（2026-12-26 查）。
+    # `prompt_tokens` 含快取命中與寫入的部分、`completion_tokens` 含推理。
+    # Sol 還沒用，先填好給換的時候算
     "gpt-6.3-astra": [
-        (None, {"input": None, "output": None, "cacheWrite": None, "cacheRead": None})
+        (None, {"input": 8.0, "output": 40.0, "cacheWrite": 10.0, "cacheRead": 0.40})
     ],
+    "gpt-6.2-sol": [(None, {"input": 2.0, "output": 10.0, "cacheWrite": 2.5, "cacheRead": 0.10})],
 }
 # 沒寫 `model` 的戰績是哪個模型評的（HD69 起每筆送出的都寫 `model`，以前只有換 `ALT_MODEL` 時寫）：
 # `(最後一天, 模型)`，取法同 `PRICES`。**這是舊紀錄的事實，換模型時不要改**

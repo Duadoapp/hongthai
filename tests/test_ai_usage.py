@@ -459,7 +459,7 @@ def test_ai_cost_openai_only_when_used_hd63(tmp_path):
         [("2026-12-24", row), ("2026-12-25", {**row, "claude": {}, "openai": light})]
     )
     assert after["total"]["openai"]["calls"] == 1 and "openai" in ai_cost.render(after)
-    assert after["total"]["openai"]["costUsd"] is None  # 單價待查
+    assert after["total"]["openai"]["costUsd"] > 0  # HD70 填了單價
     assert after["total"]["claude"] == before["total"]["claude"]
 
 
