@@ -246,7 +246,9 @@ def wind_same(e: dict) -> str | None:
 def wind_mean_cross(e: dict) -> str | None:
     """沒有自己陣風的模式（估算陣風），側風改用平均風算；陣風規則不變。"""
     x, w, g = e.get("crosswindKt"), e.get("windKt"), e.get("gustKt")
-    if e.get("gustEstimated") and x is not None and w is not None and g:
+    # HD67 上線以後的報，那幾個模式的側風本來就是平均風
+    mean = e.get("crosswindBasis") == "mean"
+    if e.get("gustEstimated") and not mean and x is not None and w is not None and g:
         x = x * w / g
     return _wind(e, x)
 

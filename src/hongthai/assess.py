@@ -115,7 +115,10 @@
   `model.level`
 - IFS 系集只投「高」（`Model.votes_only_high`）：`p49Kt` ≥ `ecP49High` 投高、否則投低，判中時不算
   分母。所以系集單獨撐不起高（HD14 以前可以）
-- AIFS、AIGFS 沒有陣風：10 米平均風 × 係數 G＝估算陣風，側風也用它（`estimated_for_slot`）。
+- AIFS、AIGFS 沒有陣風：10 米平均風 × 係數 G＝估算陣風（`estimated_for_slot`）。側風原本也用
+  估算陣風，HD67（2026-12-26）起 AIFS、AIGFS、JMA GSM 用**平均風**算
+  （`config.MEAN_CROSSWIND_MODELS`；那幾筆多 `crosswindBasis: "mean"`），
+  WeatherNext 3 照舊用估算陣風。
   HD18 起 G 是每個機場自己的（`GustFactor`，由 `gustfactor.py` 從 30 天的「陣風÷平均風」算出，
   HD19 起只用 IFS 的樣本；`build` 交進來）；`models[]` 每筆多 `windKt`（10 米平均風：IFS 是格結束
   步長的、GFS 是格內陣風最大那一點的、AIFS／AIGFS 是估算陣風用的那個，系集 null）與
@@ -170,6 +173,7 @@ from statistics import median
 
 from .config import (
     GUST_FACTOR_DEFAULT,
+    MEAN_CROSSWIND_MODELS,
     MODELS,
     ConfirmedPeriod,
     Model,
@@ -232,6 +236,7 @@ SNOWY_PTYPES = frozenset({"snow", "wet_snow", "rain_snow"})
 MODEL_NUM_KEYS = ("gustKt", "crosswindKt", "rain6hMm", "ptype", "visibilityM")
 ONLY_HIGH = frozenset(m.id for m in MODELS if m.votes_only_high)
 ESTIMATED = frozenset(m.id for m in MODELS if m.gust_estimated)
+MEAN_CROSS = frozenset(MEAN_CROSSWIND_MODELS)  # HD67：側風用平均風算的模式
 WN3_ID = "wn3"  # HD15：只有 `vote` 模式才在 `MODELS` 裡
 ENS_ID = "ifs-ens"  # IFS 系集：機率從 `model.ec` 來（其他只投高的模式從自己那筆的 `p49Kt`，HD16）
 FREEZING_PTYPES = frozenset({"freezing_rain", "freezing_drizzle", "ice_pellets"})
@@ -669,15 +674,32 @@ def estimated_gust(wind_kt: float | None, g: float) -> float | None:
     return None if wind_kt is None else _round(wind_kt * g, 1)
 
 
+def estimated_crosswind(
+    winds: Sequence[tuple[float, float | None]],
+    runways: Sequence[Runway],
+    factor: GustFactor,
+    mean: bool,
+) -> dict:
+    """沒有陣風的模式一格的側風：每個時間點各自算、取最大。`mean`（HD67）用平均風，另標
+    `crosswindBasis: "mean"`（沒有側風時是 None）；不然用平均風 × G。"""
+    g = 1.0 if mean else factor.g
+    cross = _round(_max(crosswind_kt(w * g, d, runways) for w, d in winds), 1)
+    out: dict = {"crosswindKt": cross}
+    if mean:
+        out["crosswindBasis"] = None if cross is None else "mean"
+    return out
+
+
 def estimated_for_slot(
     steps: Sequence[AifsStep | AigfsStep] | None,
     start: datetime,
     end: datetime,
     runways: Sequence[Runway] = (),
     factor: GustFactor = DEFAULT_GUST_FACTOR,
+    mean_cross: bool = False,
 ) -> dict:
     """沒有陣風的模式（AIFS、AIGFS，HD14）一格的數字：平均風取格頭尾兩個時間點大的（`windKt`）、
-    陣風＝它 × 機場的係數 G（估算，HD18）、側風用每個時間點的估算陣風算、雨量與型態用格結束那個
+    陣風＝它 × 機場的係數 G（估算，HD18）、側風見 `estimated_crosswind`、雨量與型態用格結束那個
     時間點（同 GFS）。"""
     inside = [s for s in steps or [] if start <= s.valid <= end]
     winds = [(s.wind_kt, s.wdir) for s in inside if s.wind_kt is not None]
@@ -688,7 +710,7 @@ def estimated_for_slot(
         "gustKt": estimated_gust(wind, factor.g),
         "gustFactor": factor.g,
         "gustFactorBasis": factor.basis,
-        "crosswindKt": _round(_max(crosswind_kt(w * factor.g, d, runways) for w, d in winds), 1),
+        **estimated_crosswind(winds, runways, factor, mean_cross),
         "rain6hMm": _round(last.rain6h_mm, 1) if last else None,
         "ptype": last.ptype if last else None,
         "visibilityM": None,
@@ -701,6 +723,7 @@ def hourly_for_slot(
     end: datetime,
     runways: Sequence[Runway] = (),
     factor: GustFactor | None = None,
+    mean_cross: bool = False,
 ) -> dict:
     """Open-Meteo 逐時資料（ICON、JMA GSM，HD16）一格的數字。`factor` 是 None：有陣風（ICON），
     取 (from, to] 小時裡前一小時最大陣風的最大，`windKt` 是同一小時的平均風、側風每小時用陣風與
@@ -725,9 +748,7 @@ def hourly_for_slot(
             "gustKt": estimated_gust(wind, factor.g),
             "gustFactor": factor.g,
             "gustFactorBasis": factor.basis,
-            "crosswindKt": _round(
-                _max(crosswind_kt(w * factor.g, d, runways) for w, d in winds), 1
-            ),
+            **estimated_crosswind(winds, runways, factor, mean_cross),
             **out,
         }
     hits = [h for h in prev if h.gust_kt is not None]
@@ -788,9 +809,11 @@ def wn3_for_slot(
     return out
 
 
-def refactor_estimated(entry: dict, factor: GustFactor) -> None:
+def refactor_estimated(entry: dict, factor: GustFactor, mean_cross: bool = False) -> None:
     """沿用的 AIFS／AIGFS 那筆（HD18）：用抄來的 `windKt` × 這一報的 G 重算 `gustKt`，側風（和
-    估算陣風成正比）照新舊 G 的比例換算。HD18 以前的那筆沒有 `windKt`／`gustFactor`：舊 G 當 1.4、
+    估算陣風成正比）照新舊 G 的比例換算。`mean_cross`（HD67）：側風要平均風的——抄來的已經是
+    （`crosswindBasis`）就不動，還是估算陣風的（HD67 以前的報）就除以舊的 G；反過來也換得回去。
+    HD18 以前的那筆沒有 `windKt`／`gustFactor`：舊 G 當 1.4、
     平均風用舊的估算陣風倒推。沒有數字的不動。"""
     old_g = _num(entry.get("gustFactor")) or GUST_FACTOR_DEFAULT
     wind, gust = _num(entry.get("windKt")), _num(entry.get("gustKt"))
@@ -801,7 +824,14 @@ def refactor_estimated(entry: dict, factor: GustFactor) -> None:
     xw = _num(entry.get("crosswindKt"))
     entry["windKt"] = wind
     entry["gustKt"] = estimated_gust(wind, factor.g)
-    entry["crosswindKt"] = None if xw is None else _round(xw * factor.g / old_g, 1)
+    was = 1.0 if entry.get("crosswindBasis") == "mean" else old_g
+    entry["crosswindKt"] = (
+        None if xw is None else _round(xw * (1.0 if mean_cross else factor.g) / was, 1)
+    )
+    if mean_cross:
+        entry["crosswindBasis"] = None if xw is None else "mean"
+    else:
+        entry.pop("crosswindBasis", None)
     entry["gustFactor"], entry["gustFactorBasis"] = factor.g, factor.basis
 
 
@@ -829,6 +859,7 @@ def model_entries(
       有降水型態才投雪；旁觀模式（`voting=False`，HD33b）不判霧（`levels.fog` 永遠 null）
     - `p49Kt`（HD16）：只有「IFS 系集以外、只投高」的那筆有值，其他 null
     - `windKtP90`（HD15）：只有 WeatherNext 3 那筆有這個鍵（`wn3_for_slot`）
+    - `crosswindBasis`（HD67）：只有 `MEAN_CROSS` 的那幾筆有這個鍵，`"mean"`＝側風用平均風算
     - `official`（HD61）：這一格的官方層，給 `fog_model_level`（GFS 的在 `fill_model_wx` 算好了）
     """
     return [model_entry(m, ec, gfs, others.get(m.id) or {}, runs, th, official) for m in MODELS]
@@ -892,6 +923,8 @@ def model_entry(
         "levels": lv,
         "level": max_level(lv.values()),
     }
+    if m.id in MEAN_CROSS:
+        entry["crosswindBasis"] = src.get("crosswindBasis")
     if m.id == WN3_ID:
         entry["windKtP90"] = _num(src.get("windKtP90"))
     return entry
@@ -1185,12 +1218,19 @@ def assess_slots(
         others = {
             "ifs": {"windKt": ec_wind_for_slot(ec, start, end)},
             "gfs": {"windKt": gfs_wind_for_slot(gfs, start, end)},
-            "aifs": estimated_for_slot(aifs, start, end, runways, gust_factor),
-            "aigfs": estimated_for_slot(aigfs, start, end, runways, gust_factor),
+            **{
+                mid: estimated_for_slot(steps, start, end, runways, gust_factor, mid in MEAN_CROSS)
+                for mid, steps in (("aifs", aifs), ("aigfs", aigfs))
+            },
             # HD16：Open-Meteo
             **{
                 mid: hourly_for_slot(
-                    hours, start, end, runways, gust_factor if mid in ESTIMATED else None
+                    hours,
+                    start,
+                    end,
+                    runways,
+                    gust_factor if mid in ESTIMATED else None,
+                    mid in MEAN_CROSS,
                 )
                 for mid, hours in (("icon", icon), ("jma", jma), *(om_hourly or {}).items())
             },
@@ -1256,7 +1296,7 @@ def rescore(
     if factor is not None:
         for mod in MODELS:
             if mod.gust_estimated and mod.id in old:
-                refactor_estimated(old[mod.id], factor)
+                refactor_estimated(old[mod.id], factor, mod.id in MEAN_CROSS)
     if runs is None:
         runs = {i: e.get("run") for i, e in old.items() if isinstance(i, str)}
     m["models"] = model_entries(m["ec"], m["gfs"], old, runs, th, slot["official"])

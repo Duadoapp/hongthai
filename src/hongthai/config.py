@@ -59,6 +59,12 @@ class Thresholds:
 # 30 小時以外只因為它亮中的格，之後官方也說霧或雪達中的只有 8%。要改回去：清空這個 tuple
 MODEL_FOG_NEEDS_OFFICIAL_REGIONS = ("japan-north", "korea", "north-china")
 
+# HD67（2026-12-26，Shawn 同意）：這幾個模式沒有自己的陣風，側風改用平均風算，不再乘估算陣風的
+# 係數 G（陣風規則照舊用估算陣風）。風大的跑道方向（大連最明顯）乘了 G 之後側風常常假的達標：
+# 冬季回顧（`report/winter-review-2026-12.md`）模擬北方亮燈的格 256 → 209、抓到的 37 筆不變。
+# WeatherNext 3 沒有列進來（模擬沒有它的風速）。要改回去：清空這個 tuple
+MEAN_CROSSWIND_MODELS = ("aifs", "aigfs", "jma")
+
 
 # 多模式投票（HD14，Shawn 2026-10-19）：沒有陣風的模式用 10 米平均風 × 係數 G 估算陣風
 # （標 `gustEstimated`）。HD18（2026-10-20）起 G 是每個機場自己的：最近 30 天每格「陣風÷
