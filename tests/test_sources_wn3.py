@@ -732,7 +732,7 @@ def test_budget_and_workflow_timeout():
     assert build.BUDGET_S["wn3"] == 120 + wn3.RAIN_TIMEOUT_S and build.BUDGET_S["swic"] == 45
     assert (build.BUDGET_S["cwaTyphoon"], build.BUDGET_S["jmaTyphoon"]) == (15, 20)
     assert build.BUDGET_S["openmeteo"] == 150
-    assert sum(build.BUDGET_S.values()) == 2060
+    assert sum(build.BUDGET_S.values()) == 2105  # HD66：northMetar 45
     yml = (ROOT / ".github" / "workflows" / "build.yml").read_text("utf-8")
     assert "timeout-minutes: 45" in yml and "timeout-minutes: 55" in yml
     assert sum(build.BUDGET_S.values()) / 60 < 45
