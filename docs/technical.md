@@ -73,7 +73,7 @@ OurAirports 的 ZSQD／ZSYT 已經是新機場的座標）。務安（MWX）不�
 | --- | --- | --- |
 | 模式（0–120 小時） | ECMWF HRES（IFS）10 米陣風與 10 米風（風只抓 6 小時整的時間點）、GFS 地面陣風與 10 米風、ECMWF 系集「10 米陣風 ≥ 10／15／25 m/s（≈ 19.4／29.2／48.6 節）機率」、ECMWF AIFS Single 與 NOAA AIGFS 的 10 米風（HD14）；Open-Meteo 的 DWD ICON（陣風）、JMA GSM（10 米風）、Google WeatherNext 2 系集 64 個成員的 10 米風（HD16）；HD33b 加 ECCC GEM、Météo-France ARPEGE、CMA GRAPES 三個**旁觀（不投票）**模式（Open-Meteo；UK Met Office 是 CC BY-SA 4.0，不放） | **八個模式投票**（HD14、HD16，下面「多模式投票」）：每個模式各自判——陣風（AIFS、AIGFS、JMA GSM、WeatherNext 2 用平均風 × 機場的係數估算）≥ 48 節高、≥ 37 節中；兩個系集只投高（IFS 系集陣風 ≥ 49 節機率 ≥ 30%、WeatherNext 2 估算陣風 ≥ 48 節的成員 ≥ 30% 投高、否則投低）。某一級的票（認為 ≥ 這一級的模式數）達到有資料模式數的一半就成立，取成立的最高 |
 | 官方（0–30 小時） | TAF、METAR、香港天文台與澳門地球物理氣象局（SMG）熱帶氣旋信號、中央氣象署颱風警報、美國國家氣象局（NWS）關島的颱風／熱帶風暴警報與守視、日本氣象廳（JMA）日本與沖繩的大雪警報（HD9）與暴風、大雨警報（HD27）、中央氣象署陸上強風特報（HD27）、經 WMO SWIC 的中國氣象局、韓國氣象廳、PAGASA 警報（HD29） | 天文台／SMG 8 號以上 → 高、3 號 → 中；氣象署陸上颱風警報且機場在警戒區 → 高、海上警報（或陸上但不在警戒區）→ 中；NWS Typhoon Warning、Tropical Storm Warning → 高，Typhoon Watch、Tropical Storm Watch → 中；JMA 大雪特別警報、暴風雪特別警報（HD16）→ 高、大雪警報 → 中、暴風雪警報低（只列出），算 `snow`；日本氣象廳暴風、大雨警報與氣象署陸上強風特報只列出（low，HD27）；中國氣象局、韓國氣象廳、PAGASA 的警報只列出（low，HD29）；TAF 陣風 ≥ 48 節（或平均風 ≥ 35 節）→ 高、陣風 ≥ 37 節 → 中；TAF **只算產出時間之後還有效的時段**（HD7，見下面）；**沒有 TAF 的機場第一格可由 METAR（含氣象署觀測）單獨撐起**（HD13，見下面） |
-| 側風（官方、模式各自） | TAF 各時段與 METAR 的風向風速；HRES、GFS、ICON 的 10 米風向配各自的陣風；AIFS、AIGFS、JMA GSM 的 10 米風向配估算陣風（WeatherNext 2 系集不算側風） | 含陣風側風 ≥ 33 節 → 高、≥ 27 節 → 中；和上面的陣風規則**取較高的等級**（模式層是每個模式各自取較高，再投票） |
+| 側風（官方、模式各自） | TAF 各時段與 METAR 的風向風速；HRES、GFS、ICON 的 10 米風向配各自的陣風；AIFS、AIGFS、JMA GSM 的 10 米風向配平均風（HD67 以前配估算陣風）（WeatherNext 2 系集不算側風） | 含陣風側風 ≥ 33 節 → 高、≥ 27 節 → 中；和上面的陣風規則**取較高的等級**（模式層是每個模式各自取較高，再投票） |
 
 - 門檻依據：陣風（TAF 與模式同一套）是桃園機場空橋規則——最大瞬間風速 37 節（蒲福 8 級）啟動空橋防護、
   48 節（10 級）空橋停用、55 節以上全部綁死；側風是窄體客機常見作業限制——737-800 濕跑道起飛約 27 節、
@@ -118,7 +118,9 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
   機場的 G＝估算陣風，≥ 48 節（`modelHighGustKt`）的成員比例（`models[].p49Kt`）≥ 30%（`ecP49High`）投高、
   否則投低，判中時不算分母；不投雨、雪、霧。那筆的 `windKt`／`gustKt` 是成員的中位數（估算）
 - **沒有陣風的模式**（AIFS、AIGFS、HD16 起 JMA GSM）：10 米平均風 × **機場的係數 G**（HD18，下一段）估算
-  陣風，標 `gustEstimated: true`，門檻同陣風；側風用估算陣風算。網頁與 AI 短評寫「估算陣風」。ICON 有自己
+  陣風，標 `gustEstimated: true`，門檻同陣風。**側風用平均風算**（HD67，2026-12-26 Shawn 同意；
+  `config.MEAN_CROSSWIND_MODELS`＝`aifs`、`aigfs`、`jma`，清空就改回用估算陣風；WeatherNext 3 照舊用估算陣風）：
+  冬季回顧裡大連這種只有一個跑道方向的機場，側風乘了 G 之後常常假的達標。網頁與 AI 短評寫「估算陣風」。ICON 有自己
   的陣風（Open-Meteo 的「前一小時最大陣風」，一格取 6 個小時裡最大的）
 - 雨：IFS（6 小時雨量，或系集 24 小時雨量 ≥ 50 mm 機率 ≥ 30%，就是 `model.ec.rain`）、GFS、AIFS、AIGFS、
   ICON、JMA GSM（逐時雨量加總，HD16）投；兩個系集不投雨
@@ -214,7 +216,7 @@ HRES 陣風不公平（颱風路線不同時同一格本來就差很多；GFS �
   只有這一報，例如 `history/gustfactor/` 還沒有）一律 `run`——那時「30 天」就是這一報，標 `airport30d`／
   `all30d` 會誤導
 - `ecmwf`／`gfs` 失敗、沿用舊資料的那一報不寫新樣本（那個模式寫 `[]`），G 照 30 天窗算；AIFS／AIGFS 沿用
-  舊數字時，用抄來的 `windKt` × **這一報**的 G 重算估算陣風（側風照新舊 G 的比例換算），不沿用舊 G
+  舊數字時，用抄來的 `windKt` × **這一報**的 G 重算估算陣風，不沿用舊 G；側風是平均風的（HD67 起）不用換，還是估算陣風的舊報除以那一報的 G
 - **IFS 與 GFS 定義不同**：`10fg` 是時段內最大陣風（0–90 小時是前 1 小時、之後前 3／6 小時），`GUST` 是
   時間點的陣風。HD18 先合在一起取中位數；首報 IFS 中位數約 1.65、GFS 約 1.27，**HD19（Shawn 2026-10-20 定案）
   起只用 IFS**——每格看的是 6 小時內最大陣風，和 `10fg` 一致，颱風季不想讓 AI 模式再偏低一個月。**GFS 樣本
@@ -611,7 +613,7 @@ H10（2026-10-18）之後：
   aifs 180＋aigfs 120 秒、HD21 加 tracks 150 秒、HD9 加 jma 45 秒、HD16 加 openmeteo 90 秒、HD15 加 wn3 120 秒；
   HD29 加 swic 45 秒、HD38 加 tdx 45 秒、HD34 加 cwaTyphoon 15＋jmaTyphoon 20 秒，總和 1910 秒，約 31.8 分鐘；
   HD49 wn3 再加 90 秒（逐時雨量），總和 2000 秒，約 33.3 分鐘；HD52 openmeteo 再加 60 秒（每分鐘限流排隊），
-  總和 2060 秒，約 34.3 分鐘；HD64 的 icon 180 秒和 openmeteo 不會同時跑，`direct` 時總和 2090 秒），
+  總和 2105 秒，約 35.1 分鐘；HD64 的 icon 180 秒和 openmeteo 不會同時跑，`direct` 時總和 2135 秒），
   Actions「產生 latest.json」那一步上限 45 分鐘、整個 job 55 分鐘（2026-10-25 前 32／42：HD38＋HD34 後總和 1,910 秒逼近 32 分鐘，Shawn 同意放寬；HD15 前 30／40、HD16 前 28／38、HD21 前
   25／35、HD14 前是 20／30、HD12 前 18／28、HD5 前 15／25）。HD21 事件期間 gfs、aigfs、aifs
   多抓的海平面氣壓（每個步長約 1.0／1.0／0.5 MB，三個共約 52 MB）算在它們自己的預算裡
@@ -822,6 +824,16 @@ H10（2026-10-18）之後：
   已有紀錄時新的覆蓋舊的，但新的 `dep.total + arr.total` 比舊的少就留舊的（來源換日後看不到前一天的班機，
   不能把昨天的統計洗成 0）；沒有的就加
 - 各機場的狀態用語對照表、共掛怎麼認、沒有日期的時間怎麼補，寫在 `src/hongthai/cancellations.py` 開頭
+
+`history/observations/`（HD66，2026-12-26 起；`observations.py`）：北方 28 個機場（`japan-north`、`korea`、`north-china`）的
+實測與停飛紀錄，只存檔給回顧用，不進 `latest.json`、不影響燈號：
+
+- `metar/<觀測的 UTC 日期>.jsonl`：每報抓過去 9 小時的**全部** METAR／SPECI（格式同事件保存的 `metar/`；同一站同一
+  觀測時間只存一次）。長白山、煙台沒有 METAR，不會有行。缺口用 `events.yml` 手動的 `backfill-metar` 補（最早 30 天前）
+- `flights/<表定時間的 UTC 日期>.jsonl`：桃園、松山、高雄、香港、澳門與 TDX 其他台灣機場的航班裡，對方機場（`peer`，
+  一律換成 IATA）是北方 28 個的，一班一行、狀態有變才再寫一行（格式同事件保存的 `flights/`）。沒有多送請求；
+  **只看得到這些機場往返北方的航班，不是北方機場的全部航班**
+- 耗時紀錄多一個 `source: "northMetar"`；失敗不影響整報、也不寫進 `sources`
 
 `history/cancellations/unknown-statuses.json`（H10）：每次 build 把各機場對照表沒列的狀態字串合併進來，
 讓主對話看得到要補哪些用語。只存狀態字串與次數，不存班號、時間、航點：
@@ -1192,6 +1204,7 @@ HD18（2026-10-20，估算陣風的係數改成每個機場自己算；`schema` 
 - `gustFactor`：估算陣風用的係數（兩位小數，1.2–2.0；保底 1.4）；`gustFactorBasis`：`"airport30d"`（這個機場
   30 天）、`"all30d"`（全部機場 30 天）、`"run"`（這一報全體）、`"default"`（固定 1.4）。只有估算陣風、而且
   `gustKt` 有值的那幾筆（`aifs`、`aigfs`）有，其他是 `null`。`gustKt`＝`windKt` × `gustFactor`（一位小數）
+- `crosswindBasis`（HD67）：只有 `aifs`、`aigfs`、`jma` 那三筆有這個鍵；`"mean"`＝那筆的 `crosswindKt` 是用平均風算的，沒有側風是 `null`。沒有這個鍵的舊報是用估算陣風算的
 - 大小：2026-10-20 雲端開發機實際跑一報（模式全是 18Z，51 個機場）：`latest.json`（不縮排）2,148 KB，拿掉這
   三個鍵是 1,868 KB，**多約 280 KB**（gzip 後 104 → 118 KB）。提示詞估 100–150 KB；每格 5 筆 × 三個鍵約
   55 bytes × 20 格 × 51 個機場就是 280 KB

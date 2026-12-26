@@ -109,6 +109,9 @@ def test_real_commits_cover_every_flow_and_rule():
         ("data", r"typhoon_names\.json"),  # HD34d：名稱表查不到新名字時才寫
         ("data", chk.RULES["data"][14].pattern),  # report-only 模式的 wn3 路徑檔
         ("data", chk.RULES["data"][15].pattern),  # report-only 模式的 wn3 事件檔
+        # HD66：北方機場的實測（2026-12-26 才加）
+        ("data", rf"history/observations/(?:metar|flights)/{chk.DATE}\.jsonl"),
+        ("events", rf"history/observations/metar/{chk.DATE}\.jsonl"),
     }
     assert chk.RULES["data"][14].pattern.endswith(r"-wn3\.json")
     assert "/wn3/" in chk.RULES["data"][15].pattern

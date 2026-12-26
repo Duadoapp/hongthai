@@ -105,7 +105,8 @@ def test_entries_in_config_order_with_nulls():
         ]
     )
     for e in es:
-        assert set(e) - {"windKtP90"} == {
+        assert ("crosswindBasis" in e) == (e["id"] in ("aifs", "aigfs", "jma"))  # HD67
+        assert set(e) - {"windKtP90", "crosswindBasis"} == {
             "id",
             "run",
             "windKt",  # HD18

@@ -91,12 +91,15 @@ RULES: dict[str, list[Rule]] = {
         # `wn3report.write_event_files`（`report-only`：已經有就跳過）
         Rule(rf"{EVENT}/tracks/{STAMP}-wn3\.json", NEW),
         Rule(rf"{EVENT}/wn3/{STAMP}\.json", NEW),
+        # HD66 `observations`：北方機場的 METAR 與往返航班
+        Rule(rf"history/observations/(?:metar|flights)/{DATE}\.jsonl", APPEND),
         *_TDX,
     ],
     # events.yml（`python -m hongthai.events …`）
     "events": [
         Rule(rf"{EVENT}/{STAMP}\.json", NEW),  # `events.backfill`（已存在的跳過）
         Rule(rf"{EVENT}/metar/{DATE}\.jsonl", APPEND),
+        Rule(rf"history/observations/metar/{DATE}\.jsonl", APPEND),  # HD66：`backfill-metar`
         Rule(rf"{EVENT}/position/(?:jma|jtwc)-{DATE}\.jsonl", APPEND),
         Rule(rf"{EVENT}/position/raw/jtwc-{STAMP}\.txt", NEW),  # JTWC 原文
         Rule(rf"{EVENT}/flights/{DATE}\.jsonl", APPEND),
