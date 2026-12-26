@@ -40,7 +40,10 @@
 - AI 燈：每報每機場一個等級（`airports[].ai.<claude|gemini>`，快照沒有 `ai` 時用
   `history/ai/<日期>.json` 同一報同機場那筆），和「這報 0–120 小時任一格有事件」比；規則燈取
   同一報 20 格的最高等級一起比。每個機場每個 UTC 日只取當天第一報（窗仍然互相重疊）；窗裡
-  最後一格還沒有結果的不算
+  最後一格還沒有結果的不算。**換過模型的不混在一起算**（HD69）：這批窗裡某一家不只一個模型時，
+  那一家的每一列照模型分開（JSON 的鍵是 `claude@<模型 id>`）；「兩個 AI 都有評的窗」照兩家的模型
+  組合分開（`ai-ok@<Claude 的模型>+<Gemini 的模型>`），規則燈也各算各的。只有一個模型時和以前一樣。
+  沒寫 `model` 的舊戰績照日期判斷（`config.UNLABELED_MODELS`）
 - 區間：Wilson 95%（z＝1.96）。同一格在不同提前時間段會各算一次、相鄰的格與機場也不獨立，
   所以區間偏窄
 - 「說了高」＝`high`／`confirmed`；「說中以上」＝`medium`／`high`／`confirmed`。
@@ -68,6 +71,7 @@ for _p in (ROOT / "src", ROOT):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from hongthai.ai.usage import model_of  # noqa: E402
 from hongthai.config import load_events  # noqa: E402
 from hongthai.timeutil import iso, parse_time  # noqa: E402
 from tools import report_29w as r29  # noqa: E402
@@ -270,6 +274,7 @@ class AiWindow:
     lights: dict[str, tuple[str | None, str | None]]
     rule: str
     starts: tuple[datetime, ...]
+    models: dict[str, str] = field(default_factory=dict)  # 哪一家 → 評的模型 id（HD69）
 
 
 @dataclass
@@ -371,13 +376,15 @@ def load_archive(history: Path, start: datetime, end: datetime) -> Archive:
                 if ai_records is None:
                     ai_records = r29.load_ai_records(history)
                 ai = ai_records.get((str(run), icao)) or {}
+            keys = (*AI_KEYS, *(k for k in LATER_AI if k in ai))
             arc.windows.append(
                 AiWindow(
                     icao,
                     run,
-                    {k: _light(ai.get(k)) for k in (*AI_KEYS, *(k for k in LATER_AI if k in ai))},
+                    {k: _light(ai.get(k)) for k in keys},
                     max_level(levels),
                     tuple(starts),
+                    {k: model_of(k, ai.get(k), run.date().isoformat()) for k in keys},
                 )
             )
     arc.runs.sort()
@@ -542,6 +549,19 @@ class AiResult:
     )  # 「claude:ok:high」→ 事件 → Cell
     confusion: dict[str, dict[str, dict[str, Confusion]]] = field(default_factory=dict)
 
+    def variants(self, who: str) -> list[tuple[str, str]]:
+        """`who`（`claude`、`rule(ai-ok)`…）的每個版本：`[(鍵, 版本說明)]`。沒換過模型是它自己、
+        說明是空字串；換過的是 `claude@<模型>`、`rule(ai-ok@<模型>+<模型>)`（HD69）。"""
+        base, close = (who[:-1], ")") if who.endswith(")") else (who, "")
+        out = []
+        for k in self.confusion:
+            if k == who:
+                out.append((k, ""))
+            elif k.startswith(f"{base}@") and k.endswith(close):
+                v = k[len(base) + 1 : len(k) - len(close)]
+                out.append((k, "・" + v.replace("+", "＋")))
+        return out
+
 
 def ai_stats(windows: list[AiWindow], truth: TruthSet, min_flights: int) -> AiResult:
     res = AiResult()
@@ -552,6 +572,7 @@ def ai_stats(windows: list[AiWindow], truth: TruthSet, min_flights: int) -> AiRe
     conf: dict[str, dict[str, dict[str, Confusion]]] = defaultdict(
         lambda: {e.key: {p: Confusion() for p in POSITIVE} for e in EVENTS}
     )
+    judged: list[tuple[AiWindow, dict[str, str], dict[str, bool]]] = []
     for w in daily.values():
         last = truth.last.get(w.airport)
         if last is None or not w.starts:
@@ -578,18 +599,35 @@ def ai_stats(windows: list[AiWindow], truth: TruthSet, min_flights: int) -> AiRe
                 said[f"{k}:skipped"] = lv
             else:
                 res.skipped[f"{k}:{status or 'none'}"] += 1
+        judged.append((w, said, hits))
+    # 兩個 AI 都有評（ok）的窗：規則燈與兩個 AI 在同一批窗上比；後來加的那家也有評的窗另外一組
+    # （HD63，`<誰>(<那家>-ok)`），不併進兩家原本那組
+    groups = [("ai-ok", AI_KEYS), *((f"{k}-ok", (*AI_KEYS, k)) for k in LATER_AI)]
+    # HD69：每一家、每一組用過哪些模型；不只一個（組合）時鍵加 `@<模型>`，分開算
+    used: dict[tuple[str, ...], set[tuple[str, ...]]] = defaultdict(set)
+    sets = [*((k,) for k in (*AI_KEYS, *LATER_AI)), *(keys for _, keys in groups)]
+    for w, said, _ in judged:
+        for keys in sets:
+            if all(said.get(k) for k in keys):
+                used[keys].add(tuple(w.models.get(k, "?") for k in keys))
+
+    def version(w: AiWindow, keys: tuple[str, ...]) -> str:
+        if len(used[keys]) < 2:
+            return ""
+        return "@" + "+".join(w.models.get(k, "?") for k in keys)
+
+    for w, said, hits in judged:
         for who, lv in said.items():
+            name = who if who == "rule" or ":" in who else who + version(w, (who,))
             for e in EVENTS:
-                rows[f"{who}:{lv}"][e.key].add(hits[e.key])
+                rows[f"{name}:{lv}"][e.key].add(hits[e.key])
                 if ":" not in who:
                     for p, pos in POSITIVE.items():
-                        conf[who][e.key][p].add(lv in pos, hits[e.key])
-        # 兩個 AI 都有評（ok）的窗：規則燈與兩個 AI 在同一批窗上比；後來加的那家也有評的窗另外一組
-        # （HD63，`<誰>(<那家>-ok)`），不併進兩家原本那組
-        groups = [("ai-ok", AI_KEYS), *((f"{k}-ok", (*AI_KEYS, k)) for k in LATER_AI)]
-        for tag, keys in groups:
+                        conf[name][e.key][p].add(lv in pos, hits[e.key])
+        for group, keys in groups:
             if not all(said.get(k) for k in keys):
                 continue
+            tag = group + version(w, keys)
             for who in ("rule", *keys):
                 lv = said[who]
                 for e in EVENTS:
@@ -1088,6 +1126,11 @@ def layer_lines(res: Result) -> list[str]:
     for k, name in LATER_AI.items():  # 有它的窗才列（HD63）
         if any(r.startswith(f"{k}:") for r in ai.rows):
             whos += [(k, f"{name}（有評）"), (f"{k}:skipped", f"{name}（skipped）")]
+    whos = [  # HD69：換過模型的每個版本各列
+        (key, name + note)
+        for w, name in whos
+        for key, note in ((ai.variants(w) or [(w, "")]) if ":" not in w else [(w, "")])
+    ]
     order = [(f"{w}:{lv}", f"{name}・{LEVEL_NAMES[lv]}") for w, name in whos for lv in LEVELS]
     lines += md_table(_compact_headers("燈・等級", "窗數"), _compact_rows(ai.rows, order))
     lines += [
@@ -1102,10 +1145,11 @@ def layer_lines(res: Result) -> list[str]:
         ("gemini(ai-ok)", "Gemini（同一批窗）"),
     ]
     for k, name in LATER_AI.items():
-        if f"{k}({k}-ok)" in ai.confusion:
+        if ai.variants(f"{k}({k}-ok)"):
             note = f"{name} 啟用後三個 AI 都有評的窗"
             names = {"rule": "規則燈", "claude": "Claude", "gemini": "Gemini", k: name}
             same += [(f"{w}({k}-ok)", f"{n}（{note}）") for w, n in names.items()]
+    same = [(key, name + note) for w, name in same for key, note in ai.variants(w)]
     for w, name in [whos[0], *same]:
         c = ai.confusion.get(w)
         if not c:
@@ -1301,11 +1345,13 @@ def phenomena(res: Result) -> list[str]:
         ("claude(ai-ok)", "Claude"),
         ("gemini(ai-ok)", "Gemini"),
     ):
-        c = res.ai.confusion.get(w, {}).get("c25", {}).get("high")
-        if c is not None and c.tp + c.fp + c.fn:
-            parts.append(
-                f"{name} 說高 {c.tp + c.fp} 窗、有事件 {_pct(c.precision)}、抓到 {_pct(c.recall)}"
-            )
+        for key, note in res.ai.variants(w):
+            c = res.ai.confusion[key].get("c25", {}).get("high")
+            if c is not None and c.tp + c.fp + c.fn:
+                parts.append(
+                    f"{name}{note} 說高 {c.tp + c.fp} 窗、有事件 {_pct(c.precision)}、"
+                    f"抓到 {_pct(c.recall)}"
+                )
     if parts:
         out.append(
             f"每報每機場（{res.ai.windows} 個窗；兩個 AI 都有評的窗、{c25.label}）："

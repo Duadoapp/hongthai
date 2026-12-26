@@ -325,7 +325,7 @@ def test_carry_only_after_first_evaluation(monkeypatch, on):
 
 def test_cost_counts_cache_inside_input(monkeypatch):
     prices = {"input": 10.0, "output": 50.0, "cacheRead": 1.0, "cacheWrite": 12.5}
-    monkeypatch.setitem(usage.PRICES, "openai", [(None, prices)])
+    monkeypatch.setitem(usage.PRICES, config.MODELS["openai"], [(None, prices)])
     u = {"input": 14000, "output": 2500, "cacheRead": 4000, "cacheWrite": 1000}
     # (14000−4000−1000)×10 + 4000×1 + 1000×12.5 + 2500×50
     assert usage.cost_usd("openai", u, "2026-12-25") == pytest.approx(0.2315)

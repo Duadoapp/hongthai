@@ -386,7 +386,7 @@ def test_parse_brackets_without_code_ok():
 # ---- latest.json 的 ai ----
 
 # HD40 之前的燈（`ai.<燈>`），HD40 只多 `sentences`
-OLD_OK = {"status": "ok", "level": "high", "comment": COMMENT, "model": "claude-opus-5-5"}
+OLD_OK = {"status": "ok", "level": "high", "comment": COMMENT, "model": "claude-opus-5-6"}
 OLD_ERROR = {
     "status": "error",
     "level": None,

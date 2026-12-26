@@ -1,13 +1,13 @@
 """Claude（Anthropic Messages API，官方 `anthropic` SDK）。金鑰只從環境變數 `ANTHROPIC_API_KEY` 讀。
 
 - `max_tokens` 3000（HD6；HD5 的 1200 不夠）、單次請求逾時 60 秒、SDK 不重試（`max_retries=0`）
-- 不送 `temperature`：Claude Opus 5.5 不接受取樣參數（送了回 400）。Opus 5.5 的思考關不掉、
+- 不送 `temperature`：Claude Opus 5.5、5.6 不接受取樣參數（送了回 400）。思考都關不掉、
   思考的 token 也算在 `max_tokens` 裡，所以 `effort` 用 `low`（`config.CLAUDE_EFFORT`）
 - `stop_reason` 是 `refusal` → `AiError("refusal")`；`max_tokens`（被截斷）→ `bad_format`
 - 拿到回應之後的失敗都附 `stop_reason` 與 `usage.output_tokens`（含思考），給戰績的 `detail`
 - 不開 server-side fallback：對決要的是這個模型自己的判斷，換模型回答會記錯人
 - 提示快取（HD26）：`system` 送成一個 text block（內容就是 `SYSTEM`，一個字不改）加
-  `cache_control: ephemeral`（預設 5 分鐘 TTL）。Opus 5.5 最小可快取長度 512 token，`SYSTEM` 不到時
+  `cache_control: ephemeral`（預設 5 分鐘 TTL）。Opus 5.5、5.6 最小可快取長度 512 token，不到時
   API 不報錯、只是不快取（`cacheWrite`／`cacheRead` 一直是 0）
 - 第二個快取斷點（HD47）：`text` 是 `prompt.Prompt` 時，user 訊息送兩個 text block——共用前綴
   （`Prompt.shared`＋換行，規則燈說明，同一報每個機場一樣）加 `cache_control`、機場自己的資料

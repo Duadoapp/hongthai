@@ -17,9 +17,11 @@ from ..config import MODELS as WEATHER_MODELS
 log = logging.getLogger("hongthai")
 
 # OpenAI 的模型字串出自官方 Python SDK 3.74.1 的 `ChatModel`（2026-12-22 查），等級對應 Claude
-# Opus。要換便宜一級的 Sol 改成 `gpt-6.2-sol`（`PRICES` 一起改）
+# Opus。要換便宜一級的 Sol 改成 `gpt-6.2-sol`（`PRICES` 一起加）
+# Claude 2026-12-26 起是 Opus 5.6（HD69；12/21 出，價錢和 5.5 一樣）。換模型時 `PRICES` 加新的、
+# 舊的留著；戰績每筆寫 `model`，統計照模型分開
 MODELS = {
-    "claude": "claude-opus-5-5",
+    "claude": "claude-opus-5-6",
     "gemini": "gemini-4-neon",
     "openai": "gpt-6.3-astra",
 }
@@ -68,8 +70,9 @@ GEMINI_MAX_TOKENS = 6000
 # （和另外兩家同一級）；第一次打開後看戰績的 `detail`（`length` 就是被截斷）再調
 OPENAI_MAX_TOKENS = 6000
 OPENAI_EFFORT = "low"
-TEMPERATURE = 0.3  # 只有 Gemini 用：Claude Opus 5.5 不接受 temperature（送了回 400）
-CLAUDE_EFFORT = "low"  # Opus 5.5 的思考關不掉、算在 max_tokens 裡；用 low 留空間給四語短評
+TEMPERATURE = 0.3  # 只有 Gemini 用：Claude Opus 5.5、5.6 不接受 temperature（送了回 400）
+# Opus 5.5、5.6 的思考關不掉、算在 max_tokens 裡；用 low 留空間給四語短評（不送的話預設是 medium）
+CLAUDE_EFFORT = "low"
 # Gemini 4 只接受 `thinking_level`（送 `thinking_budget` 回 400），不支援 MINIMAL；LOW 是最低
 GEMINI_THINKING_LEVEL = "LOW"
 # 單次請求逾時，每個模型各自（HD23）：Argon 成功的請求實測 7–30 秒，45 秒夠；
@@ -95,8 +98,10 @@ RETRY_429_TIMES = 2
 UNBILLED_CODES = ("http_429",)
 # 主要模型重試完還是失敗（任何錯，`ALT_SKIP` 以外）時，同一個機場改用這個模型評一次（2026-11-20
 # 產品負責人決定）：Gemini 4 Neon 容量緊，Argon 之前一直很穩。燈的 `model` 寫實際評的那個模型，
-# 戰績 `detail` 的尾巴多 `:alt`；剩餘預算、每日上限的條件同 503／504 的重試。費用估算照主要模型
-# 的單價算（Argon 比 Neon 便宜，估計值偏高）
+# 戰績 `detail` 的尾巴多 `:alt`；剩餘預算、每日上限的條件同 503／504 的重試。費用照實際評的模型算
+# （HD69）。Argon 在 Gemini API（AI Studio）2026-12-15 停了，但我們走 Vertex：那邊的生命週期頁寫
+# 「2027-10-13 或之後」才停（12/26 查），12/25 那報也真的評成功兩次，所以不換
+# https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
 ALT_MODEL: dict[str, str] = {"gemini": "gemini-4-argon"}
 # 換模型也沒用的錯：金鑰、權限、每日上限
 ALT_SKIP = ("no_api_key", "http_401", "http_403", "daily_cap")
@@ -120,31 +125,44 @@ FALLBACK_GIVE_UP = 2
 CONTENT_ERRORS = ("bad_format", "bad_wording", "refusal")
 
 # ---- token 單價（HD26，`ai/usage.py` 算估計費用）----
-# 美元／百萬 token。每個模型一串 `(最後一天, 單價)`：依呼叫的 UTC 日期取第一個「最後一天」≥ 那天的，
+# 美元／百萬 token。HD69 起鍵是**模型 id**（以前是家的鍵名）：換掉的模型留著，舊戰績才算得出來。
+# 每個模型一串 `(最後一天, 單價)`：依呼叫的 UTC 日期取第一個「最後一天」≥ 那天的，
 # `None` 是之後一直用。單價查不到的寫 `None`，費用就是 `null`、不要猜。
 # Claude 的 `input_tokens` 不含快取讀寫（另外三個數各自計價）、`output_tokens` 含思考；
 # Gemini 的 `prompt_token_count` 含快取命中的部分（`cacheRead` 那段改用 `cacheRead` 單價）、
 # 思考（`thoughts_token_count`）照 output 計價
+_OPUS_5 = {"input": 4.0, "output": 20.0, "cacheWrite": 5.0, "cacheRead": 0.20}
 PRICES: dict[str, list[tuple[str | None, dict[str, float | None]]]] = {
-    # Claude Opus 5.5（Claude API；cacheWrite 是 5 分鐘 TTL，1 小時是 8）：
+    # Claude API；cacheWrite 是 5 分鐘 TTL，1 小時是 8。5.6 和 5.5 同價：
+    # https://platform.claude.com/docs/en/models/opus-5-6/overview（2026-12-26 查）
     # https://platform.claude.com/docs/en/build-with-claude/prompt-caching（2026-10-21 查）
-    "claude": [(None, {"input": 4.0, "output": 20.0, "cacheWrite": 5.0, "cacheRead": 0.20})],
-    # 2026-11-18（含）以前是 Gemini 4 Argon（Vertex AI Standard、global 端點；
-    # output 是 "response and reasoning"，思考算 output；到 2026-11-30 是促銷價 2／10／0.10）：
-    # https://cloud.google.com/vertex-ai/generative-ai/pricing（2026-10-21 查）。
-    # 2026-11-19 起換 Gemini 4 Neon（2026-11-18 GA，model id `gemini-4-neon`，global／us／eu）：
-    # 官方公告的 API 價 input 3、output 15、cached input 0.15
-    # （9to5google、TestingCatalog 2026-11-18；Vertex 價目頁這次沒讀到，之後對一次）。
+    "claude-opus-5-5": [(None, _OPUS_5)],
+    "claude-opus-5-6": [(None, _OPUS_5)],
+    # Vertex AI Standard、global 端點；output 是 "response and reasoning"（思考算 output）。
+    # 到 2026-11-30 是促銷價，12/1 起 4／20／0.20（比 Neon 貴）：
+    # https://cloud.google.com/vertex-ai/generative-ai/pricing（2026-10-21、12-26 查）。
     # 隱含快取沒有寫入費與儲存費
-    "gemini": [
-        ("2026-11-18", {"input": 2.0, "output": 10.0, "cacheRead": 0.10}),
-        (None, {"input": 3.0, "output": 15.0, "cacheRead": 0.15}),
+    "gemini-4-argon": [
+        ("2026-11-30", {"input": 2.0, "output": 10.0, "cacheRead": 0.10}),
+        (None, {"input": 4.0, "output": 20.0, "cacheRead": 0.20}),
     ],
+    # 2026-11-18 GA（global／us／eu）。官方公告的 API 價（9to5google、TestingCatalog
+    # 2026-11-18；Vertex 價目頁 11 月與 12/26 都沒讀到這一列，之後對一次）
+    "gemini-4-neon": [(None, {"input": 3.0, "output": 15.0, "cacheRead": 0.15})],
     # OpenAI（HD63）：**待查**。官方價目頁（2026-12-22 讀不到內文，所以先不填）：
     # https://developers.openai.com/api/docs/pricing
     # 沒填時 `costUsd` 是 null，其他照跑。`prompt_tokens` 含快取命中與寫入的部分、
     # `completion_tokens` 含推理
-    "openai": [(None, {"input": None, "output": None, "cacheWrite": None, "cacheRead": None})],
+    "gpt-6.3-astra": [
+        (None, {"input": None, "output": None, "cacheWrite": None, "cacheRead": None})
+    ],
+}
+# 沒寫 `model` 的戰績是哪個模型評的（HD69 起每筆送出的都寫 `model`，以前只有換 `ALT_MODEL` 時寫）：
+# `(最後一天, 模型)`，取法同 `PRICES`。**這是舊紀錄的事實，換模型時不要改**
+UNLABELED_MODELS: dict[str, tuple[tuple[str | None, str], ...]] = {
+    "claude": ((None, "claude-opus-5-5"),),
+    "gemini": (("2026-11-18", "gemini-4-argon"), (None, "gemini-4-neon")),
+    "openai": ((None, "gpt-6.3-astra"),),
 }
 
 # ---- 哪幾報要評（HD50，Shawn 2026-11-11 00:51 定案；`ai/schedule.py`）----

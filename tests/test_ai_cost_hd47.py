@@ -157,7 +157,8 @@ def _timed(delay: float):
 def test_claude_warms_each_shared_prefix_first(tmp_path, monkeypatch):
     """兩種共用前綴（有沒有多模式綜合）：每一種的第一個機場依序先單獨評完，其他的才開線。"""
     monkeypatch.setattr(prompt, "has_blend", lambda a: a["icao"] in ("RC02", "RC03", "RC04"))
-    monkeypatch.setattr(ai_run, "ok", lambda key, res: {"status": "ok", "level": "low"})
+    light = {"status": "ok", "level": "low", "model": "m"}
+    monkeypatch.setattr(ai_run, "ok", lambda key, res: dict(light))
     ev = {"claude": _timed(0.15), "gemini": _timed(0.0)}
     ai_run.evaluate_all(duel_doc(5, 0), None, NOW, tmp_path, evaluators=ev)
     calls = sorted(ev["claude"].log, key=lambda r: r[1])

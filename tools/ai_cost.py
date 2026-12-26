@@ -13,9 +13,9 @@
 - 命中率是整段期間的合計算的（不是每次平均）：Claude
   `cacheRead ÷ (input + cacheRead + cacheWrite)`（`input_tokens` 不含快取讀寫）、Gemini
   `cacheRead ÷ input`（`prompt_token_count` 含快取命中的部分）
-- 費用用 `src/hongthai/ai/config.py` 的 `PRICES`，依戰績檔的日期（UTC）取單價（Gemini 到
-  11/30 是促銷價）；有回應的呼叫裡只要有一次算不出來（單價是 `None`、`input`／`output` 缺），
-  那一組的費用就是 `null`
+- 費用用 `src/hongthai/ai/config.py` 的 `PRICES`，依每筆的模型與戰績檔的日期（UTC）取單價（HD69：
+  沒寫 `model` 的舊紀錄照日期判斷）；期間裡某一家換過模型時，合計下面每個模型再各列一行；
+  有回應的呼叫裡只要有一次算不出來（單價是 `None`、`input`／`output` 缺），那一組的費用就是 `null`
 - HD26 之前的戰績沒有 `usage`，不算（呼叫數是 0）
 - OpenAI（HD63）只有這段期間真的送過才列；命中率同 Gemini 的算法。單價還沒填時費用是 `null`。
   `--breakdown` 只看 Claude、Gemini
@@ -50,7 +50,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from hongthai.ai.usage import FIELDS, cost_usd, hit_rate, price, total  # noqa: E402
+from hongthai.ai.usage import FIELDS, cost_usd, hit_rate, model_of, price, total  # noqa: E402
 
 KEYS = ("claude", "gemini")  # 一定列的兩家；OpenAI（HD63）有紀錄才列（`keys_of`）
 DAY_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.json$")
@@ -84,11 +84,13 @@ def keys_of(items: list[tuple[str, dict]]) -> tuple[str, ...]:
 
 def stats(key: str, items: list[tuple[str, dict]]) -> dict:
     """一組（某天／某報／全部）某一家的數字；`items` 是 `[(日期, 戰績一筆)]`。"""
-    sent = [(day, r[key]["usage"]) for day, r in items if "usage" in (r.get(key) or {})]
-    got = [(day, u) for day, u in sent if isinstance(u, dict)]
-    tot = total(key, (u for _, u in got))
+    sent = [(day, r[key]) for day, r in items if "usage" in (r.get(key) or {})]
+    got = [
+        (day, o["usage"], model_of(key, o, day)) for day, o in sent if isinstance(o["usage"], dict)
+    ]
+    tot = total(key, (u for _, u, _ in got))
     n = tot["calls"]
-    costs = [cost_usd(key, u, day) for day, u in got]
+    costs = [cost_usd(key, u, day, m) for day, u, m in got]
     cost = None if any(c is None for c in costs) else round(sum(c for c in costs if c), 6)
     return {
         "calls": len(sent),
@@ -99,6 +101,15 @@ def stats(key: str, items: list[tuple[str, dict]]) -> dict:
         "costUsd": cost,
         "costPerCallUsd": None if cost is None or not n else round(cost / n, 6),
     }
+
+
+def by_model(key: str, items: list[tuple[str, dict]]) -> dict[str, dict]:
+    """某一家照實際評的模型分開（HD69）：`{模型 id: stats}`，照第一次出現的順序。"""
+    groups: dict[str, list[tuple[str, dict]]] = {}
+    for day, r in items:
+        if "usage" in (r.get(key) or {}):
+            groups.setdefault(model_of(key, r[key], day), []).append((day, r))
+    return {m: stats(key, g) for m, g in groups.items()}
 
 
 def summarize(items: list[tuple[str, dict]]) -> dict:
@@ -129,6 +140,7 @@ def summarize(items: list[tuple[str, dict]]) -> dict:
         },
         "days": out_days,
         "total": {k: stats(k, items) for k in keys},
+        "byModel": {k: by_model(k, items) for k in keys},
     }
 
 
@@ -159,7 +171,11 @@ def render(res: dict) -> str:
             out += [f"    {line(k, r[k])}" for k in keys]
         out.append("")
     out.append("合計")
-    out += [f"  {line(k, res['total'][k])}" for k in keys]
+    for k in keys:
+        out.append(f"  {line(k, res['total'][k])}")
+        models = res["byModel"][k]
+        if len(models) > 1:
+            out += [f"    {m}  {line(k, s)}" for m, s in models.items()]
     return "\n".join(out)
 
 
@@ -267,6 +283,7 @@ def _texts(airport: dict, run: str) -> dict[str, object]:
 
 def collect(archive: Path, items: list[tuple[str, dict]]) -> list[dict]:
     """每一次有回應的呼叫（任一家）→ `{"run", "day", "airport", "usage": {家: usage},
+    "model": {家: 模型 id},
     "seg": {排法: {段: 片數}}, "shared": {排法: 共用前綴片數}, "variant"}`；找不到快照的跳過。"""
     snaps: dict[str, dict | None] = {}
     out = []
@@ -295,6 +312,7 @@ def collect(archive: Path, items: list[tuple[str, dict]]) -> list[dict]:
                 "day": day,
                 "airport": r.get("airport"),
                 "usage": used,
+                "model": {k: model_of(k, r[k], day) for k in used},
                 "seg": {k: segment_pieces(str(t)) for k, t in texts.items()},
                 "shared": pieces(texts["after"].shared) + 1,  # type: ignore[attr-defined]
                 "variant": texts["after"].shared,  # type: ignore[attr-defined]
@@ -328,8 +346,8 @@ def calibrate(key: str, calls: list[dict], system_pieces: int, layout: str) -> d
     return {"n": len(pairs), "k": round(k, 4), "cv": round(cv, 4)}
 
 
-def _cost(key: str, day: str, inp: float, out: float, read: float = 0, write: float = 0) -> float:
-    p = price(key, day) or {}
+def _cost(model: str, day: str, inp: float, out: float, read: float = 0, write: float = 0) -> float:
+    p = price(model, day) or {}
     total_usd = inp * (p.get("input") or 0) + out * (p.get("output") or 0)
     total_usd += read * (p.get("cacheRead") or 0) + write * (p.get("cacheWrite") or 0)
     return total_usd / 1_000_000
@@ -371,7 +389,7 @@ def simulate(key: str, calls: list[dict], k: float, system_pieces: int, layout: 
             agg["cacheRead"] += read
             agg["cacheWrite"] += write
             agg["output"] += out
-            agg["usd"] += _cost(key, c["day"], inp, out, read, write)
+            agg["usd"] += _cost(c["model"][key], c["day"], inp, out, read, write)
             agg["n"] += 1
     n = agg["n"] or 1
     whole = agg["input"] + agg["cacheRead"] + agg["cacheWrite"]
@@ -419,7 +437,11 @@ def breakdown(archive: Path, items: list[tuple[str, dict]], calibrate_as: str = 
                     "estimate": simulate(key, calls, k, sys_pieces, layout),
                 }
             entry["actual"] = stats(
-                key, [(c["day"], {key: {"usage": c["usage"][key]}}) for c in mine]
+                key,
+                [
+                    (c["day"], {key: {"usage": c["usage"][key], "model": c["model"][key]}})
+                    for c in mine
+                ],
             )
             entry["systemTokens"] = round(sys_pieces * k)
             entry["sharedPrefixTokens"] = {
