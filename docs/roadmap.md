@@ -9,6 +9,7 @@
 
 | 代號 | 做什麼 | 模型 | 只動 |
 | --- | --- | --- | --- |
+| HD64 | 盤點並準備不靠 Open-Meteo 的資料來源（預設不切換；分支 `claude/hd64-openmeteo-free`） | — | — |
 | （擬稿） | 颱風薔琵驗證頁與 FB 貼文：Shawn 逐句看稿中；定稿後開 HW27（`duado.app/hongthai/report/29w`） | — | — |
 
 ## 下一個
