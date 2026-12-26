@@ -98,7 +98,7 @@ ruff check . && ruff format --check .
 src/hongthai/
   build.py        一報的主流程：抓資料 → 算等級 → 輸出
   assess.py       規則燈：強風與側風、大雨／雷雨、大雪／結冰、濃霧／低雲
-  sources/        每個資料來源一個檔（ECMWF、GFS、AIFS、Open-Meteo、TAF／METAR、各地警報、航班）
+  sources/        每個資料來源一個檔（ECMWF、GFS、AIFS、Open-Meteo、DWD ICON、TAF／METAR、各地警報、航班）
   typhoons.py     颱風路徑、暴風圈與機場進圈時間
   longrange.py    第 6–15 天的遠期關注
   ai/             Claude 與 Gemini 的評論

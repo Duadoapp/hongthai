@@ -173,6 +173,15 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
   不上傳）。HD15c 的 R2 旁觀等級 HD43 拿掉了。三個開關都是環境變數
   （Actions 的 repo Variables `WN3_MODE`、`WN3_VOTING`、`WN3_PUBLIC_LEVEL`），預設值在 `src/hongthai/config.py`；**repo Variable
   `WN3_MODE` 要沒設或設 `vote`**
+- **不靠 Open-Meteo 的開關**（HD64，2026-12-26，**預設不切換**）：環境變數 `OPENMETEO_MODE`（三支 workflow 都讀同名的 repo
+  Variable；沒設或不認得＝`openmeteo`）——
+  - `openmeteo`：照舊，六個模式經 Open-Meteo
+  - `direct`：完全不連 Open-Meteo。ICON 從 DWD 開放資料伺服器直接下載（`src/hongthai/sources/icon_dwd.py`），照樣投票；JMA GSM、
+    WeatherNext 2 系集與三個旁觀模式從 `config.MODELS` 拿掉（不在 `models[]`、不算分母）
+  - `off`：完全不連 Open-Meteo，六個都拿掉
+
+  `direct`、`off` 時遠期關注的 WN2 系集不抓、`events backfill-openmeteo` 直接結束。分母的變化、用舊資料重算的燈號差別、各模式的授權
+  與切換步驟在 [`docs/surveys/2026-12-26-openmeteo-exit.md`](surveys/2026-12-26-openmeteo-exit.md)
 - **Open-Meteo 失敗或逾時**（HD58 起）：預報（ICON、JMA GSM、三個旁觀模式）與系集（WeatherNext 2）兩個請求
   **各自成功、各自失敗**——預報成功、系集失敗時 ICON 等照這一報的票，只有 WN2 不是新的；反過來也一樣。失敗的那一半
   **沿用上一報**（同 `ecmwf` 的規則：同機場、同一格的 `models[]` 那幾筆，各模式的起報時間 `runs.<id>` 各自判斷
@@ -579,6 +588,7 @@ H10（2026-10-18）之後：
 | aifs（ECMWF AIFS Single，HD14；鏡像同 ecmwf） | 180 | 55（2026-10-20，66 MB，從 ECMWF 入口；AWS 回 503） |
 | aigfs（NOAA AIGFS，HD14；只有 AWS） | 120 | 38（2026-10-20，51 MB） |
 | openmeteo（ICON、JMA GSM、WeatherNext 2 系集，HD16；HD33b 的三個旁觀模式併在預報那個請求；兩個請求、各 60 秒逾時、不重試。HD52：63 個機場一報 623.7 次加權超過每分鐘 600，第二個請求前照 `openmeteo.Throttle` 等滿約 62 秒，所以 90 → 150） | 150 | 約 2–3（2026-10-20 雲端開發機，預報 632 KB／1.0 秒、系集 3 個變數時 1.6 MB／1.2 秒；只抓風速約 560 KB）。HD33b 後（2026-10-25 00:08Z 實抓）預報 1.4 MB、系集 0.56 MB，連 6 個 metadata 共 3.9 秒；旁觀模式的 metadata 在 60 秒後就不問（`runError` 記 `skipped`） |
+| icon（DWD ICON 直接下載，HD64；只在 `OPENMETEO_MODE=direct`，那時沒有 openmeteo 那一列。約 147–172 個檔、8 條連線、不沿用 Open-Meteo 的舊資料；預算剩 25 秒就不再送新的請求，已經抓到的照用） | 180 | **沒實測**；照 DWD 清單頁的大小算 410–420 MB、冬天最多約 490 MB |
 | wn3（Google WeatherNext 3，HD15；BigQuery 一個查詢，失敗退 GCS Zarr；事件期間加讀海平面氣壓。HD15b `private`：私人 bucket 查兩次、寫一次，同一報已經有就不查 BigQuery；排在算完 G 之後。HD43 `vote`：同 `private`，再寫一個逐時檔 `points/`（51 個機場約 2 MB）；同一報已經有就讀它（30 秒逾時）不查 BigQuery。HD49：Zarr 多讀逐時雨量，最多 90 秒，超過只放棄雨量） | 210 | 還沒核准、沒實測（核准前幾秒就 `http_403`） |
 | taf（含 METAR） | 45 | 幾秒 |
 | hko、smg | 各 30 | 幾秒 |
@@ -601,7 +611,7 @@ H10（2026-10-18）之後：
   aifs 180＋aigfs 120 秒、HD21 加 tracks 150 秒、HD9 加 jma 45 秒、HD16 加 openmeteo 90 秒、HD15 加 wn3 120 秒；
   HD29 加 swic 45 秒、HD38 加 tdx 45 秒、HD34 加 cwaTyphoon 15＋jmaTyphoon 20 秒，總和 1910 秒，約 31.8 分鐘；
   HD49 wn3 再加 90 秒（逐時雨量），總和 2000 秒，約 33.3 分鐘；HD52 openmeteo 再加 60 秒（每分鐘限流排隊），
-  總和 2060 秒，約 34.3 分鐘），
+  總和 2060 秒，約 34.3 分鐘；HD64 的 icon 180 秒和 openmeteo 不會同時跑，`direct` 時總和 2090 秒），
   Actions「產生 latest.json」那一步上限 45 分鐘、整個 job 55 分鐘（2026-10-25 前 32／42：HD38＋HD34 後總和 1,910 秒逼近 32 分鐘，Shawn 同意放寬；HD15 前 30／40、HD16 前 28／38、HD21 前
   25／35、HD14 前是 20／30、HD12 前 18／28、HD5 前 15／25）。HD21 事件期間 gfs、aigfs、aifs
   多抓的海平面氣壓（每個步長約 1.0／1.0／0.5 MB，三個共約 52 MB）算在它們自己的預算裡
@@ -952,6 +962,11 @@ HD52（2026-12-05，北日本與韓國機場；只加值，`schema` 維持 `1`�
   `japan-north` 新加十個（稚內、女滿別、旭川、釧路、函館、青森、花卷、新潟、富山、小松），`korea` 加大邱 RKTN、
   清州 RKTU；新的都是 `official.warnings: true`
 - `warnings[]`：沒有新 `kind`（JMA 照 HD9／HD16，KMA 照 HD29）
+- `OPENMETEO_MODE` 是 `direct`／`off` 時（HD64；預設不會出現）：`sources.openmeteo` 是
+  `{"ok": false, "error": "disabled", "seconds": 0.0}`；`runs` 的鍵照舊，拿掉的模式是 `null`；頂層 `models` 與每格 `models[]` 沒有拿掉的模式。
+  `direct` 多 `sources.icon`：`ok`、`seconds`、`bytes`、`files`（檔數）、`attribution`（出處，網頁要標），有才有的 `tailRun`（最後一格接的
+  前一報）、`missing`（沒抓到的檔：原因 → 檔數）；失敗時 `error`，沿用上一報時 `reusedFrom`。`longrange.json` 的 `sources.wn2Ens.error` 是
+  `disabled`、每格的 `wn2Ens` 是 `null`。`history/timing/` 的 `icon` 那行多 `files`、`missing`
 - `sources.openmeteo.waitedS`：第二個請求前為了每分鐘 600 次等了幾秒（只有等過才有）
 
 HD58（2026-12-06，Open-Meteo 429 的部分成功與沿用；只加值，`schema` 維持 `1`，既有欄位不改名、不改型別、意義不變）：
@@ -2572,6 +2587,7 @@ GitHub 自己的排程延遲太嚴重（2026-10-20～21 實測：build 13:05Z �
 | [ECMWF AIFS Single](https://www.ecmwf.int/en/forecasts/datasets/open-data)（ECMWF 開放資料，經 AWS／Google 鏡像；HD14） | AI 模式的 10 米風 `10u`／`10v`、總降水 `tp`、降雪 `sf`、2 米溫度 `2t`（每 6 小時） | CC BY 4.0，© ECMWF |
 | NOAA AIGFS（[AWS 開放資料 `noaa-nws-graphcastgfs-pds`](https://registry.opendata.aws/noaa-nws-graphcastgfs-pds/)；HD14） | AI 模式的 10 米風 `UGRD`／`VGRD`、6 小時降水 `APCP`、2 米溫度 `TMP` | 美國政府公有領域 |
 | [Open-Meteo](https://open-meteo.com/)（[預報 API](https://open-meteo.com/en/docs) `models=icon_global,jma_gsm`、[系集 API](https://open-meteo.com/en/docs/ensemble-api) `models=google_weathernext2_ensemble`；HD16） | DWD ICON global 與 JMA GSM 的逐時 10 米風、風向、陣風（ICON）、雨量、降雪、天氣碼；Google WeatherNext 2 系集 64 個成員的 10 米風（6 小時一點；HD42 起每天另抓一次第 6–15 天，只進 `longrange.json`） | **CC BY 4.0**（Open-Meteo 的資料授權；原始模式 © DWD、JMA、Google）。**免費版只限非商業**、每日 10,000／每月 300,000 次（加權）：**一旦 HongThai 或 Duado 收費、訂閱或放廣告，必須改買 Open-Meteo 商業方案或拿掉這三個模式**。（贊助，2026-10-21 Shawn 定案）照 [Open-Meteo 條款](https://open-meteo.com/en/terms)，自願捐款（tip jar）屬於非商業：網頁頁尾連到 duado.app/support（Ko-fi，只收單次自由贊助）。**之後不能開 Ko-fi 的 Memberships 或月費、不能放廣告或贊助商 logo**，否則要改買 Open-Meteo 商業方案或拿掉這三個模式。網頁與資料來源標「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款，Open-Meteo 的授權來源查不到（上面「已知的保守假設」） |
+| [DWD 開放資料](https://opendata.dwd.de/weather/nwp/v1/m/icon/)（HD64，**只在 `OPENMETEO_MODE=direct` 時用**，預設沒有開） | ICON global 原生網格的 `VMAX_10M`、`U_10M`、`V_10M`、`TOT_PREC`、`SNOW_GSP`、`SNOW_CON`、`WW` 與座標 `CLAT`、`CLON` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，出處寫「Deutscher Wetterdienst (DWD)」（`sources.icon.attribution`） |
 | [Open-Meteo](https://open-meteo.com/) [Previous Runs API](https://open-meteo.com/en/docs/previous-runs-api)（HD33a，**只存進 `data` 分支給驗證報告比，不進 `latest.json`**） | UK Met Office Global 10 km（`ukmo_global_deterministic_10km`）、ECCC GEM Global（`gem_global`；文件現在寫 `cmc_gem_gdps`，實測是同一份資料的別名）、Météo-France ARPEGE World（`meteofrance_arpege_world`）、CMA GRAPES Global（`cma_grapes_global`）提前 0–5 天的逐時 10 米風、風向、陣風、雨量 | Open-Meteo（CC BY 4.0）・UK Met Office・ECCC GEM・Météo-France ARPEGE・CMA GRAPES。Open-Meteo [授權頁](https://open-meteo.com/en/licence)列的原始資料條款：UK Met Office **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en)**（Open-Meteo UKMO 頁：衍生產品要用相同或相容的授權再散布，所以 `backfill/openmeteo-ukmo.jsonl` 與用到 UKMO 數字的報告標 CC BY-SA 4.0）、加拿大 CMC（[ECCC 開放資料授權](https://eccc-msc.github.io/open-data/licence/readme_en/)）、Météo-France（[開放資料授權](https://donneespubliques.meteofrance.fr/?fond=dossier&id_dossier=1)）、中國氣象局 CMA（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。免費版只限非商業，條件同上一列 Open-Meteo |
 | [Open-Meteo](https://open-meteo.com/)（預報 API 同上一列的請求，HD33b 加 `cmc_gem_gdps`、`meteofrance_arpege_world`、`cma_grapes_global`） | 三個旁觀模式（不投票）的逐時 10 米風、風向、陣風、雨量、降雪、天氣碼 | Open-Meteo 的 [授權頁](https://open-meteo.com/en/licence) 逐一列原始資料的條款：Canadian Meteorological Centre（ECCC 開放資料授權）；Météo-France（Météo-France 公共資料授權）；China Meteorological Administration（CC BY 4.0）。非商業條款同上一列。網頁與資料來源標「Open-Meteo（CC BY 4.0）・ECCC・Météo-France・CMA」。**UK Met Office 不進 `latest.json`**：Open-Meteo 的 UKMO 資料是 **CC BY-SA 4.0**（UKMO 文件頁：衍生產品要用相同或相容的授權再發布），放進來整份 `latest.json` 與網頁都要跟著 ShareAlike；2026-10-25 Shawn 定案只用在 HD33a 的 29W 報告比對 |
 | [Google WeatherNext 3](https://developers.google.com/weathernext)（BigQuery `weathernext_3_0_0_0p1deg`，備援 GCS `gs://weathernext3_statistics_spatial/`；HD15，要 allowlist） | 64 成員統計（p50、平均、p90）的逐時 10 米風、平均 u／v、1 小時雨量、2 米溫度；平均海平面氣壓（颱風路徑） | **有效時間在 1 小時以前：CC BY 4.0**（© Google LLC）；**1 小時內或未來：[GDM Real-Time Weather Forecasting Experimental Data Terms of Use](https://storage.googleapis.com/weathernext-public/terms-of-use.pdf)**——不能公開未修改的數字、日本是限制國家（下面「WeatherNext 3 的條款」）。所以預設 `vote`（HD43；HD15b 的 `private` 也可以切）：即時的數值只放私人 bucket，公開的只有每格的整體等級（HD48）、有效時間過了 1 小時的部分（補抓）與起報超過 121 小時的報（`history/wn3/`），後兩者標 CC BY 4.0。會公開數值的 `observe` HD56 拿掉了，上傳 artifact 前另有獨立檢查（`tools/check_wn3_public.py`） |

@@ -165,6 +165,7 @@ ENSEMBLE_VARS = ("wind_speed_10m",)
 FORECAST_DAYS = 6
 TIMEOUT_S = 60
 META_TIMEOUT_S = 5
+DISABLED = "disabled"  # HD64：`OPENMETEO_MODE` 不是 `openmeteo` 時的錯誤碼（沒有連線）
 # HD33b：超過就不再問旁觀模式的 metadata。HD52 起不算等每分鐘上限的時間（`Throttle.waited`）
 META_DEADLINE_S = 60
 # HD52：免費版每分鐘 600 加權次。一報的兩個資料請求加起來超過時，第二個等到第一個送出後

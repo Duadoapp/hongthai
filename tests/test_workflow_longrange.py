@@ -85,7 +85,8 @@ def test_collect_steps_keep_their_behaviour():
     gen = _step("collect", "產生 longrange.json")
     assert gen["id"] == "longrange"
     assert gen["continue-on-error"] is True
-    assert gen["env"] == {"TRIGGER": TRIGGER}
+    # HD64：OPENMETEO_MODE 是 repo 的 Variable，沒設是空字串＝預設
+    assert gen["env"] == {"TRIGGER": TRIGGER, "OPENMETEO_MODE": "${{ vars.OPENMETEO_MODE }}"}
     assert [s.get("continue-on-error") for s in steps].count(True) == 1
     # 會改 data/ 的步驟都在打包之前；標紅在上傳之後（collect 紅了也已經上傳）
     names = [s.get("name", s.get("uses")) for s in steps]

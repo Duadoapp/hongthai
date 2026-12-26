@@ -154,6 +154,7 @@ from .config import (
     load_confirmed,
     load_events,
     load_regions,
+    openmeteo_mode,
     wn3_allowed,
     wn3_mode,
 )
@@ -166,6 +167,7 @@ from .sources import (
     flights,
     gfs,
     hko,
+    icon_dwd,
     jma,
     nws,
     openmeteo,
@@ -224,6 +226,9 @@ BUDGET_S: dict[str, float] = {
     # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150。
     # HD53（73 個機場）：722.7，一樣只等一次，預算不變
     "openmeteo": 150,
+    # HD64：`OPENMETEO_MODE=direct` 時取代 openmeteo（兩個不會同時跑）：約 150 個檔、410–490 MB、
+    # 8 條連線。秒數還沒實測；預算剩 25 秒就不再送新的請求（`icon_dwd.RESERVE_S`）
+    "icon": 180,
     # HD15：WeatherNext 3，BigQuery 一個查詢（失敗退 GCS Zarr）＋事件期間的海平面氣壓；核准前每報
     # 幾秒就 `http_403`。`report-only`（預設）只在 5 天前那一報落在事件期間時才跑。HD49 加 90 秒：
     # Zarr 多讀逐時雨量（`wn3.RAIN_TIMEOUT_S`，超過只放棄雨量、風照用），120 → 210
@@ -295,6 +300,14 @@ REUSE_FIELDS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     ),
     "aigfs": (
         ("models.aigfs", "aigfs", ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm")),
+    ),
+    # HD64：直接從 DWD 下載的 ICON（`sources.icon`，只在 `OPENMETEO_MODE=direct` 才有）
+    "icon": (
+        (
+            "models.icon",
+            "icon",
+            ("windKt", "gustKt", "crosswindKt", "rain6hMm", "ptype", "visibilityM"),
+        ),
     ),
     # HD58：Open-Meteo 每個模式各自用自己的 `runs.<id>` 判斷 24 小時；第一個（ICON、WN2）的是
     # `find_reuse_source` 判斷用的。估算陣風的（JMA、WN2）同 AIFS 由 `_rescore` 用這一報的 G 重算；
@@ -446,6 +459,8 @@ class Timing:
             fields["calls"] = st.get("calls")
             if st.get("waitedS"):  # HD52
                 fields["waitedS"] = st["waitedS"]
+        if name == "icon":  # HD64
+            fields["files"], fields["missing"] = st.get("files"), st.get("missing")
         if name == "openmeteo":  # HD58：`openmeteo.fetch` 記在 `budget` 的 notes（逾時也有）
             fields["parts"] = st.get("parts") or {"forecast": False, "ensemble": False}
             fields["attempts"] = ctx.notes.get("attempts")
@@ -550,6 +565,18 @@ def _openmeteo_extra(om: openmeteo.OpenMeteoData) -> dict:
         d["runError"] = ",".join(f"{k}:{v}" for k, v in om.meta_errors.items())
     if om.model_errors:
         d["modelError"] = ",".join(f"{k}:{v}" for k, v in om.model_errors.items())
+    return d
+
+
+def _icon_extra(ic: icon_dwd.IconData) -> dict:
+    """`sources.icon`（HD64，只在 `OPENMETEO_MODE=direct` 才有）：下載量、檔數、出處；最後一格接
+    前一報時 `tailRun`；有檔沒抓到時 `missing`（原因 → 檔數，其他照用）。"""
+    d: dict[str, object] = {"bytes": ic.bytes_downloaded, "files": ic.files}
+    if ic.tail_run:
+        d["tailRun"] = iso(ic.tail_run)
+    if ic.missing:
+        d["missing"] = ic.missing
+    d["attribution"] = icon_dwd.ATTRIBUTION
     return d
 
 
@@ -681,6 +708,8 @@ def openmeteo_failed(status: dict) -> list[str]:
     """這一報 Open-Meteo 沒抓到的那幾半（`OPENMETEO_PARTS` 的來源名稱，HD58）。沒有 `parts`
     （逾時、例外）時看 `ok`。"""
     st = status.get("openmeteo") or {}
+    if st.get("error") == openmeteo.DISABLED:  # HD64：設定成不用，不是失敗，不沿用舊的
+        return []
     parts = st.get("parts") if isinstance(st.get("parts"), dict) else {}
     return [
         name
@@ -948,7 +977,7 @@ def slot_inputs(
     3 小時格（`airport_files`，HD35）用同一份。`src` 是各來源的結果，鍵同 `assemble` 的參數
     （`ec`、`gf`、`tf`……，失敗的是 None 或沒有）。"""
     ec, gf, tf, af, ag = (src.get(k) for k in ("ec", "gf", "tf", "af", "ag"))
-    om, wn, cw = src.get("om"), src.get("wn"), src.get("cw")
+    om, wn, cw, ic = src.get("om"), src.get("wn"), src.get("cw"), src.get("ic")
     taf_info = tf.tafs.get(a.icao) if tf else None
     # HD43：日本、南韓的機場不給 WN3（`vote` 時投票與 AI 都不含）
     use_wn3 = any(m.id == assess.WN3_ID for m in MODELS) and wn3_allowed(a.region)
@@ -969,7 +998,8 @@ def slot_inputs(
         "aigfs": ag.points.get(a.icao) if ag else None,
         "runs": by_model,
         "gust_factor": (src.get("factors") or {}).get(a.icao, assess.DEFAULT_GUST_FACTOR),
-        "icon": om.hourly["icon"].get(a.icao) if om else None,
+        # HD64：`direct` 時 ICON 是 `ic`（DWD 直接下載）
+        "icon": ic.points.get(a.icao) if ic else om.hourly["icon"].get(a.icao) if om else None,
         "jma": om.hourly["jma"].get(a.icao) if om else None,
         "wn2": om.ensemble.get(a.icao) if om else None,
         # HD33b：三個旁觀模式
@@ -1003,18 +1033,21 @@ def assemble(
     wn: wn3.Wn3Data | None = None,
     sw: swic.SwicData | None = None,
     fs: list[FlightStats | None] | None = None,
+    ic: icon_dwd.IconData | None = None,
 ) -> dict:
     """純組裝：各來源結果（失敗的是 None）→ `latest.json` 的 dict。`factors` 是每個機場估算陣風的
     係數（HD18；沒有的機場用 1.4、`default`）。`om` 是 Open-Meteo 的三個模式（HD16）。`wn` 是
     WeatherNext 3（HD15）：只有 `MODELS` 裡有 `wn3`（`vote` 模式）才寫進 `runs` 與
     `models[]`（`vote` 時每格那筆在寫出去之前才藏起來，`hide_wn3`）。`fs` 是航班統計（HD38：
     `flight_stats`、`tdx_stats`，失敗的是 None）：有資料的機場 `slots[].flights`、
-    `airports[].flightSources`。"""
+    `airports[].flightSources`。`ic` 是直接從 DWD 下載的 ICON（HD64，`OPENMETEO_MODE=direct`；那時
+    `om` 是 None）。"""
     slots = slot_bounds(now)
     window_start, window_end = slots[0][0], slots[-1][1]
     src = {
         **{"ec": ec, "gf": gf, "tf": tf, "hk": hk, "cw": cw, "sm": sm, "nw": nw},
         **{"af": af, "ag": ag, "factors": factors, "jm": jm, "om": om, "wn": wn, "sw": sw},
+        "ic": ic,
     }
     runs = {
         "ecmwf": iso(ec.run) if ec else None,
@@ -1025,6 +1058,8 @@ def assemble(
         # HD16：Open-Meteo 的 metadata 給的最近一報（`sources/openmeteo.py`）
         **{mid: iso(om.runs.get(mid)) if om else None for mid in openmeteo.META_URLS},
     }
+    if ic is not None:
+        runs["icon"] = iso(ic.run)  # HD64
     if any(m.id == assess.WN3_ID for m in MODELS):
         runs[assess.WN3_ID] = iso(wn.run) if wn else None
     by_model = model_runs(runs)
@@ -1123,6 +1158,8 @@ def _model_fetched(status: dict, model_id: str) -> bool:
     """這個模式的資料是這一報自己抓到的（`native_3h`）。Open-Meteo 的模式看它那一半
     （`parts.forecast`／`parts.ensemble`，HD58：只有一半成功時那一半照算）。"""
     source = MODEL_SOURCES.get(model_id)
+    if model_id == "icon" and "icon" in status:  # HD64：直接從 DWD 下載
+        source = "icon"
     if source is not None:
         return bool((status.get(source) or {}).get("ok"))
     part = "ensemble" if model_id == openmeteo.ENSEMBLE_ID else "forecast"
@@ -1437,15 +1474,29 @@ def run(
         timing,
         _download_extra,
     )
-    om = _call(
-        "openmeteo",
-        lambda: openmeteo.fetch(airports, budget_s=BUDGET_S["openmeteo"]),
-        status,
-        timing,
-        _openmeteo_extra,
-    )
-    if om is None:  # HD58：逾時或兩半都失敗
-        status["openmeteo"].setdefault("parts", {"forecast": False, "ensemble": False})
+    om: openmeteo.OpenMeteoData | None = None
+    ic: icon_dwd.IconData | None = None
+    om_mode = openmeteo_mode()  # HD64
+    if om_mode == "openmeteo":
+        om = _call(
+            "openmeteo",
+            lambda: openmeteo.fetch(airports, budget_s=BUDGET_S["openmeteo"]),
+            status,
+            timing,
+            _openmeteo_extra,
+        )
+        if om is None:  # HD58：逾時或兩半都失敗
+            status["openmeteo"].setdefault("parts", {"forecast": False, "ensemble": False})
+    else:
+        status["openmeteo"] = {"ok": False, "error": openmeteo.DISABLED, "seconds": 0.0}
+    if om_mode == "direct":
+        ic = _call(
+            "icon",
+            lambda: icon_dwd.fetch(airports, now, slot0, budget_s=BUDGET_S["icon"]),
+            status,
+            timing,
+            _icon_extra,
+        )
     wn_mode = wn3_mode()
     # HD15b `private`、HD43 `vote`：在算完 G 之後才跑（下面）
     private = wn_mode in ("private", "vote")
@@ -1528,6 +1579,7 @@ def run(
         "om": om,
         "wn": wn,
         "sw": sw,
+        "ic": ic,
     }
     latest = assemble(
         now=now,
@@ -1542,11 +1594,16 @@ def run(
         wn3_files(history, wn_events, wn, airports, factors, wn_mode, workdir / "wn3")
     failed = [n for n, d in (("ecmwf", ec), ("gfs", gf), ("aifs", af), ("aigfs", ag)) if d is None]
     failed += openmeteo_failed(status)  # HD58：Open-Meteo 失敗的那一半
+    if om_mode == "direct" and ic is None:
+        failed.append("icon")  # HD64
     if failed:
         sources: dict[str, dict | None] = {n: find_reuse_source(archive, n, now) for n in failed}
         if any(d is None for d in sources.values()):
             prev = previous_latest(archive, pages_url)  # archive 裡找不到的退回上一份（H7 的做法）
             sources = {n: d if d is not None else prev for n, d in sources.items()}
+            # HD64：上一份的 ICON 是經 Open-Meteo 來的就不沿用（剛切換的那幾報）
+            if sources.get("icon") and not _source_ok(sources["icon"], "icon"):
+                sources["icon"] = None
         reuse_models(latest, sources, failed, now, airports, factors)
     if airport_out is not None:  # HD35：機場頁的 3 小時格，只進 Pages（publish），不進 archive
         airport_out.update(
