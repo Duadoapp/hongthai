@@ -136,6 +136,7 @@ from . import (
     flights_log,
     gustfactor,
     longrange,
+    observations,
     og,
     tracks,
     typhoons,
@@ -250,6 +251,7 @@ BUDGET_S: dict[str, float] = {
     # HD34d 的颱風名稱表自動更新不在這裡：只在名稱表查不到某個名字時、同一個名字一天一次，在
     # `write_typhoons` 裡平行抓三個機關（天文台中英文兩頁）各逾時 15 秒、不重試，最壞約 30 秒
     # （天文台當年 404 再抓前一年），不算進總和
+    "northMetar": 45,  # HD66：北方機場過去 9 小時的全部 METAR（只存檔），3 個請求
     "ai": 240,  # HD5：AI 對決，兩個模型平行，每報最多 20 個機場、單次請求 60 秒；HD12 180 → 240
     "og": 60,  # HD1：分享預覽圖（HD52 起 63 張、HD53 起 73 張），publish() 之後畫（本機約 4 秒）
 }
@@ -1276,6 +1278,7 @@ def flight_stats(
         out = {"ok": False, "error": ",".join(f"{k}:{v}" for k, v in fl.errors.items())}
     tz = {a.icao: a.tz for a in airports}
     stats: list[dict] = []
+    seen: list[dict] = []
     result = FlightStats(out)
     unknown = {}
     errors: dict[str, str] = {}
@@ -1287,6 +1290,7 @@ def flight_stats(
             stats += rows
             unknown[icao] = cancellations.unknown_statuses(parsed)
             result.source[icao] = flights_log.SOURCES.get(icao, icao.lower())
+            seen += flights_log.rows_of(icao, payload, tz[icao], now)  # HD66
         except Exception as e:  # 某個機場格式突然變了，其他照算
             log.warning("航班統計 %s 失敗：%s", icao, e, exc_info=True)
             errors[icao] = f"{e.__class__.__name__}: {e}"[:120]
@@ -1306,9 +1310,18 @@ def flight_stats(
     except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("航班統計寫檔失敗：%s", e, exc_info=True)
         errors["store"] = f"{e.__class__.__name__}: {e}"[:120]
+    store_north_flights(history, seen, airports)
     if errors:
         out["statsError"] = "; ".join(f"{k}:{v}" for k, v in errors.items())
     return result
+
+
+def store_north_flights(history: Path, rows: list[dict], airports: list[Airport]) -> None:
+    """HD66：往返北方機場的航班存檔（`observations.store_flights`）；失敗只記 log，不影響統計。"""
+    try:
+        log.info("北方機場航班：新寫 %d 行", observations.store_flights(history, rows, airports))
+    except Exception:  # 保險：只是存檔，不能讓航班統計失敗
+        log.exception("北方機場航班存檔失敗")
 
 
 TDX = flights_log.TDX
@@ -1352,6 +1365,7 @@ def tdx_stats(
         )
     result = FlightStats({"ok": True, "calls": client.calls, "monthCalls": used + client.calls})
     unknown = {}
+    seen: list[dict] = []
     errors: dict[str, str] = {}
     for a in fill:
         if a.iata not in data:
@@ -1365,6 +1379,7 @@ def tdx_stats(
             )
             result.source[a.icao] = TDX
             unknown[a.icao] = cancellations.unknown_statuses(parsed)
+            seen += flights_log.tdx_rows(a.icao, data[a.iata], a.tz, now)  # HD66
         except Exception as e:  # 一個機場的格式怪不擋其他機場
             log.warning("TDX 航班統計 %s 失敗：%s", a.icao, e, exc_info=True)
             errors[a.icao] = f"{e.__class__.__name__}: {e}"[:120]
@@ -1374,6 +1389,7 @@ def tdx_stats(
     except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("TDX 看不懂的狀態寫檔失敗：%s", e, exc_info=True)
         errors["store"] = f"{e.__class__.__name__}: {e}"[:120]
+    store_north_flights(history, seen, airports)
     if errors:
         result.status["statsError"] = "; ".join(f"{k}:{v}" for k, v in errors.items())
     return result
@@ -1521,6 +1537,9 @@ def run(
         timing,
         lambda r: r.status,
     )
+
+    # HD66：只存檔、不進 `latest.json`（`sources` 也不寫，用丟掉的 dict；耗時紀錄照寫）
+    _call("northMetar", lambda: observations.fetch_metar(history, airports, now), {}, timing)
 
     factors = gust_factors(ec, gf, airports, now, history)
     if private:

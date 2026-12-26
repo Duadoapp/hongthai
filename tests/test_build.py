@@ -911,6 +911,7 @@ def workspace(tmp_path, monkeypatch):
     # HD34：颱風地圖的兩個來源預設沒有颱風（測試不連網）
     monkeypatch.setattr(build.typhoon, "fetch_cwa", lambda key: build.typhoon.TyphoonData([], {}))
     monkeypatch.setattr(build.typhoon, "fetch_jma", lambda: build.typhoon.TyphoonData([], {}))
+    monkeypatch.setattr(build.observations, "fetch_metar", lambda *a: 0)  # HD66：不連網
     monkeypatch.setattr(build.tcnames, "fetch", _no_names)  # HD34d：名稱表自動更新不連網
     # HD14 的兩個模式、HD16 的 Open-Meteo、HD15 的 WeatherNext 3 預設失敗（測試不連網）
     for mod in (build.aifs, build.aigfs, build.openmeteo, build.wn3):
@@ -1811,6 +1812,7 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
         "swic",  # HD29
         "flights",
         "tdx",  # HD38
+        "northMetar",  # HD66
         "wn3",  # HD15b：`private` 在算完 G 之後跑
         "airports3h",  # HD35
         "ai",
@@ -1859,19 +1861,19 @@ def test_timing_written_per_source_as_it_goes(workspace, monkeypatch, airports):
     tdx_line = lines[16]  # HD38：tdx 記資料請求數（沒設金鑰是 0），每月上限從這裡數
     assert set(tdx_line) == {"run", "source", "ok", "error", "seconds", "bytes", "calls"}
     assert (tdx_line["error"], tdx_line["calls"]) == ("not_configured", 0)
-    wn_line = lines[17]  # HD15b、HD43：`vote` 沒有服務帳號；只有中繼資料的欄位
+    wn_line = lines[18]  # HD15b、HD43：`vote` 沒有服務帳號；只有中繼資料的欄位
     assert set(wn_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes"),
         *("mode", "via", "estimateBytes", "bytesBilled", "stored", "bqError", "zarrError"),
         *("rain", "rainError"),  # HD49
     }
     assert (wn_line["error"], wn_line["mode"]) == ("no_credentials", "vote")
-    ap_line = lines[18]  # HD35：機場頁的 3 小時格
+    ap_line = lines[19]  # HD35：機場頁的 3 小時格
     assert set(ap_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "files", "mismatches"),
     }
     assert (ap_line["ok"], ap_line["error"], ap_line["files"]) == (True, None, 73)
-    ai_line = lines[19]  # HD34 在 jma 後面多 cwaTyphoon、jmaTyphoon；HD15b 在 tdx 後面多 wn3
+    ai_line = lines[20]  # HD34 在 jma 後面多 cwaTyphoon、jmaTyphoon；HD15b 在 tdx 後面多 wn3
     assert set(ai_line) == {
         *("run", "source", "ok", "error", "seconds", "bytes", "calls"),
         *("usage", "costUsd"),  # HD26

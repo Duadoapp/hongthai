@@ -301,6 +301,34 @@ def metar_coverage(d: Path) -> dict[str, dict[str, int]]:
     return {i: {day: len(h) for day, h in sorted(days.items())} for i, days in hours.items()}
 
 
+def backfill_station(
+    d: Path,
+    icao: str,
+    start: datetime,
+    end: datetime,
+    now: datetime,
+    pause: Callable[[float], None] = time.sleep,
+) -> int:
+    """一站 `start`～`end` 的觀測往回抓、補進 `<d>/metar/`（每次 `BACKFILL_WINDOW_H` 小時、每個請求
+    前停一下，每行多 `"backfill"`）。回傳補了幾行；請求失敗丟 `SourceError`，之前抓到的已經寫了。"""
+    n = 0
+    hi = end
+    while hi > start:
+        hours = min(BACKFILL_WINDOW_H, -(-int((hi - start).total_seconds()) // 3600))
+        pause(BACKFILL_PAUSE_S)
+        aw = _aw_metars({"ids": icao, "date": iso(hi), "hours": hours})
+        if len(aw) >= AW_MAX_ENTRIES:
+            log.warning("%s 到 %s 回了 %d 筆，可能被截掉", icao, iso(hi), len(aw))
+        rows = []
+        for r in metar_rows(aw, {}, [icao], now):
+            t = parse_time(r["observedAt"])
+            if t is not None and start <= t <= end:
+                rows.append({**r, "backfill": "aviationweather"})
+        n += store_metars(d, rows, now)
+        hi -= timedelta(hours=hours)
+    return n
+
+
 def backfill_metar(
     history: Path,
     events: list[Event],
@@ -316,6 +344,13 @@ def backfill_metar(
     cwa_only = {a.icao for a in airports if a.cwa_station}
     out: dict[str, dict[str, int | None]] = {}
     first = True
+
+    def wait(s: float) -> None:  # 第一個請求前不停
+        nonlocal first
+        if not first:
+            pause(s)
+        first = False
+
     for e in events:
         start = max(since, datetime.combine(e.start, datetime.min.time(), TAIPEI).astimezone(UTC))
         end = min(now, datetime.combine(e.end + timedelta(days=1), datetime.min.time(), TAIPEI))
@@ -329,29 +364,10 @@ def backfill_metar(
                     "事件 %s：%s 是氣象署局屬站觀測（O-A0003-001 只有現在），補不到", e.id, icao
                 )
                 continue
-            n = 0
-            hi = end
             try:
-                while hi > start:
-                    hours = min(BACKFILL_WINDOW_H, -(-int((hi - start).total_seconds()) // 3600))
-                    if not first:
-                        pause(BACKFILL_PAUSE_S)
-                    first = False
-                    aw = _aw_metars({"ids": icao, "date": iso(hi), "hours": hours})
-                    if len(aw) >= AW_MAX_ENTRIES:
-                        log.warning(
-                            "事件 %s：%s 到 %s 回了 %d 筆，可能被截掉", e.id, icao, iso(hi), len(aw)
-                        )
-                    rows = []
-                    for r in metar_rows(aw, {}, [icao], now):
-                        t = parse_time(r["observedAt"])
-                        if t is not None and start <= t <= end:
-                            rows.append({**r, "backfill": "aviationweather"})
-                    n += store_metars(d, rows, now)
-                    hi -= timedelta(hours=hours)
-                res[icao] = n
+                res[icao] = backfill_station(d, icao, start, end, now, wait)
             except (SourceError, ValueError) as ex:
-                log.warning("事件 %s：%s 補 METAR 失敗（已補 %d 行）：%s", e.id, icao, n, ex)
+                log.warning("事件 %s：%s 補 METAR 失敗：%s", e.id, icao, ex)
                 res[icao] = None
         out[e.id] = res
     return out
@@ -885,6 +901,14 @@ def main(argv: list[str] | None = None) -> int:
                 + ("、".join(k for k, v in res.items() if v is None) or "無")
             )
             _print_coverage(e.airports, before[e.id], metar_coverage(dirs[e.id]))
+        # HD66：北方機場的實測存檔（最早 30 天前）
+        from . import observations
+
+        north = observations.backfill_metar(history, load_airports(args.airports), since, utcnow())
+        print(
+            f"北方機場：補了 {sum(v or 0 for v in north.values())} 行；失敗 "
+            + ("、".join(k for k, v in north.items() if v is None) or "無")
+        )
         return 0
     if args.command == "backfill-flights":
         since_day = date.fromisoformat(args.since[:10])

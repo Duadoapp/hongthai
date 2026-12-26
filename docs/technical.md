@@ -603,7 +603,7 @@ H10（2026-10-18）之後：
   aifs 180＋aigfs 120 秒、HD21 加 tracks 150 秒、HD9 加 jma 45 秒、HD16 加 openmeteo 90 秒、HD15 加 wn3 120 秒；
   HD29 加 swic 45 秒、HD38 加 tdx 45 秒、HD34 加 cwaTyphoon 15＋jmaTyphoon 20 秒，總和 1910 秒，約 31.8 分鐘；
   HD49 wn3 再加 90 秒（逐時雨量），總和 2000 秒，約 33.3 分鐘；HD52 openmeteo 再加 60 秒（每分鐘限流排隊），
-  總和 2060 秒，約 34.3 分鐘），
+  總和 2105 秒，約 35.1 分鐘），
   Actions「產生 latest.json」那一步上限 45 分鐘、整個 job 55 分鐘（2026-10-25 前 32／42：HD38＋HD34 後總和 1,910 秒逼近 32 分鐘，Shawn 同意放寬；HD15 前 30／40、HD16 前 28／38、HD21 前
   25／35、HD14 前是 20／30、HD12 前 18／28、HD5 前 15／25）。HD21 事件期間 gfs、aigfs、aifs
   多抓的海平面氣壓（每個步長約 1.0／1.0／0.5 MB，三個共約 52 MB）算在它們自己的預算裡
@@ -814,6 +814,16 @@ H10（2026-10-18）之後：
   已有紀錄時新的覆蓋舊的，但新的 `dep.total + arr.total` 比舊的少就留舊的（來源換日後看不到前一天的班機，
   不能把昨天的統計洗成 0）；沒有的就加
 - 各機場的狀態用語對照表、共掛怎麼認、沒有日期的時間怎麼補，寫在 `src/hongthai/cancellations.py` 開頭
+
+`history/observations/`（HD66，2026-12-26 起；`observations.py`）：北方 28 個機場（`japan-north`、`korea`、`north-china`）的
+實測與停飛紀錄，只存檔給回顧用，不進 `latest.json`、不影響燈號：
+
+- `metar/<觀測的 UTC 日期>.jsonl`：每報抓過去 9 小時的**全部** METAR／SPECI（格式同事件保存的 `metar/`；同一站同一
+  觀測時間只存一次）。長白山、煙台沒有 METAR，不會有行。缺口用 `events.yml` 手動的 `backfill-metar` 補（最早 30 天前）
+- `flights/<表定時間的 UTC 日期>.jsonl`：桃園、松山、高雄、香港、澳門與 TDX 其他台灣機場的航班裡，對方機場（`peer`，
+  一律換成 IATA）是北方 28 個的，一班一行、狀態有變才再寫一行（格式同事件保存的 `flights/`）。沒有多送請求；
+  **只看得到這些機場往返北方的航班，不是北方機場的全部航班**
+- 耗時紀錄多一個 `source: "northMetar"`；失敗不影響整報、也不寫進 `sources`
 
 `history/cancellations/unknown-statuses.json`（H10）：每次 build 把各機場對照表沒列的狀態字串合併進來，
 讓主對話看得到要補哪些用語。只存狀態字串與次數，不存班號、時間、航點：
