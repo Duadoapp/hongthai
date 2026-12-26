@@ -813,6 +813,16 @@ H10（2026-10-18）之後：
   不能把昨天的統計洗成 0）；沒有的就加
 - 各機場的狀態用語對照表、共掛怎麼認、沒有日期的時間怎麼補，寫在 `src/hongthai/cancellations.py` 開頭
 
+`history/observations/`（HD66，2026-12-26 起；`observations.py`）：北方 28 個機場（`japan-north`、`korea`、`north-china`）的
+實測與停飛紀錄，只存檔給回顧用，不進 `latest.json`、不影響燈號：
+
+- `metar/<觀測的 UTC 日期>.jsonl`：每報抓過去 9 小時的**全部** METAR／SPECI（格式同事件保存的 `metar/`；同一站同一
+  觀測時間只存一次）。長白山、煙台沒有 METAR，不會有行。缺口用 `events.yml` 手動的 `backfill-metar` 補（最早 30 天前）
+- `flights/<表定時間的 UTC 日期>.jsonl`：桃園、松山、高雄、香港、澳門與 TDX 其他台灣機場的航班裡，對方機場（`peer`，
+  一律換成 IATA）是北方 28 個的，一班一行、狀態有變才再寫一行（格式同事件保存的 `flights/`）。沒有多送請求；
+  **只看得到這些機場往返北方的航班，不是北方機場的全部航班**
+- 耗時紀錄多一個 `source: "northMetar"`；失敗不影響整報、也不寫進 `sources`
+
 `history/cancellations/unknown-statuses.json`（H10）：每次 build 把各機場對照表沒列的狀態字串合併進來，
 讓主對話看得到要補哪些用語。只存狀態字串與次數，不存班號、時間、航點：
 
