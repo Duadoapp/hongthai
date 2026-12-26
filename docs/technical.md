@@ -2006,7 +2006,7 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   「2027-10-13 或之後」才停（12/26 查），12/25 那報也真的評成功兩次。**成績照模型分開**：戰績每筆送出的都寫 `model`、
   `timing/` 的 `ai` 那行多 `models`；沒寫 `model` 的舊紀錄照日期判斷（`config.UNLABELED_MODELS`：Claude 是 5.5，Gemini 到 11/18 是
   Argon、之後 Neon）。`tools/calibration_report.py` 期間裡換過模型時分開列、不合計，`tools/ai_cost.py` 合計下面每個模型再列一行
-- **第三家 OpenAI**（HD63，Shawn 2026-12-18 決定加；**預設關**，`ai/openai_api.py`）：模型 `gpt-6.3-astra`（`config.MODELS`）。
+- **第三家 OpenAI**（HD63，Shawn 2026-12-18 決定加；**2026-12-26 打開**，`ai/openai_api.py`）：模型 `gpt-6.3-astra`（`config.MODELS`）。
   - **打開**：`sources` environment 加 secret `OPENAI_API_KEY`、repo 的 Variables 加 `AI_OPENAI`＝`1`，兩個都有才開
     （`config.active_keys`；只有開關沒有金鑰時當作關、日誌印一行）。下一次有評的那報起出現 `openai` 那顆；不評的那報不會
     先冒出一顆「資料不足」。**關掉**：Variable 刪掉或改成別的值，下一報就沒有這一家
@@ -2016,7 +2016,8 @@ HD5（第四階段，Shawn 2026-10-18／19 定案）：每個機場三顆燈—�
   - 送法照官方 Python SDK 3.74.1 的型別說明（2026-12-22 查；官方網站的內文當天讀不到）：Chat Completions、`store: false`、
     嚴格 JSON 格式、`reasoning_effort: low`、`max_completion_tokens` 6000、不送 `temperature`；快取斷點同 Claude 放兩個。
     逾時 90 秒、3 條並行、429 等 20 秒最多重試 2 次（額度用完的不重試）。**還沒實跑**，逾時與輸出上限第一次打開後看戰績調
-  - **單價待查**（`config.PRICES["openai"]` 是 `None`）：填之前 `costUsd.openai` 是 `null`，其他照跑
+  - **單價**（HD70，[官方價目頁](https://developers.openai.com/api/docs/pricing) 2026-12-26 查，Standard、輸入 272,000 token 以內）：
+    Astra input 8、output 40、快取寫入 10（30 分鐘）、快取讀 0.40；便宜一級的 `gpt-6.2-sol` 是四分之一（2／10／2.5／0.10），也填好了
   - 多模式綜合那段（WeatherNext 3 的等級）**先不給 OpenAI**（`config.BLEND_KEYS`）：2026-10-28 的定案只寫 Claude、Gemini。
     投票結果與規則燈本來就含 WeatherNext 3 那一票，三家看到的一樣
 - **哪幾報評**（HD50，Shawn 2026-11-11 00:51 定案；`ai/schedule.py`，設定 `config.SCHEDULE`）：平常 Claude、Gemini

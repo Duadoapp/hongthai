@@ -17,7 +17,7 @@
   沒寫 `model` 的舊紀錄照日期判斷）；期間裡某一家換過模型時，合計下面每個模型再各列一行；
   有回應的呼叫裡只要有一次算不出來（單價是 `None`、`input`／`output` 缺），那一組的費用就是 `null`
 - HD26 之前的戰績沒有 `usage`，不算（呼叫數是 0）
-- OpenAI（HD63）只有這段期間真的送過才列；命中率同 Gemini 的算法。單價還沒填時費用是 `null`。
+- OpenAI（HD63）只有這段期間真的送過才列；命中率同 Gemini 的算法。
   `--breakdown` 只看 Claude、Gemini
 
 `--breakdown`（HD47）：一次呼叫的輸入拆成幾段各佔多少 token，與快取前綴、改排序前後的估計
