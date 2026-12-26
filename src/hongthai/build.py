@@ -270,6 +270,7 @@ PAGES_HISTORY_DAYS = 7
 # 由 `_rescore` 用這一報的 G 重算。
 # 每個來源一串（`model` 裡的位置, `runs` 的鍵, 欄位）；第一個的 `runs` 鍵是
 # `find_reuse_source` 判斷用的
+STR_FIELDS = ("ptype", "crosswindBasis")  # 抄的欄位裡是字串的（HD67 加 `crosswindBasis`）
 REUSE_FIELDS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     "ecmwf": (
         (
@@ -292,11 +293,23 @@ REUSE_FIELDS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             "models.aifs",
             "aifs",
-            ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm", "ptype"),
+            (
+                "windKt",
+                "gustKt",
+                "gustFactor",
+                "crosswindKt",
+                "crosswindBasis",
+                "rain6hMm",
+                "ptype",
+            ),
         ),
     ),
     "aigfs": (
-        ("models.aigfs", "aigfs", ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm")),
+        (
+            "models.aigfs",
+            "aigfs",
+            ("windKt", "gustKt", "gustFactor", "crosswindKt", "crosswindBasis", "rain6hMm"),
+        ),
     ),
     # HD58：Open-Meteo 每個模式各自用自己的 `runs.<id>` 判斷 24 小時；第一個（ICON、WN2）的是
     # `find_reuse_source` 判斷用的。估算陣風的（JMA、WN2）同 AIFS 由 `_rescore` 用這一報的 G 重算；
@@ -305,7 +318,16 @@ REUSE_FIELDS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             f"models.{mid}",
             mid,
-            ("windKt", "gustKt", "gustFactor", "crosswindKt", "rain6hMm", "ptype", "visibilityM"),
+            (
+                "windKt",
+                "gustKt",
+                "gustFactor",
+                "crosswindKt",
+                "crosswindBasis",
+                "rain6hMm",
+                "ptype",
+                "visibilityM",
+            ),
         )
         for mid in openmeteo.FORECAST_MODELS
     ),
@@ -773,7 +795,7 @@ def reuse_models(
                     if old is None or model_part(s["model"], key) is None:
                         continue
                     for f in fields:
-                        if _is_num(old.get(f)) or (f == "ptype" and isinstance(old.get(f), str)):
+                        if _is_num(old.get(f)) or (f in STR_FIELDS and isinstance(old.get(f), str)):
                             updates.append((a["icao"], s, key, f, old[f]))
                             n += 1
             if n:

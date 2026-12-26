@@ -574,7 +574,8 @@ def test_slot_shape(latest):
                     assert e["valuesHidden"] is True
                     assert e["level"] in ("low", "medium", "high", None)
                     continue
-                assert set(e) == MODEL_ENTRY_KEYS
+                extra = {"crosswindBasis"} if e["id"] in ("aifs", "aigfs", "jma") else set()  # HD67
+                assert set(e) == MODEL_ENTRY_KEYS | extra
                 assert e["run"] is None or ISO_Z.match(e["run"])
                 assert all(is_num_or_none(e[k]) for k in ("gustKt", "crosswindKt", "rain6hMm"))
                 assert e["visibilityM"] is None or is_num_or_none(e["visibilityM"])
@@ -2322,7 +2323,7 @@ def test_aifs_aigfs_failure_reuses_models_entries(workspace, monkeypatch, airpor
     assert (ai["gustKt"], ai["gustEstimated"], ai["crosswindKt"], ai["ptype"]) == (
         50.4,
         True,
-        30.0,
+        21.4,  # HD67：舊報的側風是估算陣風的，除以舊 G（1.4）換成平均風
         "rain",
     )
     assert ai["run"] == "2026-10-18T00:00:00Z"
@@ -2479,7 +2480,7 @@ def test_reused_aifs_recomputed_with_this_runs_factor(workspace, monkeypatch, ai
     out = json.loads((workspace / "public" / "latest.json").read_text("utf-8"))
     assert out["sources"]["aifs"]["reusedFrom"] == "2026-10-18T02:10:00Z"
     ai = _airport(out, "VHHH")["slots"][0]["model"]["models"][3]
-    assert (ai["windKt"], ai["gustKt"], ai["crosswindKt"]) == (32.0, 48.0, 22.5)
+    assert (ai["windKt"], ai["gustKt"], ai["crosswindKt"]) == (32.0, 48.0, 15.0)  # HD67：21 ÷ 1.4
     assert (ai["gustFactor"], ai["gustFactorBasis"], ai["gustEstimated"]) == (1.5, "run", True)
     assert ai["levels"]["wind"] == "high"  # 48 ≥ 48
 
