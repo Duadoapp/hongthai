@@ -2804,3 +2804,26 @@
 {"run": "2026-12-28T20:26:00Z", "source": "og", "ok": true, "error": null, "seconds": 3.2, "bytes": 1019768}
 {"run": "2026-12-28T20:26:00Z", "source": "done", "ok": true, "seconds": 410.1}
 {"run": "2026-12-28T23:18:00Z", "source": "skip", "ok": true, "seconds": 0, "trigger": "schedule", "slot": "2026-12-28T20:25:00Z", "startedAt": "2026-12-28T23:17:43Z", "delayMinutes": 172.7, "generatedAt": "2026-12-28T20:26:00Z"}
+{"run": "2026-12-29T01:06:00Z", "source": "start", "ok": true, "seconds": 0, "commit": "6c53675", "trigger": "cloudflare", "slot": "2026-12-29T01:05:00Z", "startedAt": "2026-12-29T01:05:12Z", "delayMinutes": 0.2}
+{"run": "2026-12-29T01:06:00Z", "source": "ecmwf", "ok": true, "error": null, "seconds": 59.1, "bytes": 107101031, "mirror": "google"}
+{"run": "2026-12-29T01:06:00Z", "source": "gfs", "ok": true, "error": null, "seconds": 38.2, "bytes": 79322872, "mirror": "aws"}
+{"run": "2026-12-29T01:06:00Z", "source": "aifs", "ok": true, "error": null, "seconds": 36.6, "bytes": 46731860, "mirror": "google"}
+{"run": "2026-12-29T01:06:00Z", "source": "aigfs", "ok": true, "error": null, "seconds": 26.3, "bytes": 50066475, "mirror": "aws"}
+{"run": "2026-12-29T01:06:00Z", "source": "openmeteo", "ok": false, "error": "timeout", "seconds": 150.0, "bytes": 0, "calls": null, "parts": {"forecast": false, "ensemble": false}, "attempts": [], "limit": null}
+{"run": "2026-12-29T01:06:00Z", "source": "taf", "ok": true, "error": null, "seconds": 0.9, "bytes": 126194}
+{"run": "2026-12-29T01:06:00Z", "source": "hko", "ok": true, "error": null, "seconds": 3.1, "bytes": 6}
+{"run": "2026-12-29T01:06:00Z", "source": "cwa", "ok": true, "error": null, "seconds": 1.6, "bytes": 13183}
+{"run": "2026-12-29T01:06:00Z", "source": "smg", "ok": true, "error": null, "seconds": 4.8, "bytes": 2288}
+{"run": "2026-12-29T01:06:00Z", "source": "nws", "ok": true, "error": null, "seconds": 0.4, "bytes": 229}
+{"run": "2026-12-29T01:06:00Z", "source": "jma", "ok": true, "error": null, "seconds": 9.5, "bytes": 407034}
+{"run": "2026-12-29T01:06:00Z", "source": "cwaTyphoon", "ok": true, "error": null, "seconds": 1.2, "bytes": 11347}
+{"run": "2026-12-29T01:06:00Z", "source": "jmaTyphoon", "ok": true, "error": null, "seconds": 0.1, "bytes": 2}
+{"run": "2026-12-29T01:06:00Z", "source": "swic", "ok": true, "error": null, "seconds": 0.9, "bytes": 1074920}
+{"run": "2026-12-29T01:06:00Z", "source": "flights", "ok": false, "error": "timeout", "seconds": 120.0, "bytes": 1065240}
+{"run": "2026-12-29T01:06:00Z", "source": "tdx", "ok": true, "error": null, "seconds": 2.7, "bytes": 1744598, "calls": 1}
+{"run": "2026-12-29T01:06:00Z", "source": "northMetar", "ok": true, "error": null, "seconds": 9.9, "bytes": 120172}
+{"run": "2026-12-29T01:06:00Z", "source": "wn3", "ok": true, "error": null, "seconds": 31.1, "bytes": 6276124800, "mode": "vote", "via": "zarr", "estimateBytes": null, "bytesBilled": null, "stored": "written", "bqError": "bq_bytes_limit", "zarrError": null, "rain": true, "rainError": null}
+{"run": "2026-12-29T01:06:00Z", "source": "airports3h", "ok": true, "error": null, "seconds": 1.0, "bytes": 9606613, "files": 73, "mismatches": 0}
+{"run": "2026-12-29T01:06:00Z", "source": "ai", "ok": true, "error": null, "seconds": 112.8, "bytes": 0, "calls": {"claude": 10, "gemini": 13, "openai": 10}, "models": {"claude": "claude-opus-5-6", "gemini": "gemini-4-neon", "openai": "gpt-6.3-astra"}, "counted": {"claude": 10, "gemini": 10, "openai": 10}, "usage": {"claude": {"input": 145164, "output": 9333, "cacheRead": 43632, "cacheWrite": 6292, "calls": 10}, "gemini": {"input": 144612, "output": 6646, "thinking": 21884, "cacheRead": null, "calls": 10}, "openai": {"input": 149091, "output": 5170, "cacheRead": 36080, "cacheWrite": 5064, "calls": 10}}, "costUsd": {"claude": 0.807502, "gemini": 0.861786, "openai": 1.135448}, "errorMessages": {"claude": null, "gemini": "http_429", "openai": null}}
+{"run": "2026-12-29T01:06:00Z", "source": "og", "ok": true, "error": null, "seconds": 2.5, "bytes": 1026911}
+{"run": "2026-12-29T01:06:00Z", "source": "done", "ok": true, "seconds": 614.6}
