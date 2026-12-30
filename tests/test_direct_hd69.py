@@ -89,8 +89,8 @@ def test_stuck_files_do_not_lose_the_rest(three, monkeypatch):  # noqa: F811
     assert time.monotonic() - t0 < 6
     assert d.missing == {"late": 2} and len(d.missing_files) == 2
     h = d.points["RCTP"]
-    assert h[0].gust_kt is not None and h[39].wind_kt is not None
-    assert h[3].wind_kt is None and h[3].gust_kt is not None  # +18 沒有風向，陣風照用
+    assert h[0].gust_kt is not None and h[119].wind_kt is not None
+    assert h[11].wind_kt is None and h[11].gust_kt is not None  # +18 沒有風向，陣風照用
 
 
 def test_build_timeout_reuses_last_dwd_run(workspace, monkeypatch):  # noqa: F811
@@ -151,7 +151,7 @@ def test_tail_listing_error_only_loses_the_tail(three, monkeypatch):  # noqa: F8
     monkeypatch.setattr(icon_dwd, "http_get", _broken_list(fake, older))
     d = icon_dwd.fetch(three, NOW_DWD, SLOT0)
     assert (d.run, d.tail_run) == (RUN06, None)
-    assert len(d.points["RCTP"]) == 38
+    assert len(d.points["RCTP"]) == 114
     last = SLOT0 + 114 * H
     assert assess.hourly_for_slot(d.points["RCTP"], last, last + 6 * H)["gustKt"] is None
 
@@ -166,8 +166,8 @@ def test_newest_listing_error_uses_older_run(three, monkeypatch):  # noqa: F811
     assert e.value.code == "http_503"  # 不說成「還沒出齊」
 
 
-def test_half_a_gust_pair_does_not_vote(three, monkeypatch):  # noqa: F811
-    """一格兩個陣風檔缺一個：那格不投風，不拿剩下的那個當最大陣風；雨照投，其他格不變。"""
+def test_slot_with_a_gust_file_missing_does_not_vote(three, monkeypatch):  # noqa: F811
+    """一格六個陣風檔缺一個：那格不投風，不拿剩下的當最大陣風；雨照投，其他格不變。"""
     _install(monkeypatch, FakeDwd(three, RUNS, _value, [("VMAX_10M", 12)]))
     d = icon_dwd.fetch(three, NOW_DWD, SLOT0)
     assert d.missing == {"http_404": 1}
@@ -178,8 +178,8 @@ def test_half_a_gust_pair_does_not_vote(three, monkeypatch):  # noqa: F811
     assert second["gustKt"] is not None
 
 
-def test_every_slot_half_missing_is_a_failure(three, monkeypatch):  # noqa: F811
-    """一半的檔都在、但沒有一格是齊的：算失敗（才會沿用上一報），不是「成功但沒有 ICON」。"""
+def test_every_slot_missing_a_file_is_a_failure(three, monkeypatch):  # noqa: F811
+    """大部分的檔都在、但沒有一格是齊的：算失敗（才會沿用上一報），不是「成功但沒有 ICON」。"""
     broken = [("VMAX_10M", h) for h in range(0, 200, 6)]
     _install(monkeypatch, FakeDwd(three, RUNS, _value, broken))
     with pytest.raises(icon_dwd.IconError) as e:
@@ -216,21 +216,21 @@ def test_coordinates_missing_fails(three, monkeypatch):  # noqa: F811
 # ---- 試抓的逐機場輸出 ----
 
 
-def test_hourly_trial_rows(three, monkeypatch, tmp_path, capsys):  # noqa: F811
-    """`--hourly-gust --rows`：每個機場一行，正式的取法與逐時的都有；正式的預設檔數不變。"""
+def test_trial_rows(three, monkeypatch, tmp_path, capsys):  # noqa: F811
+    """`--rows`：每個機場一行。尖峰在格子中間（+10）也看得到。"""
 
     def spike(param, run, lead):
         return 30.0 if param == "VMAX_10M" and lead == 10 else _value(param, run, lead)
 
     fake = _install(monkeypatch, FakeDwd(three, RUNS, spike))
-    entry = {"id": "icon", "gustKt": 58.3}
+    entry = {"id": "icon", "gustKt": 50.3}
     slot = {"from": iso(SLOT0), "model": {"models": [entry]}}
     doc = {"runs": {"icon": iso(RUN06)}, "airports": [{"icao": "RCTP", "slots": [slot]}]}
     path = tmp_path / "latest.json"
     path.write_text(json.dumps(doc), "utf-8")
     monkeypatch.setattr(icon_dwd, "load_airports", lambda p: three)
     # `latest` 的起報是 06Z：`fetch` 的 now 就是 06Z，時段照 13:05Z
-    argv = ["--latest", str(path), "--hourly-gust", "--rows"]
+    argv = ["--latest", str(path), "--rows"]
     assert icon_dwd.main(argv, clock=lambda: NOW_DWD) == 0
     text = capsys.readouterr().out
     head, *rows = text.split("ROW ")
@@ -238,11 +238,10 @@ def test_hourly_trial_rows(three, monkeypatch, tmp_path, capsys):  # noqa: F811
     assert len([u for u in fake.asked if "/VMAX_10M/" in u and "PT" in u]) == 120
     assert [r["icao"] for r in rows] == [a.icao for a in three]
     r = rows[0]
-    assert r["cellKm"] < 0.5 and len(r["direct"]) == 20 and r["openMeteo"][1] is None
-    assert (r["openMeteo"][0], r["hourly"][0], r["direct"][0]) == (58.3, 58.3, 2.3)
-    assert out["compare"]["gustDiffMaxAbsKt"] == 56.0  # 和 HD68 一樣是正式的取法
-    assert out["gustByAirport"]["direct"]["worst"]["RCTP"]["maxAbsKt"] == 56.0
-    assert out["gustByAirport"]["hourly"]["maxAbsKt"] == 0.0
+    assert r["cellKm"] < 0.5 and len(r["hourly"]) == 20 and r["openMeteo"][1] is None
+    assert (r["openMeteo"][0], r["hourly"][0]) == (50.3, 58.3)
+    assert out["compare"]["gustDiffMaxAbsKt"] == 8.0
+    assert out["gustByAirport"]["hourly"]["worst"]["RCTP"]["maxAbsKt"] == 8.0
 
 
 # ---- 比對工具 ----
@@ -255,7 +254,7 @@ def _hours(gusts, wdir=360.0, wind=10.0, rain=1.0):
 def test_like_direct_matches_the_real_fetch(three, monkeypatch):  # noqa: F811
     """同一份假資料：`icon_dwd.fetch` 的結果和「先攤成逐時再模擬」的一樣（起報 06Z 的那幾格）。"""
     _install(monkeypatch, FakeDwd(three, RUNS, _value))
-    real = icon_dwd.fetch(three, NOW_DWD, SLOT0).points["RCTP"][:8]
+    real = icon_dwd.fetch(three, NOW_DWD, SLOT0).points["RCTP"][:24]
     ms = 3600 / 1852
     flat = [
         OmHour(
@@ -271,7 +270,7 @@ def test_like_direct_matches_the_real_fetch(three, monkeypatch):  # noqa: F811
         for i in range(25)
     ]
     starts = [SLOT0 + 6 * i * H for i in range(4)]
-    for a, b in zip(real, dc.like_direct(flat, starts), strict=True):
+    for a, b in zip(real, dc.like_direct(flat, starts, icon_dwd.GUST_EVERY_H), strict=True):
         assert a.valid == b.valid
         assert a.gust_kt == pytest.approx(b.gust_kt, abs=0.01)
         assert a.wind_kt == pytest.approx(b.wind_kt, abs=0.01)

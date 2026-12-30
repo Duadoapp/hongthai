@@ -13,7 +13,8 @@
 `sources/icon_dwd.py` 的取法：
 
 - `direct`：陣風只看每格第 3、6 小時，風向用格頭、格尾兩個向量內插，雨雪記在格尾
-- `hourly`：陣風六個小時都看，其他同 `direct`（要多抓檔，現在沒有這樣做）
+- `hourly`：陣風六個小時都看，其他同 `direct`。
+  2026-12-30 起正式的 `icon_dwd` 就是這樣，上面的 `direct` 是改之前的取法，留著對照
 - `votes`：ICON 不變，只拿掉 JMA GSM 與 WeatherNext 2 的票
 
 模擬**看不到**三件事，所以算出來的是差別的一部分，不是全部：
@@ -56,7 +57,7 @@ for _p in (ROOT / "src", ROOT):
 from hongthai import assess  # noqa: E402
 from hongthai.config import ALL_MODELS, Airport, load_airports  # noqa: E402
 from hongthai.grib import wind_dir_from_uv  # noqa: E402
-from hongthai.sources import icon_dwd, openmeteo  # noqa: E402
+from hongthai.sources import openmeteo  # noqa: E402
 from hongthai.sources.openmeteo import OmHour  # noqa: E402
 from hongthai.timeutil import SLOT_HOURS, iso, parse_time  # noqa: E402
 from tools import calibration_report as cal  # noqa: E402
@@ -72,6 +73,7 @@ REGIONS = {
 }
 MIN_OBS = 4  # 一格至少幾筆實測
 WINDY_KT = 25.0
+SPARSE_H = 3  # `direct` 那一種每幾小時看一個陣風（HD69 改逐時以前的取法）
 HOURLY_H = 78  # DWD ICON 逐時的欄位到第幾小時
 SECTORS = ("北", "東北", "東", "東南", "南", "西南", "西", "西北")
 # ICON 原生網格（R3B07）一格約 173 平方公里的三角形，任何一點離最近的格心不會超過約 11.5 公里
@@ -98,7 +100,7 @@ def _uv(h: OmHour | None) -> tuple[float, float] | None:
 
 
 def like_direct(
-    hours: Iterable[OmHour], starts: Sequence[datetime], every: int = icon_dwd.GUST_EVERY_H
+    hours: Iterable[OmHour], starts: Sequence[datetime], every: int = SPARSE_H
 ) -> list[OmHour]:
     """Open-Meteo 的逐時 ICON → `icon_dwd.slot_hours` 會給的那幾個小時：陣風每 `every` 小時看
     一個，平均風與風向由格頭、格尾的向量內插，雨雪（6 小時的量）與天氣碼記在格尾。"""

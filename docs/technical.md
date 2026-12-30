@@ -180,7 +180,7 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
   - `openmeteo`：照舊，六個模式經 Open-Meteo
   - `direct`：完全不連 Open-Meteo。ICON 從 DWD 開放資料伺服器直接下載（`src/hongthai/sources/icon_dwd.py`），照樣投票；JMA GSM、
     WeatherNext 2 系集與三個旁觀模式從 `config.MODELS` 拿掉（不在 `models[]`、不算分母）。抓不到或超過預算時沿用上一份
-    DWD 的 ICON（24 小時內），再久就少這一票；**不會自動退回 Open-Meteo**。缺檔只影響用到它的格：一格兩個陣風檔缺一個，那格
+    DWD 的 ICON（24 小時內），再久就少這一票；**不會自動退回 Open-Meteo**。缺檔只影響用到它的格：一格六個陣風檔缺一個，那格
     ICON 就不投風；陣風抓齊的格不到一半算整個失敗（HD69）
   - `off`：完全不連 Open-Meteo，六個都拿掉
 
@@ -601,7 +601,7 @@ H10（2026-10-18）之後：
 | aifs（ECMWF AIFS Single，HD14；鏡像同 ecmwf） | 180 | 55（2026-10-20，66 MB，從 ECMWF 入口；AWS 回 503） |
 | aigfs（NOAA AIGFS，HD14；只有 AWS） | 120 | 38（2026-10-20，51 MB） |
 | openmeteo（ICON、JMA GSM、WeatherNext 2 系集，HD16；HD33b 的三個旁觀模式併在預報那個請求；兩個請求、各 60 秒逾時、不重試。HD52：63 個機場一報 623.7 次加權超過每分鐘 600，第二個請求前照 `openmeteo.Throttle` 等滿約 62 秒，所以 90 → 150） | 150 | 約 2–3（2026-10-20 雲端開發機，預報 632 KB／1.0 秒、系集 3 個變數時 1.6 MB／1.2 秒；只抓風速約 560 KB）。HD33b 後（2026-10-25 00:08Z 實抓）預報 1.4 MB、系集 0.56 MB，連 6 個 metadata 共 3.9 秒；旁觀模式的 metadata 在 60 秒後就不問（`runError` 記 `skipped`） |
-| icon（DWD ICON 直接下載，HD64；只在 `OPENMETEO_MODE=direct`，那時沒有 openmeteo 那一列。約 147–172 個檔、8 條連線、不沿用 Open-Meteo 的舊資料；預算剩 25 秒就不再送新的請求，再等正在跑的 15 秒，還沒回來的記 `late` 放棄，已經抓到的照用，HD69） | 180 | 13.7（2026-12-26 在 GitHub 試抓一次，HD68：167 個檔、480 MB）。平常約 410–420 MB、冬天最多約 490 MB |
+| icon（DWD ICON 直接下載，HD64；只在 `OPENMETEO_MODE=direct`，那時沒有 openmeteo 那一列。約 227–252 個檔、8 條連線、不沿用 Open-Meteo 的舊資料；預算剩 25 秒就不再送新的請求，再等正在跑的 15 秒，還沒回來的記 `late` 放棄，已經抓到的照用，HD69） | 180 | 16.8（2026-12-30 在 GitHub 試抓，陣風逐時：242 個檔、793 MB；HD69 以前只看兩個小時的陣風，167 個檔、480 MB、13.7 秒）。平常約 740–750 MB、冬天最多約 820 MB |
 | wn3（Google WeatherNext 3，HD15；BigQuery 一個查詢，失敗退 GCS Zarr；事件期間加讀海平面氣壓。HD15b `private`：私人 bucket 查兩次、寫一次，同一報已經有就不查 BigQuery；排在算完 G 之後。HD43 `vote`：同 `private`，再寫一個逐時檔 `points/`（51 個機場約 2 MB）；同一報已經有就讀它（30 秒逾時）不查 BigQuery。HD49：Zarr 多讀逐時雨量，最多 90 秒，超過只放棄雨量） | 210 | 還沒核准、沒實測（核准前幾秒就 `http_403`） |
 | taf（含 METAR） | 45 | 幾秒 |
 | hko、smg | 各 30 | 幾秒 |

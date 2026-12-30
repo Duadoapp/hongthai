@@ -17,10 +17,10 @@
   1.8–2.9 MB、`SNOW_GSP`／`SNOW_CON` 各 0.4–0.65 MB、`WW` 約 3.5 MB、`CLAT`／`CLON` 各約 2.6 MB
 
 一格（6 小時）抓什麼（`plan`）：
-- 陣風 `VMAX_10M`：第 3、6 小時各一個（各是前 1 小時的最大值）。不抓中間那 4 個小時：全抓一報約
-  500 MB。所以一格的最大陣風會比逐時的 Open-Meteo 低：平均約 0.9 節，尖峰剛好落在沒看的小時就低
-  很多（HD69 用存檔模擬，`docs/surveys/2026-12-30-direct-compare.md`）
-- 風 `U_10M`／`V_10M`：格的頭尾；第 3 小時的平均風與風向用頭尾兩個向量的平均
+- 陣風 `VMAX_10M`：六個小時各一個（各是前 1 小時的最大值），一報 120 個檔。HD69 以前只抓第 3、6
+  小時，一格的最大陣風平均低約 1 節，尖峰剛好落在沒看的小時就低很多
+  （`docs/surveys/2026-12-30-direct-compare.md`）
+- 風 `U_10M`／`V_10M`：格的頭尾；中間幾個小時的平均風與風向由頭尾兩個向量內插
 - 雨 `TOT_PREC`、雪 `SNOW_GSP`＋`SNOW_CON`：格的頭尾（都是從起報累積），相減是 6 小時的量，記在格尾
   那個小時。三個欄位缺一個，那一格的雨雪就都當沒有（只缺雪時型態會被誤當成雨）
 - 天氣碼 `WW`（只用來認凍雨、凍毛毛雨）：11–3 月（`WW_MONTHS`），而且那一格有北緯 `WW_MIN_LAT` 度
@@ -29,12 +29,12 @@
 - 每格用「最新而且蓋得到格尾」的那一報：06／18Z 那報只到 120 小時，最後一格改用前一個 00／12Z
   （Open-Meteo 也是自動接前一報）。一格裡的檔都來自同一報，累積量才能相減
 
-一報約 147–152 個檔、410–420 MB；冬天加 `WW` 最多約 490 MB（照上面的大小算的，沒有實測）。解碼一個檔
-約 0.05 秒（2 核開發機，同樣格數的假資料）。`WORKERS` 條連線同時抓。時間快到（`budget_s` 扣掉
-`RESERVE_S`）就不再送新的請求，再等 `GRACE_S` 秒，已經抓到的照用；排在前面的是陣風，再來風、雨雪、
-天氣碼。一格的陣風檔缺一個，那一格就不投風（側風也不投）；陣風抓齊的格少於一半就整個失敗
-（`incomplete`），由 `build.py` 沿用上一報。天氣碼沒抓到時凍雨會當成雨（和 Open-Meteo 沒有天氣碼時
-一樣）。
+一報約 227–232 個檔、740–750 MB；冬天加 `WW` 最多約 820 MB（照上面的大小算的；2026-12-30 在 GitHub
+實測 242 個檔、793 MB、16.8 秒）。解碼一個檔約 0.05 秒（2 核開發機，同樣格數的假資料）。`WORKERS` 條
+連線同時抓。時間快到（`budget_s` 扣掉 `RESERVE_S`）就不再送新的請求，再等 `GRACE_S` 秒，已經抓到的
+照用；排在前面的是陣風，再來風、雨雪、天氣碼。一格的陣風檔缺一個，那一格就不投風（側風也不投）；陣風
+抓齊的格少於一半就整個失敗（`incomplete`），由 `build.py` 沿用上一報。天氣碼沒抓到時凍雨會當成雨
+（和 Open-Meteo 沒有天氣碼時一樣）。
 
 最近格點用 `CLAT`／`CLON`（每報抓，兩個檔），檢查和其他檔的 `uuidOfHGrid` 一樣、最近的格心離機場
 不到 `MAX_CELL_KM`。取最近的格心、不看是陸地還是海（Open-Meteo 會挑高度接近的陸地格），海邊機場的
@@ -87,7 +87,7 @@ PRECIP, SNOW_GSP, SNOW_CON = "TOT_PREC", "SNOW_GSP", "SNOW_CON"
 RAIN_PARAMS = (PRECIP, SNOW_GSP, SNOW_CON)
 WW = "WW"
 CLAT, CLON = "CLAT", "CLON"
-GUST_EVERY_H = 3
+GUST_EVERY_H = 1  # 每幾小時抓一個陣風檔；每檔是「前 1 小時最大」，大於 1 會漏掉中間的
 KEPT_RUNS = 4  # 伺服器留最近 4 報
 WW_MONTHS = frozenset({11, 12, 1, 2, 3})
 WW_MIN_LAT = 28.0
@@ -130,7 +130,6 @@ class SlotPlan:
     start: datetime
     run: datetime
     lead: int
-    gust_every: int = GUST_EVERY_H
 
     @property
     def end_lead(self) -> int:
@@ -138,7 +137,7 @@ class SlotPlan:
 
     @property
     def gust_leads(self) -> range:
-        return range(self.lead + self.gust_every, self.end_lead + 1, self.gust_every)
+        return range(self.lead + GUST_EVERY_H, self.end_lead + 1, GUST_EVERY_H)
 
 
 def max_lead(run: datetime) -> int:
@@ -189,7 +188,7 @@ def usable_runs(now: datetime, slot0: datetime, session: requests.Session) -> li
     return out
 
 
-def plan(runs: list[datetime], slot0: datetime, gust_every: int = GUST_EVERY_H) -> list[SlotPlan]:
+def plan(runs: list[datetime], slot0: datetime) -> list[SlotPlan]:
     """每格用 `runs`（新的在前）裡第一個蓋得到格尾的；都蓋不到的格不排（那格 ICON 沒資料）。"""
     out = []
     for i in range(SLOT_COUNT):
@@ -197,7 +196,7 @@ def plan(runs: list[datetime], slot0: datetime, gust_every: int = GUST_EVERY_H) 
         for run in runs:
             lead = int(hours_between(run, start))
             if lead >= 0 and lead + SLOT_HOURS <= max_lead(run):
-                out.append(SlotPlan(start, run, lead, gust_every))
+                out.append(SlotPlan(start, run, lead))
                 break
     return out
 
@@ -406,10 +405,10 @@ def ww_keys(f: Fetcher, slots: list[SlotPlan], points: list[tuple[float, float]]
 
 
 def slot_hours(f: Fetcher, s: SlotPlan, i: int) -> list[OmHour]:
-    """一格、一個機場 → 第 3、6 小時的 `OmHour`。雨雪（6 小時的量）與天氣碼放在格尾那一個。
+    """一格、一個機場 → 逐時（`GUST_EVERY_H`）的 `OmHour`。雨雪（6 小時的量）與天氣碼放在格尾。
 
-    陣風的檔缺一個，那一格的陣風就都當沒有（HD69，同雨雪）：剩下的那一個常常不是最大的，拿它投
-    「低」會把缺檔變成一票沒事。"""
+    陣風的檔缺一個，那一格的陣風就都當沒有（HD69，同雨雪）：缺的那個小時可能就是最大的，拿剩下的
+    投「低」會把缺檔變成一票沒事。"""
     ends = [(f.at(s.run, U, h, i), f.at(s.run, V, h, i)) for h in (s.lead, s.end_lead)]
     rain, snow = slot_rain(f, s, i)
     code = f.at(s.run, WW, s.end_lead, i)
@@ -447,16 +446,14 @@ def fetch(
     now: datetime,
     slot0: datetime,
     budget_s: float | None = None,
-    gust_every: int = GUST_EVERY_H,
 ) -> IconData:
-    """最新出齊的一報、全部機場從 `slot0` 起 20 格。`budget_s` 是來源的時間預算（秒）；
-    `gust_every` 是陣風每幾小時抓一個（正式的用預設；試抓用 1 看六個小時都抓的話差多少，HD69）。"""
+    """最新出齊的一報、全部機場從 `slot0` 起 20 格。`budget_s` 是來源的時間預算（秒）。"""
     t0 = time.monotonic()
     f = Fetcher(None if budget_s is None else t0 + budget_s - RESERVE_S)
     points = [(a.lat, a.lon) for a in airports]
     with requests.Session() as session:
         runs = usable_runs(now, slot0, session)
-    slots = plan(runs, slot0, gust_every)
+    slots = plan(runs, slot0)
     f.locate(runs[0], points)
     keys = wanted(slots)
     f.get(keys)
@@ -495,10 +492,9 @@ def fetch(
 def airport_rows(
     data: IconData, latest: dict, airports: list[Airport], now: datetime
 ) -> list[dict]:
-    """一個機場一列（HD69）：每格的陣風（節）——`openMeteo` 是那份 `latest.json` 的、`direct` 是正式
-    的取法（第 3、6 小時）、`hourly` 是抓到的全部小時（沒有逐時抓時和 `direct` 一樣）；沒有的是
-    None。
-    `cell` 是用的格心、`cellKm` 離機場幾公里。存下來之後可以和實測比。"""
+    """一個機場一列（HD69）：每格的陣風（節）——`openMeteo` 是那份 `latest.json` 的、`hourly` 是
+    直接從 DWD 抓的（逐時，和正式的 `direct` 一樣）；沒有的是 None。這支以前的 log 多一個 `direct`，
+    是只看第 3、6 小時的取法。`cell` 是用的格心、`cellKm` 離機場幾公里。"""
     from ..assess import hourly_for_slot
 
     by_icao = {a.get("icao"): a for a in latest.get("airports") or []}
@@ -516,8 +512,7 @@ def airport_rows(
             entries = ((old.get(iso(start)) or {}).get("model") or {}).get("models") or []
             e = next((x for x in entries if x.get("id") == "icon"), {})
             row["openMeteo"].append(e.get("gustKt"))
-        for name, hs in (("direct", _sampled(hours)), ("hourly", hours)):
-            row[name] = [hourly_for_slot(hs, s, e, a.runways)["gustKt"] for s, e in bounds]
+        row["hourly"] = [hourly_for_slot(hours, s, e, a.runways)["gustKt"] for s, e in bounds]
         out.append(row)
     return out
 
@@ -550,11 +545,6 @@ def _diffs(rows: list[dict], name: str) -> dict:
     }
 
 
-def _sampled(hours: list[OmHour]) -> list[OmHour]:
-    """只留 `GUST_EVERY_H` 的倍數那幾個小時＝正式的 `direct` 會看到的。"""
-    return [h for h in hours if h.valid.hour % GUST_EVERY_H == 0]
-
-
 def compare(data: IconData, latest: dict, airports: list[Airport], now: datetime) -> dict:
     """和一份 `latest.json` 裡經 Open-Meteo 的 `icon` 比（同機場、同一格）：陣風差（直接下載
     − 那一份，節）的中位數與最大絕對值、雨量差的中位數、比了幾格。"""
@@ -567,7 +557,7 @@ def compare(data: IconData, latest: dict, airports: list[Airport], now: datetime
         for start, end in slot_bounds(now):
             entries = ((old.get(iso(start)) or {}).get("model") or {}).get("models") or []
             e = next((x for x in entries if x.get("id") == "icon"), {})
-            n = hourly_for_slot(_sampled(data.points[a.icao]), start, end, a.runways)
+            n = hourly_for_slot(data.points[a.icao], start, end, a.runways)
             for out, k in ((gust, "gustKt"), (rain, "rain6hMm")):
                 if e.get(k) is not None and n[k] is not None:
                     out.append(n[k] - e[k])
@@ -587,9 +577,6 @@ def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) 
     ap = argparse.ArgumentParser(prog="python -m hongthai.sources.icon_dwd")
     ap.add_argument("--airports", type=Path, default=Path("airports.json"))
     ap.add_argument("--latest", type=Path, help="拿來比的 latest.json（預設設定出的那一份）")
-    ap.add_argument(
-        "--hourly-gust", action="store_true", help="陣風六個小時都抓（多約 80 個檔、330 MB）"
-    )
     ap.add_argument("--rows", action="store_true", help="另外印每個機場每格的陣風，一個機場一行")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
@@ -598,12 +585,7 @@ def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) 
     om_run = parse_time(((latest or {}).get("runs") or {}).get("icon"))
     t0 = time.monotonic()
     try:
-        data = fetch(
-            airports,
-            om_run or now,
-            floor_6h(now),
-            gust_every=1 if args.hourly_gust else GUST_EVERY_H,
-        )
+        data = fetch(airports, om_run or now, floor_6h(now))
     except IconError as e:
         print(f"失敗（{e.code}）：{e}", file=sys.stderr)
         return 1
@@ -620,7 +602,7 @@ def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) 
     if latest is not None:
         out["compare"] = {"sameRun": data.run == om_run} | compare(data, latest, airports, now)
         rows = airport_rows(data, latest, airports, now)
-        out["gustByAirport"] = {k: _diffs(rows, k) for k in ("direct", "hourly")}
+        out["gustByAirport"] = {"hourly": _diffs(rows, "hourly")}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if args.rows:
         for row in rows:
