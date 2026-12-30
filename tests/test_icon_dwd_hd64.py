@@ -424,7 +424,7 @@ def test_probe_cli_compares(monkeypatch, tmp_path, airports, capsys):
     slot0 = utc(2026, 10, 18, 0)
     asked = []
     data = _icon(airports, 40.0)
-    monkeypatch.setattr(icon_dwd, "fetch", lambda a, at, s: asked.append((at, s)) or data)
+    monkeypatch.setattr(icon_dwd, "fetch", lambda a, at, s, **k: asked.append((at, s)) or data)
     entry = {"id": "icon", "gustKt": 42.0, "rain6hMm": 2.0}
     slot = {"from": "2026-10-18T00:00:00Z", "model": {"models": [entry]}}
     runs = {"icon": icon_dwd.iso(data.run)}

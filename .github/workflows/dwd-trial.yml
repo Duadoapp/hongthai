@@ -2,6 +2,7 @@ name: 試抓 DWD ICON（手動）
 
 # HD68：在 GitHub 的機器上試抓一次 DWD ICON，看 `OPENMETEO_MODE=direct` 切換前要知道的數字：花幾秒、幾個檔、
 # 多大、缺哪些，以及和 data 分支最新一份 latest.json 裡「同一報、經 Open-Meteo 的 ICON」的陣風差。
+# HD69：陣風六個小時都抓（約 250 個檔、810 MB，比正式的多），log 裡每個機場一行 `ROW {…}`，存下來才能和實測比。
 # 只能手動按、只印在 log：不寫回 repo、不發布、不上傳 artifact、不用 `sources` environment 與任何 secrets，
 # 也不讀不改 `OPENMETEO_MODE`（正式的更新照舊走 build.yml）。
 on:
@@ -40,4 +41,6 @@ jobs:
       - name: 試抓並印出結果
         env:
           PYTHONPATH: src
-        run: python -m hongthai.sources.icon_dwd --airports airports.json --latest "$RUNNER_TEMP/latest.json"
+        run: >-
+          python -m hongthai.sources.icon_dwd --airports airports.json
+          --latest "$RUNNER_TEMP/latest.json" --hourly-gust --rows

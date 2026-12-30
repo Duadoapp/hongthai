@@ -72,13 +72,14 @@ def _short(url: str) -> str:
     return url if len(url) < 200 else url[:200] + "…"
 
 
-def _read_body(r: requests.Response, max_bytes: int) -> int | None:
+def _read_body(r: requests.Response, max_bytes: int, deadline: float | None = None) -> int | None:
     """分塊讀完 `r`（`stream=True` 的回應），讀到的內容放回 `r._content`，之後 `.content`、`.text`、
     `.json()` 照常用。超過 `max_bytes` 就關連線、回傳已讀的 bytes（`Content-Length` 已經超過的不讀，
     回 0）；沒超過回 None。
 
     算的是解壓縮後的大小（`requests` 會自動解 gzip），`Content-Length` 是壓縮後的，所以有
-    `Content-Length` 而且沒超過時還是邊讀邊數。
+    `Content-Length` 而且沒超過時還是邊讀邊數。`deadline`（`time.monotonic` 的秒數，HD69）到了還沒
+    讀完就關連線、丟 `requests.Timeout`。
     """
     try:
         declared = int(r.headers.get("Content-Length") or -1)
@@ -89,6 +90,9 @@ def _read_body(r: requests.Response, max_bytes: int) -> int | None:
         return 0
     buf = bytearray()
     for chunk in r.iter_content(CHUNK_BYTES):
+        if deadline is not None and time.monotonic() > deadline:
+            r.close()
+            raise requests.Timeout("超過期限還沒讀完")
         buf += chunk
         if len(buf) > max_bytes:
             r.close()
@@ -110,11 +114,15 @@ def http_get(
     ok_404: bool = False,
     timeout: float = TIMEOUT,
     max_bytes: int = MAX_BYTES,
+    deadline: float | None = None,
 ) -> requests.Response:
     """GET，失敗重試；把大小與耗時印在 log。`ok_404=True` 時 404 直接回傳不重試。
 
     回應（解壓縮後）超過 `max_bytes` 就關連線、丟 `error(..., "too_large")`，不重試（HD44）。
     來源超過時間預算被放棄後，下一次請求前就停（`budget.check_cancelled`）。
+
+    `deadline`（HD69，`time.monotonic` 的秒數；預設沒有）：`timeout` 只管「多久沒收到資料」，一個
+    很慢但一直有資料的回應、加上重試，可以拖過來源的整個預算。給了就在期限到時不再讀、不再重試。
     """
     hdrs = {"User-Agent": USER_AGENT, **(headers or {})}
     last: Exception | None = None
@@ -125,7 +133,7 @@ def http_get(
             r = (session or requests).get(
                 url, params=params, headers=hdrs, timeout=timeout, stream=True
             )
-            over = _read_body(r, max_bytes)
+            over = _read_body(r, max_bytes, deadline)
             if over is not None:
                 add_bytes(over)
                 shown = _short(r.url or url)
@@ -160,6 +168,8 @@ def http_get(
             last = error(f"{url}: {e.__class__.__name__}", "network")
             last.__cause__ = e
         log.warning("GET %s 第 %d 次失敗：%s", url, attempt, last)
+        if deadline is not None and time.monotonic() + backoff * attempt >= deadline:
+            break
         if attempt < retries:
             time.sleep(backoff * attempt)
     assert last is not None

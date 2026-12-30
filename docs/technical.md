@@ -179,11 +179,14 @@ Shawn 2026-10-19 定案。模式層從「HRES、GFS 取較高（加系集撐高�
   Variable；沒設或不認得＝`openmeteo`）——
   - `openmeteo`：照舊，六個模式經 Open-Meteo
   - `direct`：完全不連 Open-Meteo。ICON 從 DWD 開放資料伺服器直接下載（`src/hongthai/sources/icon_dwd.py`），照樣投票；JMA GSM、
-    WeatherNext 2 系集與三個旁觀模式從 `config.MODELS` 拿掉（不在 `models[]`、不算分母）
+    WeatherNext 2 系集與三個旁觀模式從 `config.MODELS` 拿掉（不在 `models[]`、不算分母）。抓不到或超過預算時沿用上一份
+    DWD 的 ICON（24 小時內），再久就少這一票；**不會自動退回 Open-Meteo**。缺檔只影響用到它的格：一格兩個陣風檔缺一個，那格
+    ICON 就不投風；陣風抓齊的格不到一半算整個失敗（HD69）
   - `off`：完全不連 Open-Meteo，六個都拿掉
 
   `direct`、`off` 時遠期關注的 WN2 系集不抓、`events backfill-openmeteo` 直接結束。分母的變化、用舊資料重算的燈號差別、各模式的授權
-  與切換步驟在 [`docs/surveys/2026-12-26-openmeteo-exit.md`](surveys/2026-12-26-openmeteo-exit.md)
+  與切換步驟在 [`docs/surveys/2026-12-26-openmeteo-exit.md`](surveys/2026-12-26-openmeteo-exit.md)；切換前的比對與結論在
+  [`docs/surveys/2026-12-30-direct-compare.md`](surveys/2026-12-30-direct-compare.md)
 - **Open-Meteo 失敗或逾時**（HD58 起）：預報（ICON、JMA GSM、三個旁觀模式）與系集（WeatherNext 2）兩個請求
   **各自成功、各自失敗**——預報成功、系集失敗時 ICON 等照這一報的票，只有 WN2 不是新的；反過來也一樣。失敗的那一半
   **沿用上一報**（同 `ecmwf` 的規則：同機場、同一格的 `models[]` 那幾筆，各模式的起報時間 `runs.<id>` 各自判斷
@@ -489,6 +492,14 @@ python -m tools.winter_review --archive ../hongthai-data --from 2026-12-06 --to 
   --out report/winter-review-2026-12.md --json report/winter-review-2026-12.json
 ```
 
+切換到 `direct` 之前的比對（HD69；純讀、不連網，直接從 git 讀 `data` 分支、不用 checkout，約 2 分鐘）：`tools/direct_compare.py`
+用每報存的 Open-Meteo 原始檔模擬 `direct` 的陣風取法，照現在的規則重投，列出陣風差、燈號改變幾格、和實測比。`--out` 同上，只換標記以後的表：
+
+```sh
+python -m tools.direct_compare --ref origin/data --from 2026-10-20 --to 2026-12-30 \
+  --out docs/surveys/2026-12-30-direct-compare.md
+```
+
 回測校準報告（HD46，`tools/calibration_report.py`；純讀、只用標準函式庫，不改 `assess.py`、門檻、每報的輸出）：
 「說高／中／低的時候，實際上各有多少比例真的大量取消或延誤」。
 
@@ -590,7 +601,7 @@ H10（2026-10-18）之後：
 | aifs（ECMWF AIFS Single，HD14；鏡像同 ecmwf） | 180 | 55（2026-10-20，66 MB，從 ECMWF 入口；AWS 回 503） |
 | aigfs（NOAA AIGFS，HD14；只有 AWS） | 120 | 38（2026-10-20，51 MB） |
 | openmeteo（ICON、JMA GSM、WeatherNext 2 系集，HD16；HD33b 的三個旁觀模式併在預報那個請求；兩個請求、各 60 秒逾時、不重試。HD52：63 個機場一報 623.7 次加權超過每分鐘 600，第二個請求前照 `openmeteo.Throttle` 等滿約 62 秒，所以 90 → 150） | 150 | 約 2–3（2026-10-20 雲端開發機，預報 632 KB／1.0 秒、系集 3 個變數時 1.6 MB／1.2 秒；只抓風速約 560 KB）。HD33b 後（2026-10-25 00:08Z 實抓）預報 1.4 MB、系集 0.56 MB，連 6 個 metadata 共 3.9 秒；旁觀模式的 metadata 在 60 秒後就不問（`runError` 記 `skipped`） |
-| icon（DWD ICON 直接下載，HD64；只在 `OPENMETEO_MODE=direct`，那時沒有 openmeteo 那一列。約 147–172 個檔、8 條連線、不沿用 Open-Meteo 的舊資料；預算剩 25 秒就不再送新的請求，已經抓到的照用） | 180 | **沒實測**；照 DWD 清單頁的大小算 410–420 MB、冬天最多約 490 MB |
+| icon（DWD ICON 直接下載，HD64；只在 `OPENMETEO_MODE=direct`，那時沒有 openmeteo 那一列。約 147–172 個檔、8 條連線、不沿用 Open-Meteo 的舊資料；預算剩 25 秒就不再送新的請求，再等正在跑的 15 秒，還沒回來的記 `late` 放棄，已經抓到的照用，HD69） | 180 | 13.7（2026-12-26 在 GitHub 試抓一次，HD68：167 個檔、480 MB）。平常約 410–420 MB、冬天最多約 490 MB |
 | wn3（Google WeatherNext 3，HD15；BigQuery 一個查詢，失敗退 GCS Zarr；事件期間加讀海平面氣壓。HD15b `private`：私人 bucket 查兩次、寫一次，同一報已經有就不查 BigQuery；排在算完 G 之後。HD43 `vote`：同 `private`，再寫一個逐時檔 `points/`（51 個機場約 2 MB）；同一報已經有就讀它（30 秒逾時）不查 BigQuery。HD49：Zarr 多讀逐時雨量，最多 90 秒，超過只放棄雨量） | 210 | 還沒核准、沒實測（核准前幾秒就 `http_403`） |
 | taf（含 METAR） | 45 | 幾秒 |
 | hko、smg | 各 30 | 幾秒 |
@@ -714,6 +725,7 @@ H10（2026-10-18）之後：
 - `src/hongthai/typhoons.py`：颱風地圖 `typhoons.json`（HD34，下面「颱風地圖」）；兩個官方來源的抓取與解析在
   `src/hongthai/sources/typhoon.py`；「幾點進暴風圈」的推算在 `src/hongthai/stormentry.py`（HD41，下面「進暴風圈時間」）
 - `tools/report_29w.py`：颱風 29W 的驗證報告（HD22，下面「事件保存」）
+- `tools/direct_compare.py`：切換到 `direct` 之前的比對（HD69，上面「怎麼跑」）
 - `tools/calibration_report.py`：回測校準報告（HD46，燈號等級對實際取消／延誤；上面「怎麼跑」）
 - `tools/ai_cost.py`：AI 對決的 token 用量、快取命中率與估計費用（HD26，下面「AI 對決」）
 - `src/hongthai/og.py`：分享預覽圖（HD1，下面「分享預覽圖」）；字型子集在 `assets/fonts/`，

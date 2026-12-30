@@ -201,6 +201,8 @@ data.gouv.fr 約 15 天（第三方），沒查到「提前幾天的預報」的
 
 ## 7. 切換的步驟
 
+**2026-12-30 比對後的結論是先不要切**，更新過的步驟與退回方法在 [2026-12-30-direct-compare.md](2026-12-30-direct-compare.md)。
+
 1. 試抓：在 GitHub Actions 手動跑「試抓 DWD ICON（手動）」（`dwd-trial.yml`，HD68；只印在 log，和同一報的 Open-Meteo ICON 比）。
    或在連得到 DWD 的電腦上跑（不用金鑰、不寫檔、不連 Open-Meteo），`latest.json` 用當時網站上的那份：
 
