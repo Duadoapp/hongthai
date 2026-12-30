@@ -227,8 +227,9 @@ BUDGET_S: dict[str, float] = {
     # 加權次、超過每分鐘 600，系集要等預報送出後 62 秒才送（`openmeteo.Throttle`），90 → 150。
     # HD53（73 個機場）：722.7，一樣只等一次，預算不變
     "openmeteo": 150,
-    # HD64：`OPENMETEO_MODE=direct` 時取代 openmeteo（兩個不會同時跑）：約 150 個檔、410–490 MB、
-    # 8 條連線。秒數還沒實測；預算剩 25 秒就不再送新的請求（`icon_dwd.RESERVE_S`）
+    # HD64：`OPENMETEO_MODE=direct` 時取代 openmeteo（兩個不會同時跑）：8 條連線、約 230–250
+    # 個檔、740–820 MB（HD69 陣風改逐時）。2026-12-30 在 GitHub 實測 242 個檔、793 MB、16.8 秒；
+    # 預算剩 25 秒就不再送新的請求（`icon_dwd.RESERVE_S`），155 秒裡每秒 5 MB 多就抓得完，預算不變
     "icon": 180,
     # HD15：WeatherNext 3，BigQuery 一個查詢（失敗退 GCS Zarr）＋事件期間的海平面氣壓；核准前每報
     # 幾秒就 `http_403`。`report-only`（預設）只在 5 天前那一報落在事件期間時才跑。HD49 加 90 秒：

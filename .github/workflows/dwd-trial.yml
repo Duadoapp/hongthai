@@ -71,4 +71,4 @@ jobs:
           PYTHONPATH: src
         run: >-
           python -m hongthai.sources.icon_dwd --airports airports.json
-          --latest "$RUNNER_TEMP/latest.json" --hourly-gust --rows
+          --latest "$RUNNER_TEMP/latest.json" --rows

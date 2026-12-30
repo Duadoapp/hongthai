@@ -152,20 +152,20 @@ def test_fetch_uses_previous_run_for_the_tail(three, monkeypatch):
     d = icon_dwd.fetch(three, NOW_DWD, SLOT0)
     assert (d.run, d.tail_run, d.missing) == (RUN06, RUN00, {})
     hours = d.points["RCTP"]
-    assert [h.valid for h in hours] == [SLOT0 + timedelta(hours=3 * i) for i in range(1, 41)]
-    assert hours[0].gust_kt == pytest.approx(0.9 * MS, abs=0.01)  # 06Z +9
-    assert hours[37].gust_kt == pytest.approx(12.0 * MS, abs=0.01)  # 06Z +120
-    assert hours[38].gust_kt == pytest.approx(12.9 * MS, abs=0.01)  # 00Z +129
+    assert [h.valid for h in hours] == [SLOT0 + timedelta(hours=i) for i in range(1, 121)]
+    assert hours[0].gust_kt == pytest.approx(0.7 * MS, abs=0.01)  # 06Z +7
+    assert hours[113].gust_kt == pytest.approx(12.0 * MS, abs=0.01)  # 06Z +120
+    assert hours[114].gust_kt == pytest.approx(12.7 * MS, abs=0.01)  # 00Z +127
     # 第一格 +6（u=10）→ +12（v=10）：第 3 小時是兩個向量的平均，風從西南來
-    assert hours[0].wdir == pytest.approx(225, abs=0.1)
-    assert hours[0].wind_kt == pytest.approx(50**0.5 * MS, abs=0.01)
-    assert hours[1].wdir == pytest.approx(180, abs=0.1)
-    assert hours[0].precip_mm is None and hours[1].precip_mm == pytest.approx(12, abs=0.05)
-    assert hours[1].snow_mm == pytest.approx(7.5, abs=0.05)
+    assert hours[2].wdir == pytest.approx(225, abs=0.1)
+    assert hours[2].wind_kt == pytest.approx(50**0.5 * MS, abs=0.01)
+    assert hours[5].wdir == pytest.approx(180, abs=0.1)
+    assert hours[4].precip_mm is None and hours[5].precip_mm == pytest.approx(12, abs=0.05)
+    assert hours[5].snow_mm == pytest.approx(7.5, abs=0.05)
     # 以雪為主 → 不抓天氣碼
     assert not [u for u in fake.asked if "/WW/" in u]
-    # 檔數：陣風 40、風 (20＋2)×2、雨雪 (20＋2)×3、座標 2
-    assert d.files == 40 + 44 + 66 + 2
+    # 檔數：陣風 120、風 (20＋2)×2、雨雪 (20＋2)×3、座標 2
+    assert d.files == 120 + 44 + 66 + 2
 
 
 def test_slot_numbers_and_3h(three, monkeypatch):
@@ -210,7 +210,7 @@ def test_missing_snow_drops_rain_too(three, monkeypatch):
     d = icon_dwd.fetch(three, NOW_DWD, SLOT0)
     assert d.missing == {"http_404": 1}
     h = d.points["RCTP"]
-    assert [h[i].precip_mm is None for i in (1, 3, 5)] == [True, True, False]
+    assert [h[i].precip_mm is None for i in (5, 11, 17)] == [True, True, False]
     s = assess.hourly_for_slot(h, SLOT0, SLOT0 + timedelta(hours=6))
     assert s["ptype"] is None and s["gustKt"] is not None
 
