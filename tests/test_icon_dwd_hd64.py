@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from datetime import timedelta
 from pathlib import Path
 
@@ -440,12 +441,49 @@ def test_probe_cli_compares(monkeypatch, tmp_path, airports, capsys):
     assert asked == [(data.run, slot0)] and out["compare"]["sameRun"] is True
 
 
-def test_trial_workflow_is_manual_and_read_only():
-    """HD68：只能手動按、只讀、沒有 secrets／environment／變數，不寫回、不上傳。"""
-    text = (ROOT / ".github" / "workflows" / "dwd-trial.yml").read_text("utf-8")
+TRIAL = ROOT / ".github" / "workflows" / "dwd-trial.yml"
+
+
+def test_trial_workflow_is_read_only():
+    """HD68：只讀、沒有 secrets／environment／變數，不寫回、不上傳。HD69：每天一次與手動。"""
+    text = TRIAL.read_text("utf-8")
     body = "\n".join(x for x in text.splitlines() if not x.lstrip().startswith("#"))
     doc = yaml.safe_load(text)
-    assert set(doc[True]) == {"workflow_dispatch"} and doc["permissions"] == {"contents": "read"}
+    assert set(doc[True]) == {"schedule", "workflow_dispatch"}
+    assert doc["permissions"] == {"contents": "read"}
     assert "environment" not in doc["jobs"]["trial"] and "permissions" not in doc["jobs"]["trial"]
     for word in ("secrets.", "vars.", "OPENMETEO_MODE", "artifact", "git push", "write"):
         assert word not in body
+
+
+def test_trial_schedule_avoids_builds():
+    """一天一次，不和 build 的四個時間同一個小時。"""
+    (cron,) = (x["cron"] for x in yaml.safe_load(TRIAL.read_text("utf-8"))[True]["schedule"])
+    build_yml = yaml.safe_load((TRIAL.parent / "build.yml").read_text("utf-8"))
+    minute, hour, *rest = cron.split()
+    assert rest == ["*"] * 3
+    at = int(hour) * 60 + int(minute)
+    for x in build_yml[True]["schedule"]:
+        m, h = map(int, x["cron"].split()[:2])
+        assert min((at - h * 60 - m) % 1440, (h * 60 + m - at) % 1440) >= 30
+
+
+@pytest.mark.parametrize(
+    ("event", "today", "run"),
+    [
+        ("schedule", "2027-01-13", "yes"),
+        ("schedule", "2027-01-14", "no"),
+        ("schedule", "2027-11-01", "no"),
+        ("workflow_dispatch", "2027-01-14", "yes"),
+    ],
+)
+def test_trial_stops_itself(tmp_path, event, today, run):
+    """排程的跑到 2027-01-13 為止，手動的不受限；後面每一步都看這個結果。"""
+    doc = yaml.safe_load(TRIAL.read_text("utf-8"))
+    gate, *steps = doc["jobs"]["trial"]["steps"]
+    assert all(s["if"] == "steps.gate.outputs.run == 'yes'" for s in steps)
+    out = tmp_path / "out"
+    env = {"GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": str(out), "PATH": "/usr/bin:/bin"}
+    script = f"date() {{ echo {today}; }}\n{gate['run']}"
+    subprocess.run(["bash", "-e", "-c", script], env=env | doc["env"], check=True)
+    assert out.read_text() == f"run={run}\n"
