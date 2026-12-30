@@ -3,7 +3,7 @@
 **只在 `OPENMETEO_MODE=direct` 時用**（`config.openmeteo_mode`）；預設還是經 Open-Meteo
 （`sources/openmeteo.py`）。輸出同一種 `OmHour`，`assess.hourly_for_slot` 不用分辨來源。
 
-來源（2026-12-26 查；開發機的代理擋 `opendata.dwd.de`，只在 GitHub 的機器上試抓成功過一次，HD68。
+來源（2026-12-26 查；開發機的代理擋 `opendata.dwd.de`，只在 GitHub 的機器上試抓過，HD68。
 清單頁是用網頁讀取工具開的，GRIB 的欄位照公開紀錄寫、測試檔是 eccodes 做的。切換前要多試抓幾次：
 `python -m hongthai.sources.icon_dwd`）：
 - 網址 `https://opendata.dwd.de/weather/nwp/v1/m/icon/p/<參數>/r/<YYYY-MM-DD>T<HH>%3A00/s/
@@ -583,7 +583,8 @@ def compare(data: IconData, latest: dict, airports: list[Airport], now: datetime
 def main(argv: list[str] | None = None, clock: Callable[[], datetime] = utcnow) -> int:
     """`python -m hongthai.sources.icon_dwd`：真的抓一報，印大小、秒數、沒抓到的檔；給 `--latest`
     就抓那份的 ICON 用的同一報（DWD 只留最近 4 報，沒有就用更早的，看 `compare.sameRun`）來比。
-    不寫檔、不用金鑰、不連 Open-Meteo。GitHub 上用 `dwd-trial.yml` 手動跑（HD68）。"""
+    不寫檔、不用金鑰、不連 Open-Meteo。GitHub 上用 `dwd-trial.yml` 跑（HD68；
+    2027-01-13 以前每天一次，也可以手動）。"""
     ap = argparse.ArgumentParser(prog="python -m hongthai.sources.icon_dwd")
     ap.add_argument("--airports", type=Path, default=Path("airports.json"))
     ap.add_argument("--latest", type=Path, help="拿來比的 latest.json（預設設定出的那一份）")

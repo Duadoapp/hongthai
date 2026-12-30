@@ -1,11 +1,20 @@
-name: 試抓 DWD ICON（手動）
+name: 試抓 DWD ICON（每天與手動）
 
 # HD68：在 GitHub 的機器上試抓一次 DWD ICON，看 `OPENMETEO_MODE=direct` 切換前要知道的數字：花幾秒、幾個檔、
 # 多大、缺哪些，以及和 data 分支最新一份 latest.json 裡「同一報、經 Open-Meteo 的 ICON」的陣風差。
-# HD69：陣風六個小時都抓（約 250 個檔、810 MB，比正式的多），log 裡每個機場一行 `ROW {…}`，存下來才能和實測比。
-# 只能手動按、只印在 log：不寫回 repo、不發布、不上傳 artifact、不用 `sources` environment 與任何 secrets，
+# HD69：陣風六個小時都抓（約 250 個檔、810 MB），log 裡每個機場一行 `ROW {…}`，存下來才能和實測比。
+# 每天自動跑到 `LAST_DAY` 為止（UTC），之後排程的只跑第一步就結束；手動按的不受限。
+# 只印在 log（GitHub 留 90 天）：不寫回 repo、不發布、不上傳 artifact、不用 `sources` environment 與任何 secrets，
 # 也不讀不改 `OPENMETEO_MODE`（正式的更新照舊走 build.yml）。
 on:
+  schedule:
+    # 13:43Z（台北 21:43）：要 latest.json 的 ICON 和 DWD 最新出齊的一報是同一報。
+    # - build 的 13:05 那報約 13:10–13:20 寫進 data，用的是 06Z（12/21–12/29 九報都是）；01:05、08:25 那兩報有時還是更早的
+    # - DWD 起報後約 3 小時 10 分出齊：06Z 約 09:10、下一報 12Z 約 15:10，所以 13:20–15:10 兩邊都是 06Z
+    # - 避開 build 的 01:05、08:25、13:05、20:25，longrange 的 11:47，events 的每小時 07 分
+    # GitHub 的排程會晚到（longrange 12/16–12/29 晚 4–10 小時）。晚到也比得成：程式抓的是「那份 latest.json 的 ICON
+    # 用的那一報」，DWD 留最近 4 報；只是那時 DWD 可能已經有更新的一報
+    - cron: "43 13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,30 +24,49 @@ concurrency:
   group: dwd-trial
   cancel-in-progress: false
 
+env:
+  LAST_DAY: "2027-01-13" # 排程的最後一天（UTC，含）
+
 jobs:
   trial:
     runs-on: ubuntu-24.04 # 和 build.yml 一樣，秒數才比得上
     timeout-minutes: 20
     steps:
+      - name: 排程的過了最後一天就不跑
+        id: gate
+        run: |
+          today="$(date -u +%F)"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$today" > "$LAST_DAY" ]]; then
+            echo "今天 $today，每天試抓只到 $LAST_DAY，不跑（可以把 dwd-trial.yml 的 schedule 拿掉了）"
+            echo "run=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.run == 'yes'
         with:
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.gate.outputs.run == 'yes'
         with:
           python-version: "3.12"
 
       - name: 裝套件
+        if: steps.gate.outputs.run == 'yes'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libeccodes-dev
           pip install --require-hashes -r requirements.txt
 
       - name: 拿最新的 latest.json（只讀）
+        if: steps.gate.outputs.run == 'yes'
         run: |
           git fetch --depth=1 --filter=blob:none origin data
           git show FETCH_HEAD:latest.json > "$RUNNER_TEMP/latest.json"
 
       - name: 試抓並印出結果
+        if: steps.gate.outputs.run == 'yes'
         env:
           PYTHONPATH: src
         run: >-
