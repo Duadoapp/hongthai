@@ -29,7 +29,7 @@ on:
 
 # HD54（比照 build.yml 的 HD45、events.yml 的 HD51，S1 L25）：頂層只給讀；兩個 job 各自宣告。
 # - collect：裝套件、跑 python -m hongthai.longrange，token 只能讀——相依套件被動手腳時拿不到可寫 repo 的 token
-#   （這支 workflow 本來就沒有任何 secret）
+#   （只有產生遠期預報的步驟讀取選用的 Open-Meteo 金鑰）
 # - publish：拿可寫 repo 的 token，不裝套件、不跑這個 repo 的 Python
 # 兩個 job 之間只靠一個 artifact 傳 data 分支的變更（patch）。公開 repo 的 artifact 登入就能下載，所以裡面只能有
 # 本來就要推上 data 的檔（longrange.json、history/longrange/<基準日>.json；longrange 不讀 WeatherNext 3，下載的
@@ -44,6 +44,7 @@ concurrency:
 
 jobs:
   collect:
+    environment: sources # 同 build，只讓 main 的資料擷取步驟使用來源金鑰
     runs-on: ubuntu-24.04 # 同 build.yml：eccodes 與 Python 套件在 26.04 確認過再換
     permissions:
       contents: read
@@ -79,6 +80,8 @@ jobs:
         env:
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || inputs.trigger || 'manual' }}
           OPENMETEO_MODE: ${{ vars.OPENMETEO_MODE }} # HD64：direct／off 時不抓 WN2 系集（同 build.yml）
+          OPENMETEO_ENSEMBLE_BASE_URL: ${{ vars.OPENMETEO_ENSEMBLE_BASE_URL }}
+          OPENMETEO_API_KEY: ${{ secrets.OPENMETEO_API_KEY }}
         run: |
           if [ "$TRIGGER" = manual ]; then
             python -m hongthai.longrange --archive data

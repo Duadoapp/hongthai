@@ -58,14 +58,14 @@ def test_triggers_and_inputs_unchanged():
     assert inputs["trigger"]["default"] == "manual"
 
 
-def test_collect_job_has_read_only_token_and_no_secrets():
+def test_collect_job_has_read_only_token_and_only_openmeteo_secret():
     job = JOBS["collect"]
     assert job["permissions"] == {"contents": "read"}
-    assert "environment" not in job
+    assert job["environment"] == "sources"
     assert job["timeout-minutes"] == 30
     assert job["env"] == {"PYTHONPATH": "src"}
     text = yaml.safe_dump(job, allow_unicode=True)
-    assert "secrets." not in text  # longrange 本來就沒有任何 secret（也就讀不到 WeatherNext 3）
+    assert re.findall(r"secrets\.([A-Z_]+)", text) == ["OPENMETEO_API_KEY"]
     assert "git push" not in text and "push_data.sh" not in text
 
 
@@ -86,7 +86,12 @@ def test_collect_steps_keep_their_behaviour():
     assert gen["id"] == "longrange"
     assert gen["continue-on-error"] is True
     # HD64：OPENMETEO_MODE 是 repo 的 Variable，沒設是空字串＝預設
-    assert gen["env"] == {"TRIGGER": TRIGGER, "OPENMETEO_MODE": "${{ vars.OPENMETEO_MODE }}"}
+    assert gen["env"] == {
+        "TRIGGER": TRIGGER,
+        "OPENMETEO_MODE": "${{ vars.OPENMETEO_MODE }}",
+        "OPENMETEO_ENSEMBLE_BASE_URL": "${{ vars.OPENMETEO_ENSEMBLE_BASE_URL }}",
+        "OPENMETEO_API_KEY": "${{ secrets.OPENMETEO_API_KEY }}",
+    }
     assert [s.get("continue-on-error") for s in steps].count(True) == 1
     # 會改 data/ 的步驟都在打包之前；標紅在上傳之後（collect 紅了也已經上傳）
     names = [s.get("name", s.get("uses")) for s in steps]

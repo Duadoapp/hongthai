@@ -73,7 +73,13 @@ def test_collect_job_has_secrets_but_read_only_token():
         "CWA_API_KEY",
         "TDX_CLIENT_ID",
         "TDX_CLIENT_SECRET",
+        "OPENMETEO_API_KEY",
     }
+    step = _step("collect", "回補 Open-Meteo 新模式（手動、backfill-openmeteo）")
+    assert step["env"]["OPENMETEO_API_KEY"] == "${{ secrets.OPENMETEO_API_KEY }}"
+    name = "OPENMETEO_PREVIOUS_RUNS_BASE_URL"
+    assert step["env"][name] == "${{ vars." + name + " }}"
+    assert text.count("secrets.OPENMETEO_API_KEY") == 1
     assert "git push" not in text and "push_data.sh" not in text
 
 
