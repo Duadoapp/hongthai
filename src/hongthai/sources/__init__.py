@@ -11,11 +11,12 @@ from urllib.parse import quote_plus
 import requests
 from requests.adapters import HTTPAdapter
 
+from ..brand import BRAND
 from ..budget import add_bytes, check_cancelled
 
 log = logging.getLogger("hongthai")
 
-USER_AGENT = "hongthai/0.1 (+https://github.com/Duadoapp/hongthai)"
+USER_AGENT = BRAND.user_agent
 TIMEOUT = 30
 # `http_get` 單一回應（解壓縮後）的上限（HD44）。2026-11-10 實測各呼叫端最大的一般回應：
 # TDX FIDS 約 1.8 MB（gzip 傳輸約 104 KB）、Open-Meteo forecast 約 1.34 MB、SWIC 清單約 0.98 MB，

@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 from PIL import Image
 from test_build import NOW, _fail_all_but, _timing_lines, workspace  # noqa: F401
 
-from hongthai import build, og
+from hongthai import brand, build, og, sources
 from hongthai.timeutil import iso
 
 REAL_RENDER_ALL = og.render_all  # `workspace` 會把 build 裡的換成假的
@@ -301,9 +301,10 @@ def test_low_block_has_edge(tmp_path):
     assert im.getpixel(((cell[0] + cell[2]) // 2, cy)) == low
 
 
-def test_brand_mark_and_wordmark_drawn(tmp_path):
+def test_brand_mark_and_wordmark_drawn(tmp_path, monkeypatch):
     """右下的漩渦 LOGO（eye 色）與字標「HongThai」（text 色）有畫上，在 URL 上方、靠右、
     不壓到時間軸。"""
+    monkeypatch.setattr(og, "BRAND", brand.BRANDS["hongthai"])
     a = airport("TPE", ["high"] * 20)
     out = tmp_path / "brand.png"
     og.render(a, "2026-10-18T18:15:00Z", [og.rule_light(a)], out)
@@ -347,7 +348,7 @@ def test_wordmark_path_polygons():
 
 
 def test_brand_texts():
-    assert og.BRAND_NATIVE in og.TEXTS and "duado.app/hongthai" in og.TEXTS
+    assert og.BRAND.native in og.TEXTS and og.BRAND.address in og.TEXTS
     assert not any("機場停飛風險" in t for t in og.TEXTS)
 
 
@@ -580,3 +581,39 @@ def test_build_crash_draws_og_from_previous(workspace, monkeypatch):  # noqa: F8
     monkeypatch.setattr(build, "utcnow", lambda: NOW)
     assert build.main([]) == 1
     assert [p.name for p in (workspace / "public" / "og").iterdir()] == ["tpe.png"]
+
+
+def test_public_brand_readme_and_agent():
+    readme = (ROOT / "README.md").read_text("utf-8")
+    assert brand.render_readme(readme) == readme
+    assert sources.USER_AGENT == brand.BRAND.user_agent
+    original, new = brand.BRANDS["hongthai"], brand.BRANDS["hsingyun"]
+    assert original.user_agent == "hongthai/0.1 (+https://github.com/Duadoapp/hongthai)"
+    assert new.names == {"zh-TW": "行雲", "zh-HK": "行雲", "zh-CN": "行云", "en": "Hsingyun"}
+    assert new.user_agent == "hsingyun/0.1 (+https://github.com/Duadoapp/hongthai)"
+    updated = brand.render_readme(readme, new)
+    assert "HongThai" not in updated and "duado.app/hongthai" not in updated
+    assert "Hsingyun 行雲" in updated and "https://hsingyun.com/?lang=en" in updated
+    assert "https://duadoapp.github.io/hongthai/latest.json" in updated
+    assert brand.render_readme(brand.render_readme(updated, original), new) == updated
+
+
+def test_hsingyun_png(tmp_path, monkeypatch):
+    monkeypatch.setattr(og, "BRAND", brand.BRANDS["hsingyun"])
+    drawn = []
+    draw_text = og._Canvas.text
+
+    def record(canvas, x, baseline, text, *args, **kwargs):
+        drawn.append(text)
+        return draw_text(canvas, x, baseline, text, *args, **kwargs)
+
+    monkeypatch.setattr(og._Canvas, "text", record)
+    a = airport("TPE")
+    out = tmp_path / "new.png"
+    og.render(a, "2026-10-18T18:15:00Z", [og.rule_light(a)], out)
+    _check_png(out)
+    assert {"行雲", "Hsingyun", "hsingyun.com"} <= set(drawn)
+    assert not {"風颱", "duado.app/hongthai"} & set(drawn)
+    _, layout = og._draw(a, "2026-10-18T18:15:00Z", [og.rule_light(a)])
+    assert layout.mark[2] < layout.wordmark[0]
+    assert not _overlap(layout.wordmark, layout.timeline)

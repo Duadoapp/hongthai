@@ -46,6 +46,7 @@ from zoneinfo import ZoneInfo
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from . import budget
+from .brand import BRAND, BRANDS
 from .timeutil import SLOT_COUNT, parse_time
 
 log = logging.getLogger("hongthai")
@@ -93,8 +94,6 @@ LEVEL_TEXT = {
     "unknown": "資料不足",
 }
 RANKED = ("low", "medium", "high")
-# 字標旁的「風颱」（Duado `brand.ts` 的 `BRAND_NATIVE`）
-BRAND_NATIVE = "風颱"
 # 主因（`slots[].causes[0]`，HD8）接在燈號小字後面
 CAUSE_TEXT = {"wind": "強風", "rain": "大雨", "snow": "大雪", "fog": "濃霧"}
 
@@ -108,13 +107,14 @@ TEXTS = (
     "時",
     "更新",
     "（當地時間）",
-    "duado.app/hongthai",
+    *(brand.address for brand in BRANDS.values()),
     "規則",
     "Claude",
     "Gemini",
     "沒看到明顯風險",
     *CAUSE_TEXT.values(),
-    BRAND_NATIVE,
+    *(brand.native for brand in BRANDS.values()),
+    *BRANDS["hsingyun"].names.values(),
 )
 # 全形標點與幾個符號（子集要涵蓋，機場名或之後的字串可能用到）
 PUNCTUATION = "，。、：；！？（）「」『』　・–—～／％"
@@ -467,12 +467,26 @@ def _brand(c: _Canvas, layout: Layout, baseline: float) -> None:
     LOGO 和字標垂直置中（同網頁 `renderLogo`）。"""
     wm_h = round(MARK_SIZE * WORDMARK_SCALE)
     wm_w = round(WORDMARK_VIEWBOX[0] * wm_h / WORDMARK_VIEWBOX[1])
-    native_w = c.width(BRAND_NATIVE, NATIVE_SIZE)
+    native_w = c.width(BRAND.native, NATIVE_SIZE)
     right = WIDTH - MARGIN
-    c.text(right, baseline, BRAND_NATIVE, NATIVE_SIZE, COLORS["textMuted"], "right")
+    c.text(right, baseline, BRAND.native, NATIVE_SIZE, COLORS["textMuted"], "right")
     wm_x = round(right - native_w - BRAND_GAP - wm_w)
     wm_y = round(baseline - WORDMARK_BASELINE * wm_h / WORDMARK_VIEWBOX[1])
-    layout.wordmark = _wordmark(c, wm_x, wm_y, wm_h)
+    if BRAND == BRANDS["hongthai"]:
+        layout.wordmark = _wordmark(c, wm_x, wm_y, wm_h)
+    else:
+        # 新字標用同一套 Space Grotesk Bold，以 H 的大寫高度對齊舊字標。
+        size = round(wm_h * 1000 / WORDMARK_VIEWBOX[1])
+        layout.wordmark = c.text(
+            right - native_w - BRAND_GAP,
+            baseline,
+            BRAND.names["en"],
+            size,
+            COLORS["text"],
+            "right",
+            bold=True,
+        )
+        wm_x = round(layout.wordmark[0])
     mark_x = wm_x - BRAND_GAP - MARK_SIZE
     mark_y = round(wm_y + wm_h / 2 - MARK_SIZE / 2)
     layout.mark = _mark(c, mark_x, mark_y, MARK_SIZE)
@@ -604,7 +618,7 @@ def _draw(airport: dict, generated_at: str, lights: list[Light]) -> tuple[_Canva
     updated_box = c.text(
         MARGIN, bottom, updated_text(generated_at, airport["tz"]), UPDATED_SIZE, COLORS["textMuted"]
     )
-    c.text(WIDTH - MARGIN, bottom, "duado.app/hongthai", URL_SIZE, COLORS["textMuted"], "right")
+    c.text(WIDTH - MARGIN, bottom, BRAND.address, URL_SIZE, COLORS["textMuted"], "right")
     _brand(c, layout, bottom - URL_SIZE - 22)
 
     slots = [s for s in airport.get("slots") or [] if isinstance(s, dict)][:SLOT_COUNT]
