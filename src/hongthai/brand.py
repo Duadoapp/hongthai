@@ -9,6 +9,7 @@ class Brand:
     native: str
     address: str
     meaning: str
+    screenshot_prefix: str
 
     @property
     def user_agent(self) -> str:
@@ -21,12 +22,14 @@ BRANDS = {
         "風颱",
         "duado.app/hongthai",
         '"typhoon" in Taiwanese',
+        "",
     ),
     "hsingyun": Brand(
         {"zh-TW": "行雲", "zh-HK": "行雲", "zh-CN": "行云", "en": "Hsingyun"},
         "行雲",
         "hsingyun.com",
         '"moving clouds" in Chinese',
+        "hsingyun-",
     ),
 }
 
@@ -35,10 +38,15 @@ BRAND = BRANDS[SITE_BRAND]
 
 
 def render_readme(text: str, brand: Brand = BRAND) -> str:
-    """只換產品名稱、英文由來與公開網址，保留 repo、徽章及資料源頭。"""
+    """只換產品名稱、英文由來、截圖與公開網址，保留 repo、徽章及資料源頭。"""
     for old in BRANDS.values():
         if old == brand:
             continue
+        for filename in ("overview.png", "mobile.png"):
+            text = text.replace(
+                f"docs/readme/{old.screenshot_prefix}{filename}",
+                f"docs/readme/{brand.screenshot_prefix}{filename}",
+            )
         text = (
             text.replace(old.address, brand.address)
             .replace(f"{old.native}, {old.meaning}", f"{brand.native}, {brand.meaning}")

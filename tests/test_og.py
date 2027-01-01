@@ -595,6 +595,10 @@ def test_public_brand_readme_and_agent():
     assert "HongThai" not in updated and "duado.app/hongthai" not in updated
     assert "Hsingyun 行雲" in updated and "https://hsingyun.com/?lang=en" in updated
     assert "https://duadoapp.github.io/hongthai/latest.json" in updated
+    for name in ("overview", "mobile"):
+        path = f"docs/readme/hsingyun-{name}.png"
+        assert path in updated and (ROOT / path).is_file()
+        assert f"docs/readme/{name}.png" in brand.render_readme(updated, original)
     assert brand.render_readme(brand.render_readme(updated, original), new) == updated
 
 
