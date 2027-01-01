@@ -6,6 +6,7 @@ from __future__ import annotations
 import logging
 import ssl
 import time
+from urllib.parse import quote_plus
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -125,18 +126,29 @@ def http_get(
     很慢但一直有資料的回應、加上重試，可以拖過來源的整個預算。給了就在期限到時不再讀、不再重試。
     """
     hdrs = {"User-Agent": USER_AGENT, **(headers or {})}
-    last: Exception | None = None
+    # Open-Meteo 的金鑰是查詢參數。完整網址也會出現在 requests 例外與重新導向中。
+    key = str((params or {}).get("apikey") or "")
+    private = bool(key)
+    last: SourceError | None = None
     for attempt in range(1, retries + 1):
         check_cancelled()
         t0 = time.monotonic()
         try:
             r = (session or requests).get(
-                url, params=params, headers=hdrs, timeout=timeout, stream=True
+                url,
+                params=params,
+                headers=hdrs,
+                timeout=timeout,
+                stream=True,
+                allow_redirects=not private,
             )
+            if private and 300 <= r.status_code < 400:
+                r.close()
+                raise error(f"{url}: HTTP {r.status_code}", f"http_{r.status_code}")
             over = _read_body(r, max_bytes, deadline)
             if over is not None:
                 add_bytes(over)
-                shown = _short(r.url or url)
+                shown = _short(url if private else r.url or url)
                 log.warning(
                     "GET %s 超過上限 %d bytes（已讀 %d bytes），放棄", shown, max_bytes, over
                 )
@@ -145,9 +157,12 @@ def http_get(
             if r.status_code == 404 and ok_404:
                 return r
             r.raise_for_status()
+            # 預報原文會進公開存檔，拒收回顯金鑰的成功回應。
+            if private and (key.encode() in r.content or quote_plus(key).encode() in r.content):
+                raise error(f"{url}: 回應含敏感參數", "sensitive_response")
             log.info(
                 "GET %s → %d，%d bytes，%.1f 秒",
-                _short(r.url),
+                _short(url if private else r.url),
                 r.status_code,
                 len(r.content),
                 time.monotonic() - t0,
@@ -155,10 +170,10 @@ def http_get(
             return r
         except requests.Timeout as e:
             last = error(f"{url}: timeout", "timeout")
-            last.__cause__ = e
+            last.__cause__ = None if private else e
         except requests.HTTPError as e:
             last = error(f"{url}: HTTP {e.response.status_code}", f"http_{e.response.status_code}")
-            last.__cause__ = e
+            last.__cause__ = None if private else e
             last.status = e.response.status_code
             last.body = (e.response.content or b"")[:ERROR_BODY_BYTES].decode("utf-8", "replace")
             last.headers = dict(e.response.headers)
@@ -166,7 +181,7 @@ def http_get(
                 break
         except requests.RequestException as e:
             last = error(f"{url}: {e.__class__.__name__}", "network")
-            last.__cause__ = e
+            last.__cause__ = None if private else e
         log.warning("GET %s 第 %d 次失敗：%s", url, attempt, last)
         if deadline is not None and time.monotonic() + backoff * attempt >= deadline:
             break

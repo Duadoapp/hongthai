@@ -62,7 +62,15 @@ import requests
 from ..config import Airport
 from ..timeutil import iso, parse_time
 from . import http_get
-from .openmeteo import OpenMeteoError, _coords, _locations, _num, _times, weighted_calls
+from .openmeteo import (
+    OpenMeteoError,
+    _coords,
+    _locations,
+    _num,
+    _times,
+    configured_request,
+    weighted_calls,
+)
 
 log = logging.getLogger("hongthai")
 
@@ -217,10 +225,11 @@ def fetch_model(
     points = [(a.lat, a.lon) for a in airports]
     res = ModelResult(model, calls=calls(len(points), start, end))
     try:
+        url, query = configured_request(PREVIOUS_RUNS_URL, params(model, points, start, end))
         r = http_get(
-            PREVIOUS_RUNS_URL,
+            url,
             session=session,
-            params=params(model, points, start, end),
+            params=query,
             retries=2,
             timeout=TIMEOUT_S,
             error=OpenMeteoError,

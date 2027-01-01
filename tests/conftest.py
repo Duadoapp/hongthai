@@ -83,3 +83,10 @@ def mslp_grib(
         out += eccodes.codes_get_message(h)
         eccodes.codes_release(h)
     return out
+
+
+@pytest.fixture(autouse=True)
+def _openmeteo_defaults(monkeypatch):
+    """隔離本機設定，測試一律從免費端點、沒有金鑰開始。"""
+    for name in ("API_KEY", "FORECAST_BASE_URL", "ENSEMBLE_BASE_URL", "PREVIOUS_RUNS_BASE_URL"):
+        monkeypatch.delenv(f"OPENMETEO_{name}", raising=False)

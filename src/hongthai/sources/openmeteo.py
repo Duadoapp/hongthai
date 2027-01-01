@@ -3,10 +3,8 @@ HD33b 加三個旁觀（不投票）的模式：ECCC GEM、Météo-France ARPEGE
 是 CC BY-SA 4.0，ShareAlike 會牽動 `latest.json` 的授權，2026-10-25 Shawn 定案不放，只在 HD33a 的
 報告比對）。
 
-授權：Open-Meteo 免費版只限非商業（HongThai、Duado 目前沒收費、沒廣告）。**一旦收費、訂閱或放廣告，
-必須改買商業方案或拿掉這三個模式**；網頁與資料來源標「Open-Meteo（CC BY 4.0）・DWD ICON・JMA・
-Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款，Open-Meteo 的授權來源查不到
-（docs/technical.md「已知的保守假設」）。
+授權：免費 API 限非商業。商用方案、六個模式的標示及 WeatherNext 的限制見
+`docs/reviews/2027-01-01-CX40.md`。未設定時仍走免費端點。
 
 兩個請求，**每個請求一次帶全部機場的座標**（`latitude=…,…&longitude=…,…`；回應是 list，
 照座標順序）：
@@ -16,7 +14,7 @@ Google WeatherNext 2」。Google 對即時 WeatherNext 資料另有實驗條款�
   時間點），**只要 `wind_speed_10m`**（WN2 只投風的高、不算側風、不投雨，提示詞列的風向、雨量
   用不到，而且會讓這個請求超過每分鐘上限，見下面），64 個成員：成員 0 是不帶後綴的
   `wind_speed_10m`，其他是 `wind_speed_10m_member01`…`63`
-- 不用金鑰；`User-Agent` 是 HongThai 與 repo 網址（`sources.USER_AGENT`）；逾時 60 秒、只有 429
+- 預設不用金鑰；`User-Agent` 是 HongThai 與 repo 網址（`sources.USER_AGENT`）；逾時 60 秒、只有 429
   才可能重試一次（HD58，見下面）；兩個請求各自成功、各自失敗，失敗的那一半由 `build.py` 沿用上一報
   （HD58，見 docs/technical.md）。用同一個 `requests.Session`
   （兩個主機各一條連線，metadata 和資料共用）：雲端開發機 2026-10-20 連 Open-Meteo 時 TLS 建立偶爾
@@ -109,12 +107,14 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
+from urllib.parse import urlsplit
 
 import requests
 
@@ -204,6 +204,35 @@ class OpenMeteoError(SourceError):
     """`fields`（HD58）：兩個資料請求都失敗時帶 `parts`，`build._call` 併進 `sources.openmeteo`。"""
 
     fields: dict[str, object] | None = None
+
+
+# 三種 API 的路徑不同，metadata 跟著對應的主機走。只從程式內的固定網址選設定名稱。
+_BASE_VARS = {
+    "api.open-meteo.com": "OPENMETEO_FORECAST_BASE_URL",
+    "ensemble-api.open-meteo.com": "OPENMETEO_ENSEMBLE_BASE_URL",
+    "previous-runs-api.open-meteo.com": "OPENMETEO_PREVIOUS_RUNS_BASE_URL",
+}
+
+
+def configured_request(
+    url: str, params: dict[str, object] | None = None
+) -> tuple[str, dict[str, object] | None]:
+    """沒有設定就保留原請求。金鑰只送到對應的官方客戶端點，設定錯誤時不退回免費服務。"""
+    original = urlsplit(url)
+    name = _BASE_VARS[original.netloc]
+    key = os.getenv("OPENMETEO_API_KEY", "").strip()
+    base = os.getenv(name, "").strip().rstrip("/")
+    customer = f"https://customer-{original.netloc}"
+    if key:
+        if base and base != customer:
+            raise OpenMeteoError(f"{name} 與客戶端點不符", "configuration")
+        return customer + original.path, {**(params or {}), "apikey": key}
+    if not base:
+        return url, params
+    # 自架的相容服務只能指定 HTTPS 來源，禁止在網址內夾帶帳密、查詢參數或路徑。
+    if not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?", base) or base == customer:
+        raise OpenMeteoError(f"{name} 無效或缺少金鑰", "configuration")
+    return base + original.path, params
 
 
 @dataclass
@@ -362,7 +391,8 @@ def _times(hourly: dict) -> list[datetime]:
 def _locations(doc: object, n: int, label: str) -> list[dict]:
     """多座標的回應是 list；一個座標時是單一物件。個數要和座標一樣。"""
     if isinstance(doc, dict) and doc.get("error"):
-        raise OpenMeteoError(f"Open-Meteo {label}：{doc.get('reason')}", "api_error")
+        reason = "API 錯誤" if os.getenv("OPENMETEO_API_KEY", "").strip() else doc.get("reason")
+        raise OpenMeteoError(f"Open-Meteo {label}：{reason}", "api_error")
     locs = [doc] if isinstance(doc, dict) else doc
     if not isinstance(locs, list) or len(locs) != n or not all(isinstance(x, dict) for x in locs):
         raise OpenMeteoError(f"Open-Meteo {label} 回應的地點數不是 {n}", "bad_format")
@@ -469,8 +499,9 @@ def parse_ensemble(doc: object, icaos: list[str]) -> tuple[dict[str, list[EnsSte
 
 
 def _meta_run(mid: str, session: requests.Session | None = None) -> datetime:
+    url, params = configured_request(META_URLS[mid])
     r = http_get(
-        META_URLS[mid], session=session, retries=1, timeout=META_TIMEOUT_S, error=OpenMeteoError
+        url, params=params, session=session, retries=1, timeout=META_TIMEOUT_S, error=OpenMeteoError
     )
     try:
         return datetime.fromtimestamp(int(r.json()["last_run_initialisation_time"]), UTC)
@@ -481,8 +512,9 @@ def _meta_run(mid: str, session: requests.Session | None = None) -> datetime:
 def _get_json(
     url: str, params: dict[str, object], label: str, session: requests.Session | None = None
 ) -> tuple[object, int]:
+    url, query = configured_request(url, params)
     r = http_get(
-        url, session=session, params=params, retries=1, timeout=TIMEOUT_S, error=OpenMeteoError
+        url, session=session, params=query, retries=1, timeout=TIMEOUT_S, error=OpenMeteoError
     )
     try:
         return r.json(), len(r.content)
@@ -564,6 +596,9 @@ def _attempt(
         "reason": limit_code(reason) if status == 429 else None,
         "retryAfter": _retry_after(rate),
     }
+    # 客戶端點可能在錯誤或標頭回顯請求。只保留分類及解析後的重試秒數。
+    if os.getenv("OPENMETEO_API_KEY", "").strip():
+        reason, rate = None, {}
     if rate:
         rec["rateLimit"] = rate
     (log.info if error is None else log.warning)(
@@ -620,13 +655,14 @@ def _get_data(
     多久再試一次；一次 `fetch` 只重試一次（`retry` 是共用的旗標），再 429 照丟。等的秒數算進
     `throttle.waited`；重試送出前 `throttle.wait(weight)` 登記（HD58）。"""
     label = ENDPOINT_LABELS[endpoint]
+    url, query = configured_request(url, params)
     n = 1
     while True:
         try:
             r = http_get(
                 url,
                 session=session,
-                params=params,
+                params=query,
                 retries=1,
                 timeout=TIMEOUT_S,
                 error=OpenMeteoError,

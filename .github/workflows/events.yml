@@ -145,6 +145,8 @@ jobs:
           PYTHONPATH: src
           EVENT_ID: ${{ inputs.backfill-openmeteo }}
           OPENMETEO_MODE: ${{ vars.OPENMETEO_MODE }} # HD64：direct／off 時不連 Open-Meteo（這一步會失敗）
+          OPENMETEO_PREVIOUS_RUNS_BASE_URL: ${{ vars.OPENMETEO_PREVIOUS_RUNS_BASE_URL }}
+          OPENMETEO_API_KEY: ${{ secrets.OPENMETEO_API_KEY }}
         run: python -m hongthai.events backfill-openmeteo --archive data --event "$EVENT_ID"
 
       - name: 每小時 METAR、颱風現報與航班
