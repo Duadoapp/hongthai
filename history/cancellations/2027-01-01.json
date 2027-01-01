@@ -3,18 +3,18 @@
     "airport": "RCKH",
     "from": "2027-01-01T00:00:00Z",
     "to": "2027-01-01T06:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 41,
-      "cancelled": 0,
+      "cancelled": 1,
       "delayed": 0,
       "diverted": 0,
       "other": 0
     },
     "arr": {
       "total": 34,
-      "cancelled": 0,
-      "delayed": 0,
+      "cancelled": 1,
+      "delayed": 1,
       "diverted": 0,
       "other": 0
     }
@@ -23,7 +23,7 @@
     "airport": "RCKH",
     "from": "2027-01-01T06:00:00Z",
     "to": "2027-01-01T12:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 41,
       "cancelled": 0,
@@ -43,7 +43,7 @@
     "airport": "RCKH",
     "from": "2027-01-01T12:00:00Z",
     "to": "2027-01-01T18:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 2,
       "cancelled": 0,
@@ -53,6 +53,66 @@
     },
     "arr": {
       "total": 25,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2027-01-01T00:00:00Z",
+    "to": "2027-01-01T06:00:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
+    "dep": {
+      "total": 26,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 26,
+      "cancelled": 0,
+      "delayed": 1,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2027-01-01T06:00:00Z",
+    "to": "2027-01-01T12:00:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
+    "dep": {
+      "total": 30,
+      "cancelled": 1,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 29,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    }
+  },
+  {
+    "airport": "RCSS",
+    "from": "2027-01-01T12:00:00Z",
+    "to": "2027-01-01T18:00:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
+    "dep": {
+      "total": 0,
+      "cancelled": 0,
+      "delayed": 0,
+      "diverted": 0,
+      "other": 0
+    },
+    "arr": {
+      "total": 11,
       "cancelled": 1,
       "delayed": 0,
       "diverted": 0,
@@ -103,7 +163,7 @@
     "airport": "RCTP",
     "from": "2027-01-01T12:00:00Z",
     "to": "2027-01-01T18:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 48,
       "cancelled": 0,
@@ -123,7 +183,7 @@
     "airport": "RCTP",
     "from": "2027-01-01T18:00:00Z",
     "to": "2027-01-02T00:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 63,
       "cancelled": 0,
@@ -143,18 +203,18 @@
     "airport": "VHHH",
     "from": "2027-01-01T00:00:00Z",
     "to": "2027-01-01T06:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 188,
-      "cancelled": 1,
-      "delayed": 2,
+      "cancelled": 0,
+      "delayed": 5,
       "diverted": 0,
       "other": 0
     },
     "arr": {
       "total": 120,
-      "cancelled": 1,
-      "delayed": 0,
+      "cancelled": 0,
+      "delayed": 1,
       "diverted": 0,
       "other": 0
     }
@@ -163,18 +223,18 @@
     "airport": "VHHH",
     "from": "2027-01-01T06:00:00Z",
     "to": "2027-01-01T12:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 150,
       "cancelled": 0,
-      "delayed": 0,
+      "delayed": 1,
       "diverted": 0,
       "other": 0
     },
     "arr": {
       "total": 161,
       "cancelled": 0,
-      "delayed": 0,
+      "delayed": 2,
       "diverted": 0,
       "other": 0
     }
@@ -183,7 +243,7 @@
     "airport": "VHHH",
     "from": "2027-01-01T12:00:00Z",
     "to": "2027-01-01T18:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 77,
       "cancelled": 0,
@@ -203,18 +263,18 @@
     "airport": "VMMC",
     "from": "2027-01-01T00:00:00Z",
     "to": "2027-01-01T06:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 30,
       "cancelled": 0,
       "delayed": 1,
       "diverted": 0,
-      "other": 0
+      "other": 2
     },
     "arr": {
       "total": 23,
       "cancelled": 1,
-      "delayed": 1,
+      "delayed": 0,
       "diverted": 0,
       "other": 0
     }
@@ -223,7 +283,7 @@
     "airport": "VMMC",
     "from": "2027-01-01T06:00:00Z",
     "to": "2027-01-01T12:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 34,
       "cancelled": 3,
@@ -243,7 +303,7 @@
     "airport": "VMMC",
     "from": "2027-01-01T12:00:00Z",
     "to": "2027-01-01T18:00:00Z",
-    "asOf": "2026-12-31T20:26:00Z",
+    "asOf": "2027-01-01T01:06:00Z",
     "dep": {
       "total": 12,
       "cancelled": 3,
